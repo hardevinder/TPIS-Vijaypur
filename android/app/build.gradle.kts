@@ -8,9 +8,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Load key.properties (android/key.properties)
+// Load key.properties from android/key.properties
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
+
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -18,59 +19,69 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.pathseeker.international"
 
-    // ✅ Plugins require NDK 27.x
+    // Required by newer plugins
     ndkVersion = "27.0.12077973"
 
-    // ✅ Plugins require compileSdk 36 (backward compatible)
+    // Compile SDK does not reduce device support
     compileSdk = 36
 
     defaultConfig {
         applicationId = "com.pathseeker.international"
 
-        // Keep Play Store device support aligned with previous releases.
-        minSdk = 20 + 1
-        targetSdk = 36
+        // IMPORTANT:
+        // Keep this explicit to avoid Play Console device support reduction.
+        // Do NOT use flutter.minSdkVersion here if previous release was minSdk 21.
+        minSdk = flutter.minSdkVersion
 
-        versionCode = 57
-        versionName = "1.0.35"
+        targetSdk = 37
+
+        versionCode = 61
+        versionName = "1.0.61"
 
         multiDexEnabled = true
 
-        // ✅ FIX: HyperSDK "No client-id(s) provided."
-        // Reads from android/gradle.properties: JUSPAY_CLIENT_ID=...
+        // HyperSDK / Juspay client id
+        // Reads from android/gradle.properties:
+        // JUSPAY_CLIENT_ID=hdfcmaster
         val juspayClientId =
             (project.findProperty("JUSPAY_CLIENT_ID") as String?)?.trim()
                 ?.takeIf { it.isNotEmpty() }
                 ?: "hdfcmaster"
 
-        // Pass to AndroidManifest as ${juspay_client_id}
         manifestPlaceholders["juspay_client_id"] = juspayClientId
     }
 
     signingConfigs {
         create("release") {
-            if (keystorePropertiesFile.exists()) {
-                val storeFilePath = keystoreProperties["storeFile"]?.toString()?.trim()
-                if (!storeFilePath.isNullOrEmpty()) {
-                    storeFile = file(storeFilePath)
-                } else {
-                    throw GradleException("storeFile missing in key.properties for release signing.")
-                }
-
-                val storePasswordVal = keystoreProperties["storePassword"]?.toString()
-                val keyAliasVal = keystoreProperties["keyAlias"]?.toString()
-                val keyPasswordVal = keystoreProperties["keyPassword"]?.toString()
-
-                if (storePasswordVal.isNullOrEmpty() || keyAliasVal.isNullOrEmpty() || keyPasswordVal.isNullOrEmpty()) {
-                    throw GradleException("key.properties must contain storePassword, keyPassword, and keyAlias.")
-                }
-
-                storePassword = storePasswordVal
-                keyAlias = keyAliasVal
-                keyPassword = keyPasswordVal
-            } else {
-                throw GradleException("key.properties not found — please create android/key.properties with release signing info.")
+            if (!keystorePropertiesFile.exists()) {
+                throw GradleException(
+                    "key.properties not found — please create android/key.properties with release signing info."
+                )
             }
+
+            val storeFilePath = keystoreProperties["storeFile"]?.toString()?.trim()
+            val storePasswordVal = keystoreProperties["storePassword"]?.toString()
+            val keyAliasVal = keystoreProperties["keyAlias"]?.toString()
+            val keyPasswordVal = keystoreProperties["keyPassword"]?.toString()
+
+            if (storeFilePath.isNullOrEmpty()) {
+                throw GradleException("storeFile missing in key.properties for release signing.")
+            }
+
+            if (
+                storePasswordVal.isNullOrEmpty() ||
+                keyAliasVal.isNullOrEmpty() ||
+                keyPasswordVal.isNullOrEmpty()
+            ) {
+                throw GradleException(
+                    "key.properties must contain storePassword, keyPassword, and keyAlias."
+                )
+            }
+
+            storeFile = file(storeFilePath)
+            storePassword = storePasswordVal
+            keyAlias = keyAliasVal
+            keyPassword = keyPasswordVal
         }
     }
 
@@ -79,10 +90,14 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
         }
+
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
+
+            // Keep true for production release
             isMinifyEnabled = true
             isShrinkResources = true
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -110,19 +125,23 @@ android {
                 "META-INF/LICENSE.txt"
             )
         }
+
         jniLibs {
             useLegacyPackaging = false
         }
     }
 }
 
+flutter {
+    source = "../.."
+}
+
 dependencies {
-    // Multidex
     implementation("androidx.multidex:multidex:2.0.1")
 
-    // ✅ HyperSDK Android dependency (REQUIRED)
+    // HyperSDK Android dependency
     implementation("in.juspay:hypersdk:2.1.16")
 
-    // Desugaring support
+    // Java 8+ API desugaring
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 }

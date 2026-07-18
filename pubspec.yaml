@@ -51,16 +51,21 @@ dependencies:
   mime: ^1.0.4
   open_filex: ^4.3.2
   image_picker: ^1.0.7
+  google_mlkit_document_scanner: ^0.5.0
   intl: ^0.19.0
   table_calendar: ^3.0.9
   http_parser: ^4.0.0
   file_selector: ^1.0.3
 
   # -------------------------
-  # 🆕 Circulars / Chat / Teacher Updates & Realtime
+  # 🚌 Bus Tracking / Maps / Realtime
   # -------------------------
   cached_network_image: ^3.2.4
   socket_io_client: ^2.0.0
+  geolocator: ^12.0.0
+  google_maps_flutter: 2.10.0
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
 
   # -------------------------
   # 🧑‍🏫 Teacher & Attendance
@@ -79,7 +84,6 @@ dependencies:
   # -------------------------
   # 💳 HDFC SmartGateway - Hypercheckout Mobile SDK (Flutter)
   # -------------------------
-  # ❌ TEMP REMOVED because Android build fails with 403 while fetching Juspay assets:
   hypersdkflutter: ^4.0.35
 
 dev_dependencies:
@@ -94,14 +98,22 @@ flutter:
   assets:
     - assets/
 
-flutter_icons:
+flutter_launcher_icons:
   android: true
   ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#1976D2"
   image_path: "assets/icon/icon.png"
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/icon/icon.png"
 
 dependency_overrides:
+  google_maps_flutter_android: 2.14.7
   image_picker_android: 0.8.12+23
   shared_preferences_android: 2.4.10
   url_launcher_android: 6.3.16
+  
