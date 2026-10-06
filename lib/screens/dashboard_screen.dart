@@ -1705,7 +1705,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 600;
         final crossAxisCount = isWide ? 4 : 2;
-        final aspect = isWide ? 1.35 : 1.28;
+        // Give two-column cards enough vertical room for the icon and all
+        // three text rows on compact devices and with scaled system fonts.
+        final aspect = isWide ? 1.35 : 1.20;
 
         return GridView.builder(
           shrinkWrap: true,
@@ -2102,6 +2104,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
           'route': '/student/lesson-plans',
           'badge': 'Open',
         },
+      if (!isTeacher)
+        {
+          'label': 'Achievements',
+          'icon': Icons.emoji_events_rounded,
+          'route': '/student/activities-achievements',
+          'badge': 'View',
+        },
+      if (!isTeacher)
+        {
+          'label': 'My Documents',
+          'icon': Icons.shield_outlined,
+          'route': '/document-vault',
+          'badge': 'Vault',
+        },
+      if (!isTeacher)
+        {
+          'label': 'My Exam Seat',
+          'icon': Icons.event_seat_rounded,
+          'route': '/student/exam-seat',
+          'badge': 'View',
+        },
       {
         'label': 'Diary',
         'icon': Icons.menu_book_rounded,
@@ -2116,6 +2139,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'highlight': true,
         'color': messageUnread > 0 ? kRed : kBlue,
       },
+      // SCHOOL_CHAT_V16_STUDENT_ACTION
+      {
+        'label': 'School Chat',
+        'icon': Icons.chat_bubble_rounded,
+        'route': '/school-chat',
+        'badge': 'Live',
+        'highlight': true,
+        'color': const Color(0xFF4F46E5),
+      },
       {
         'label': 'Circulars',
         'icon': Icons.campaign_rounded,
@@ -2127,6 +2159,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'icon': Icons.schedule_rounded,
         'route': '/timetable',
         'badge': '${todayPeriods.length}',
+      },
+      // ACADEMIC_CALENDAR_DASHBOARD_COMPAT_V2
+      {
+        'label': 'Calendar',
+        'icon': Icons.calendar_month_rounded,
+        'route': isTeacher
+            ? '/teacher/academic-calendar'
+            : '/student/academic-calendar',
+        'badge': 'View',
+        'color': const Color(0xFF2563EB),
       },
       {
         'label': 'Fees',

@@ -54,7 +54,8 @@ class TeacherLeaveRequestsScreen extends StatefulWidget {
       _TeacherLeaveRequestsScreenState();
 }
 
-class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen> {
+class _TeacherLeaveRequestsScreenState
+    extends State<TeacherLeaveRequestsScreen> {
   // ✅ Endpoints (adjust if your backend differs)
   static const String leaveListEndpoint = '/leave';
   static String leaveUpdateEndpoint(int id) => '/leave/$id';
@@ -162,7 +163,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
     }
 
     if (mounted) {
-      setState(() => _loading = !_refreshing); // keep UI stable on pull-to-refresh
+      setState(
+          () => _loading = !_refreshing); // keep UI stable on pull-to-refresh
     }
 
     try {
@@ -278,7 +280,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Reject Leave'),
-        content: const Text('Are you sure you want to reject this leave request?'),
+        content:
+            const Text('Are you sure you want to reject this leave request?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -399,7 +402,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             req.studentName,
@@ -431,14 +435,17 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    if (req.status.toLowerCase() == 'pending') ...[
+                                    if (req.status.toLowerCase() ==
+                                        'pending') ...[
                                       ElevatedButton.icon(
-                                        onPressed: () => _updateLeaveStatus(req.id, 'accepted'),
+                                        onPressed: () => _updateLeaveStatus(
+                                            req.id, 'accepted'),
                                         icon: const Icon(Icons.check),
                                         label: const Text('Accept'),
                                         style: ElevatedButton.styleFrom(
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 12,
@@ -453,7 +460,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                                         label: const Text('Reject'),
                                         style: OutlinedButton.styleFrom(
                                           shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                           padding: const EdgeInsets.symmetric(
                                             horizontal: 12,
@@ -464,7 +472,8 @@ class _TeacherLeaveRequestsScreenState extends State<TeacherLeaveRequestsScreen>
                                     ] else ...[
                                       Text(
                                         'No actions available',
-                                        style: TextStyle(color: Colors.grey.shade600),
+                                        style: TextStyle(
+                                            color: Colors.grey.shade600),
                                       ),
                                     ]
                                   ],

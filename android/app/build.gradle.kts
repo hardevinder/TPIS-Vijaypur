@@ -35,8 +35,8 @@ android {
 
         targetSdk = 37
 
-        versionCode = 61
-        versionName = "1.0.61"
+        versionCode = 70
+        versionName = "1.0.70"
 
         multiDexEnabled = true
 

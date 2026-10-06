@@ -61,20 +61,24 @@ class StudentMessageThread {
       subject: _s(json['subject'], fallback: 'Untitled'),
       status: _s(json['status'], fallback: 'OPEN'),
       priority: _s(json['priority'], fallback: 'NORMAL'),
-      admissionNumber: _nullableS(json['admissionNumber'] ?? json['admission_number']),
+      admissionNumber:
+          _nullableS(json['admissionNumber'] ?? json['admission_number']),
       studentId: _toNullableInt(json['studentId'] ?? json['student_id']),
-      lastMessageAt: _parseDate(json['lastMessageAt'] ?? json['last_message_at']),
+      lastMessageAt:
+          _parseDate(json['lastMessageAt'] ?? json['last_message_at']),
       createdAt: _parseDate(json['createdAt'] ?? json['created_at']),
       messages: messagesRaw is List
           ? messagesRaw
               .whereType<Map>()
-              .map((e) => StudentThreadMessage.fromJson(Map<String, dynamic>.from(e)))
+              .map((e) =>
+                  StudentThreadMessage.fromJson(Map<String, dynamic>.from(e)))
               .toList()
           : const [],
       participants: participantsRaw is List
           ? participantsRaw
               .whereType<Map>()
-              .map((e) => StudentMessageParticipant.fromJson(Map<String, dynamic>.from(e)))
+              .map((e) => StudentMessageParticipant.fromJson(
+                  Map<String, dynamic>.from(e)))
               .toList()
           : const [],
     );
@@ -117,21 +121,27 @@ class StudentThreadMessage {
     return StudentThreadMessage(
       id: _toInt(json['id']),
       threadId: _toInt(json['threadId'] ?? json['thread_id']),
-      senderUserId: _toNullableInt(json['senderUserId'] ?? json['sender_user_id']),
-      senderStudentId: _toNullableInt(json['senderStudentId'] ?? json['sender_student_id']),
-      senderRole: _s(json['senderRole'] ?? json['sender_role'], fallback: 'user'),
+      senderUserId:
+          _toNullableInt(json['senderUserId'] ?? json['sender_user_id']),
+      senderStudentId:
+          _toNullableInt(json['senderStudentId'] ?? json['sender_student_id']),
+      senderRole:
+          _s(json['senderRole'] ?? json['sender_role'], fallback: 'user'),
       body: _s(json['body']),
       createdAt: _parseDate(json['createdAt'] ?? json['created_at']),
       senderUser: json['senderUser'] is Map
-          ? StudentMessagePerson.fromJson(Map<String, dynamic>.from(json['senderUser']))
+          ? StudentMessagePerson.fromJson(
+              Map<String, dynamic>.from(json['senderUser']))
           : null,
       senderStudent: json['senderStudent'] is Map
-          ? StudentMessageStudent.fromJson(Map<String, dynamic>.from(json['senderStudent']))
+          ? StudentMessageStudent.fromJson(
+              Map<String, dynamic>.from(json['senderStudent']))
           : null,
       attachments: attachmentsRaw is List
           ? attachmentsRaw
               .whereType<Map>()
-              .map((e) => StudentMessageAttachment.fromJson(Map<String, dynamic>.from(e)))
+              .map((e) => StudentMessageAttachment.fromJson(
+                  Map<String, dynamic>.from(e)))
               .toList()
           : const [],
     );
@@ -171,16 +181,22 @@ class StudentMessageParticipant {
   factory StudentMessageParticipant.fromJson(Map<String, dynamic> json) {
     return StudentMessageParticipant(
       id: _toInt(json['id']),
-      participantUserId: _toNullableInt(json['participantUserId'] ?? json['participant_user_id']),
-      participantStudentId: _toNullableInt(json['participantStudentId'] ?? json['participant_student_id']),
-      participantRole: _s(json['participantRole'] ?? json['participant_role'], fallback: 'user'),
-      admissionNumber: _nullableS(json['admissionNumber'] ?? json['admission_number']),
+      participantUserId: _toNullableInt(
+          json['participantUserId'] ?? json['participant_user_id']),
+      participantStudentId: _toNullableInt(
+          json['participantStudentId'] ?? json['participant_student_id']),
+      participantRole: _s(json['participantRole'] ?? json['participant_role'],
+          fallback: 'user'),
+      admissionNumber:
+          _nullableS(json['admissionNumber'] ?? json['admission_number']),
       lastReadAt: _parseDate(json['lastReadAt'] ?? json['last_read_at']),
       participantUser: json['participantUser'] is Map
-          ? StudentMessagePerson.fromJson(Map<String, dynamic>.from(json['participantUser']))
+          ? StudentMessagePerson.fromJson(
+              Map<String, dynamic>.from(json['participantUser']))
           : null,
       participantStudent: json['participantStudent'] is Map
-          ? StudentMessageStudent.fromJson(Map<String, dynamic>.from(json['participantStudent']))
+          ? StudentMessageStudent.fromJson(
+              Map<String, dynamic>.from(json['participantStudent']))
           : null,
     );
   }

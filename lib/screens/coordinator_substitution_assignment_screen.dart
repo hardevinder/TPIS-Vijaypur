@@ -216,7 +216,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
         '/period-class-teacher-subject/timetable-teacher/$_selectedTeacherId',
       );
       final timetable = _ok(timetableResponse.statusCode)
-          ? _extractRows(jsonDecode(timetableResponse.body), keys: ['timetable'])
+          ? _extractRows(jsonDecode(timetableResponse.body),
+              keys: ['timetable'])
           : <Map<String, dynamic>>[];
       final substitutions = await _fetchSubstitutionsForSelectedDate();
 
@@ -299,8 +300,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
         final weekly = (_toInt(a['weeklyWorkload']) ?? 0)
             .compareTo(_toInt(b['weeklyWorkload']) ?? 0);
         if (weekly != 0) return weekly;
-        final daily =
-            (_toInt(a['dayWorkload']) ?? 0).compareTo(_toInt(b['dayWorkload']) ?? 0);
+        final daily = (_toInt(a['dayWorkload']) ?? 0)
+            .compareTo(_toInt(b['dayWorkload']) ?? 0);
         if (daily != 0) return daily;
         return _safe(a['name']).compareTo(_safe(b['name']));
       });
@@ -387,7 +388,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
     List<Map<String, dynamic>> records,
   ) async {
     if (records.isEmpty) {
-      _showMessage('Free period', 'Substitution can be assigned only where a class is scheduled.');
+      _showMessage('Free period',
+          'Substitution can be assigned only where a class is scheduled.');
       return;
     }
 
@@ -406,7 +408,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
   Future<void> _assignSubstitute(Map<String, dynamic> teacher) async {
     final key = _cellKey;
     if (key == null) {
-      _showMessage('No cell selected', 'Please select a scheduled class first.');
+      _showMessage(
+          'No cell selected', 'Please select a scheduled class first.');
       return;
     }
     setState(() {
@@ -424,11 +427,13 @@ class _CoordinatorSubstitutionAssignmentScreenState
     final periodId = _selectedPeriodId;
     final selectedSub = _selectedSubstitution;
     if (key == null || day == null || periodId == null) {
-      _showMessage('No cell selected', 'Please select a scheduled class first.');
+      _showMessage(
+          'No cell selected', 'Please select a scheduled class first.');
       return;
     }
     if (selectedSub == null) {
-      _showMessage('No substitute selected', 'Please select an available teacher.');
+      _showMessage(
+          'No substitute selected', 'Please select an available teacher.');
       return;
     }
 
@@ -446,7 +451,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
         Map<String, dynamic>.from(result['payload'] as Map),
       );
       if (!_ok(response.statusCode)) {
-        _showMessage('Save failed', _extractError(response.body, 'Failed to save substitution.'));
+        _showMessage('Save failed',
+            _extractError(response.body, 'Failed to save substitution.'));
         return;
       }
 
@@ -477,7 +483,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remove substitution?'),
-        content: const Text('This will clear the substitute teacher for this period.'),
+        content: const Text(
+            'This will clear the substitute teacher for this period.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -505,7 +512,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
       setState(() => _substitutions.remove(key));
       _showMessage('Removed', 'Substitution removed.');
     } catch (e) {
-      _showMessage('Remove failed', e.toString().replaceFirst('Exception: ', ''));
+      _showMessage(
+          'Remove failed', e.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -518,25 +526,32 @@ class _CoordinatorSubstitutionAssignmentScreenState
   ) {
     final grid = _buildGrid();
     final records = grid[day]?[periodId] ?? [];
-    if (records.isEmpty) return {'error': 'No class record found in this cell.'};
+    if (records.isEmpty)
+      return {'error': 'No class record found in this cell.'};
 
     final first = records.first;
     final originalTeacherId = _toInt(
-      first['teacherId'] ?? first['teacher_id'] ?? _mapOf(first['Teacher'])['id'],
+      first['teacherId'] ??
+          first['teacher_id'] ??
+          _mapOf(first['Teacher'])['id'],
     );
-    final selectedTeacherId = _toInt(teacherSub['teacherId'] ?? teacherSub['id']);
+    final selectedTeacherId =
+        _toInt(teacherSub['teacherId'] ?? teacherSub['id']);
 
     int? classId;
     int? subjectId;
     for (final row in records) {
-      classId ??= _toInt(row['classId'] ?? row['class_id'] ?? _mapOf(row['Class'])['id']);
+      classId ??= _toInt(
+          row['classId'] ?? row['class_id'] ?? _mapOf(row['Class'])['id']);
       subjectId ??= _toInt(
         row['subjectId'] ?? row['subject_id'] ?? _mapOf(row['Subject'])['id'],
       );
     }
 
-    if (classId == null) return {'error': 'Class record lacks a valid class ID.'};
-    if (subjectId == null) return {'error': 'Class record lacks a valid subject ID.'};
+    if (classId == null)
+      return {'error': 'Class record lacks a valid class ID.'};
+    if (subjectId == null)
+      return {'error': 'Class record lacks a valid subject ID.'};
     if (originalTeacherId == null) {
       return {'error': 'Original teacher ID is missing for this class.'};
     }
@@ -567,7 +582,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
         actions: [
           IconButton(
             tooltip: 'Listing',
-            onPressed: () => Navigator.pushNamed(context, '/coordinator/substitutions'),
+            onPressed: () =>
+                Navigator.pushNamed(context, '/coordinator/substitutions'),
             icon: const Icon(Icons.list_alt_rounded),
           ),
           IconButton(
@@ -666,9 +682,10 @@ class _CoordinatorSubstitutionAssignmentScreenState
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<int>(
-            value: _filteredTeachers.any((t) => t['userId'] == _selectedTeacherId)
-                ? _selectedTeacherId
-                : null,
+            value:
+                _filteredTeachers.any((t) => t['userId'] == _selectedTeacherId)
+                    ? _selectedTeacherId
+                    : null,
             isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Select Teacher',
@@ -793,7 +810,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
                           children: [
                             Text(
                               _dayLabels[day] ?? day,
-                              style: const TextStyle(fontWeight: FontWeight.w900),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w900),
                             ),
                             Text(
                               _niceDate(date),
@@ -883,7 +901,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
                       _subjectName(first),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                     if (substitution != null) ...[
                       const SizedBox(height: 4),
@@ -941,7 +960,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
   }
 
   Widget _availableTeacherTile(Map<String, dynamic> teacher) {
-    final selected = _subTeacherId(_selectedSubstitution) == _toInt(teacher['id']);
+    final selected =
+        _subTeacherId(_selectedSubstitution) == _toInt(teacher['id']);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
@@ -954,7 +974,8 @@ class _CoordinatorSubstitutionAssignmentScreenState
       child: ListTile(
         dense: true,
         leading: CircleAvatar(
-          backgroundColor: selected ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
+          backgroundColor:
+              selected ? const Color(0xFF10B981) : const Color(0xFFE2E8F0),
           child: Icon(
             selected ? Icons.check_rounded : Icons.person_rounded,
             color: selected ? Colors.white : const Color(0xFF334155),
@@ -1217,10 +1238,7 @@ class _CoordinatorSubstitutionAssignmentScreenState
     if (sub == null) return null;
     final teacher = _mapOf(sub['Teacher']);
     return _toInt(
-      sub['teacherId'] ??
-          sub['teacher_id'] ??
-          teacher['id'] ??
-          sub['id'],
+      sub['teacherId'] ?? sub['teacher_id'] ?? teacher['id'] ?? sub['id'],
     );
   }
 

@@ -251,14 +251,14 @@ class _TeacherMyLeaveRequestsScreenState
                 : <dynamic>[];
         _requests = list
             .where((e) => e is Map)
-            .map((e) => EmployeeLeaveRequest.fromJson(
-                Map<String, dynamic>.from(e)))
+            .map((e) =>
+                EmployeeLeaveRequest.fromJson(Map<String, dynamic>.from(e)))
             .toList()
           ..sort((a, b) {
-            final ad = DateTime.tryParse(a.createdAt ?? a.startDate) ??
-                DateTime(1970);
-            final bd = DateTime.tryParse(b.createdAt ?? b.startDate) ??
-                DateTime(1970);
+            final ad =
+                DateTime.tryParse(a.createdAt ?? a.startDate) ?? DateTime(1970);
+            final bd =
+                DateTime.tryParse(b.createdAt ?? b.startDate) ?? DateTime(1970);
             return bd.compareTo(ad);
           });
       } else {
@@ -328,8 +328,7 @@ class _TeacherMyLeaveRequestsScreenState
       if (_editingId != null) {
         final uri = _buildUri(myLeaveUpdateEndpoint(_editingId!));
         resp = await http
-            .put(uri,
-                headers: _buildAuthHeaders(token), body: jsonEncode(body))
+            .put(uri, headers: _buildAuthHeaders(token), body: jsonEncode(body))
             .timeout(const Duration(seconds: 20));
       } else {
         final uri = _buildUri(myLeavesEndpoint);
@@ -346,7 +345,9 @@ class _TeacherMyLeaveRequestsScreenState
         return;
       }
 
-      if (resp.statusCode == 200 || resp.statusCode == 201 || resp.statusCode == 204) {
+      if (resp.statusCode == 200 ||
+          resp.statusCode == 201 ||
+          resp.statusCode == 204) {
         _showMessage(_editingId != null ? 'Leave updated' : 'Leave submitted');
         Navigator.of(context).pop(); // close bottom sheet
         _clearForm();
@@ -401,10 +402,12 @@ class _TeacherMyLeaveRequestsScreenState
   }
 
   String _typeName(int id) {
-    return _leaveTypes.firstWhere(
-      (t) => t.id == id,
-      orElse: () => LeaveType(id: id, name: '—'),
-    ).name;
+    return _leaveTypes
+        .firstWhere(
+          (t) => t.id == id,
+          orElse: () => LeaveType(id: id, name: '—'),
+        )
+        .name;
   }
 
   String _formatNice(String iso) {
@@ -473,7 +476,8 @@ class _TeacherMyLeaveRequestsScreenState
       builder: (ctx) {
         final bottom = MediaQuery.of(ctx).viewInsets.bottom;
         return Padding(
-          padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: bottom + 16),
+          padding: EdgeInsets.only(
+              left: 16, right: 16, top: 16, bottom: bottom + 16),
           child: StatefulBuilder(
             builder: (ctx, setLocal) {
               // keep bottom-sheet responsive
@@ -485,12 +489,16 @@ class _TeacherMyLeaveRequestsScreenState
                     children: [
                       Expanded(
                         child: Text(
-                          _editingId != null ? 'Edit Leave Request' : 'Apply for Leave',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                          _editingId != null
+                              ? 'Edit Leave Request'
+                              : 'Apply for Leave',
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700),
                         ),
                       ),
                       IconButton(
-                        onPressed: _submitting ? null : () => Navigator.pop(ctx),
+                        onPressed:
+                            _submitting ? null : () => Navigator.pop(ctx),
                         icon: const Icon(Icons.close),
                       )
                     ],
@@ -498,7 +506,8 @@ class _TeacherMyLeaveRequestsScreenState
                   const SizedBox(height: 10),
 
                   // Leave type
-                  const Text('Leave Type *', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text('Leave Type *',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<int>(
                     value: _leaveTypeId,
@@ -526,7 +535,8 @@ class _TeacherMyLeaveRequestsScreenState
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: _submitting ? null : () => _pickDate(start: true),
+                          onPressed:
+                              _submitting ? null : () => _pickDate(start: true),
                           icon: const Icon(Icons.date_range),
                           label: Text(_startDate == null
                               ? 'Start Date *'
@@ -536,7 +546,9 @@ class _TeacherMyLeaveRequestsScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: _submitting ? null : () => _pickDate(start: false),
+                          onPressed: _submitting
+                              ? null
+                              : () => _pickDate(start: false),
                           icon: const Icon(Icons.event),
                           label: Text(_endDate == null
                               ? 'End Date *'
@@ -548,7 +560,8 @@ class _TeacherMyLeaveRequestsScreenState
                   const SizedBox(height: 12),
 
                   // Reason
-                  const Text('Reason', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text('Reason',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _reasonCtrl,
@@ -613,7 +626,10 @@ class _TeacherMyLeaveRequestsScreenState
           IconButton(
             tooltip: 'Refresh',
             icon: _refreshing
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.refresh),
             onPressed: _refreshing ? null : _refresh,
           ),
@@ -673,7 +689,8 @@ class _TeacherMyLeaveRequestsScreenState
                             itemCount: list.length,
                             itemBuilder: (ctx, i) {
                               final r = list[i];
-                              final canEdit = r.status.toLowerCase() == 'pending';
+                              final canEdit =
+                                  r.status.toLowerCase() == 'pending';
 
                               return Card(
                                 margin: const EdgeInsets.symmetric(vertical: 8),
@@ -683,7 +700,8 @@ class _TeacherMyLeaveRequestsScreenState
                                 child: Padding(
                                   padding: const EdgeInsets.all(12),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
@@ -702,20 +720,24 @@ class _TeacherMyLeaveRequestsScreenState
                                       const SizedBox(height: 8),
                                       Text(
                                         '${_formatNice(r.startDate)} → ${_formatNice(r.endDate)}',
-                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600),
                                       ),
                                       const SizedBox(height: 6),
                                       Row(
                                         children: [
                                           Text(
                                             'Without Pay: ${r.isWithoutPay ? "Yes" : "No"}',
-                                            style: const TextStyle(color: Colors.black54),
+                                            style: const TextStyle(
+                                                color: Colors.black54),
                                           ),
                                           const Spacer(),
                                           if (r.createdAt != null)
                                             Text(
                                               'Submitted ${_formatNice(r.createdAt!)}',
-                                              style: const TextStyle(color: Colors.black54, fontSize: 12),
+                                              style: const TextStyle(
+                                                  color: Colors.black54,
+                                                  fontSize: 12),
                                             ),
                                         ],
                                       ),
@@ -726,13 +748,16 @@ class _TeacherMyLeaveRequestsScreenState
                                         alignment: Alignment.centerRight,
                                         child: canEdit
                                             ? OutlinedButton.icon(
-                                                onPressed: () => _openApplySheet(edit: r),
+                                                onPressed: () =>
+                                                    _openApplySheet(edit: r),
                                                 icon: const Icon(Icons.edit),
                                                 label: const Text('Edit'),
                                               )
                                             : Text(
                                                 'No actions available',
-                                                style: TextStyle(color: Colors.grey.shade600),
+                                                style: TextStyle(
+                                                    color:
+                                                        Colors.grey.shade600),
                                               ),
                                       ),
                                     ],
@@ -773,7 +798,8 @@ class _TabBtn extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? Theme.of(context).primaryColor : Colors.grey.shade200,
+            color:
+                active ? Theme.of(context).primaryColor : Colors.grey.shade200,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(

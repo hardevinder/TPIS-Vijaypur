@@ -55,8 +55,9 @@ class _CoordinatorSubjectManagementScreenState
     return rows;
   }
 
-  int get _scholasticCount =>
-      _subjects.where((subject) => _subjectType(subject) == 'Scholastic').length;
+  int get _scholasticCount => _subjects
+      .where((subject) => _subjectType(subject) == 'Scholastic')
+      .length;
 
   int get _coScholasticCount => _subjects
       .where((subject) => _subjectType(subject) == 'Co-Scholastic')
@@ -72,7 +73,8 @@ class _CoordinatorSubjectManagementScreenState
     try {
       final response = await ApiService.rawGet('/subjects');
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception(_extractError(response.body, 'Failed to load subjects'));
+        throw Exception(
+            _extractError(response.body, 'Failed to load subjects'));
       }
       final rows = _extractRows(jsonDecode(response.body));
       if (!mounted) return;

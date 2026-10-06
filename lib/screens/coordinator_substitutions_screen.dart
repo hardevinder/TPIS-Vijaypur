@@ -92,8 +92,8 @@ class _CoordinatorSubstitutionsScreenState
 
   List<Map<String, dynamic>> get _filteredRows {
     return _rows.where((row) {
-      final dateOk = _filterDate == null ||
-          row['_date'] == _apiDate.format(_filterDate!);
+      final dateOk =
+          _filterDate == null || row['_date'] == _apiDate.format(_filterDate!);
       final coveringOk = _coveringTeacher == null ||
           row['_coveringTeacherName'] == _coveringTeacher;
       final regularOk = _regularTeacher == null ||
@@ -125,9 +125,8 @@ class _CoordinatorSubstitutionsScreenState
       _uniqueSorted(_rows.map((row) => _safe(row['_subjectName'])));
 
   List<String> _uniqueSorted(Iterable<String> values) {
-    final set = values
-        .where((value) => value.isNotEmpty && value != '-')
-        .toSet();
+    final set =
+        values.where((value) => value.isNotEmpty && value != '-').toSet();
     return set.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   }

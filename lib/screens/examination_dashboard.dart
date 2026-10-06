@@ -25,7 +25,8 @@ class _ExaminationDashboardState extends State<ExaminationDashboard> {
   Future<void> _loadProfile() async {
     setState(() => _isLoading = true);
     final prefs = await SharedPreferences.getInstance();
-    final name = prefs.getString('name') ?? prefs.getString('username') ?? 'Examination';
+    final name =
+        prefs.getString('name') ?? prefs.getString('username') ?? 'Examination';
     if (!mounted) return;
     setState(() {
       _displayName = name;

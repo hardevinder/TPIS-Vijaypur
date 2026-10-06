@@ -53,7 +53,8 @@ class EmployeeLeaveRequestApi {
           headers: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
-            if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
           },
           body: jsonEncode({
             'status': status,
@@ -88,7 +89,14 @@ class EmployeeLeaveRequestApi {
     }
 
     if (decoded is Map) {
-      for (final key in ['data', 'rows', 'records', 'items', 'requests', 'results']) {
+      for (final key in [
+        'data',
+        'rows',
+        'records',
+        'items',
+        'requests',
+        'results'
+      ]) {
         final value = decoded[key];
         if (value is List) {
           return value
@@ -97,7 +105,13 @@ class EmployeeLeaveRequestApi {
               .toList();
         }
         if (value is Map) {
-          for (final nestedKey in ['data', 'rows', 'records', 'items', 'requests']) {
+          for (final nestedKey in [
+            'data',
+            'rows',
+            'records',
+            'items',
+            'requests'
+          ]) {
             final nested = value[nestedKey];
             if (nested is List) {
               return nested

@@ -336,7 +336,8 @@ class EmployeeMonthlyAttendanceSummary {
         ? Map<String, dynamic>.from(json['derived'] as Map)
         : <String, dynamic>{};
 
-    final daysInMonth = DateUtils.getDaysInMonth(monthDate.year, monthDate.month);
+    final daysInMonth =
+        DateUtils.getDaysInMonth(monthDate.year, monthDate.month);
     int sundayCount = 0;
     for (var day = 1; day <= daysInMonth; day++) {
       if (DateTime(monthDate.year, monthDate.month, day).weekday ==
@@ -378,10 +379,12 @@ class EmployeeMonthlyAttendanceSummary {
               .clamp(0, workingDays)
               .toInt(),
       leaveDaysEquivalent: _toDouble(derived['leave_days_equiv']) ??
-          leaveFull.toDouble() + (halfDays.toDouble() * 0.5) + (shortLeave.toDouble() * 0.25),
+          leaveFull.toDouble() +
+              (halfDays.toDouble() * 0.5) +
+              (shortLeave.toDouble() * 0.25),
       halfDaysCount: _toInt(derived['half_days_count']) ?? halfDays,
-      halfDayEquivalentDays:
-          _toDouble(derived['half_day_equiv_days']) ?? halfDays.toDouble() * 0.5,
+      halfDayEquivalentDays: _toDouble(derived['half_day_equiv_days']) ??
+          halfDays.toDouble() * 0.5,
       absentDays: _toInt(derived['absent_days']) ?? counts['absent'] ?? 0,
     );
   }

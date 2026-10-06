@@ -116,7 +116,8 @@ class _LeavePageState extends State<LeavePage> {
         if (decoded is List) {
           list = decoded;
         } else if (decoded is Map) {
-          final d = decoded["data"] ?? decoded["leaves"] ?? decoded["leaveRequests"];
+          final d =
+              decoded["data"] ?? decoded["leaves"] ?? decoded["leaveRequests"];
           if (d is List) list = d;
         }
 
@@ -201,7 +202,8 @@ class _LeavePageState extends State<LeavePage> {
           }
         } catch (_) {}
 
-        if (response.statusCode == 401) msg = "Session expired. Please login again.";
+        if (response.statusCode == 401)
+          msg = "Session expired. Please login again.";
         _toast(msg);
       }
     } catch (e) {
@@ -308,20 +310,24 @@ class _LeavePageState extends State<LeavePage> {
                   onTap: showCalendarBottomSheet,
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 12),
                     decoration: BoxDecoration(
                       color: Colors.deepPurple.shade50,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.deepPurple.withOpacity(0.25)),
+                      border: Border.all(
+                          color: Colors.deepPurple.withOpacity(0.25)),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.calendar_today, size: 18, color: Colors.deepPurple),
+                        const Icon(Icons.calendar_today,
+                            size: 18, color: Colors.deepPurple),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             datePretty,
-                            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                            style: const TextStyle(
+                                fontSize: 14.5, fontWeight: FontWeight.w700),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -336,8 +342,10 @@ class _LeavePageState extends State<LeavePage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.deepPurple,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text("Change"),
               )
@@ -352,14 +360,17 @@ class _LeavePageState extends State<LeavePage> {
               filled: true,
               fillColor: Colors.white,
               prefixIcon: const Icon(Icons.edit_note, color: Colors.deepPurple),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.deepPurple.withOpacity(0.25)),
+                borderSide:
+                    BorderSide(color: Colors.deepPurple.withOpacity(0.25)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Colors.deepPurple, width: 1.2),
+                borderSide:
+                    const BorderSide(color: Colors.deepPurple, width: 1.2),
               ),
             ),
           ),
@@ -369,14 +380,19 @@ class _LeavePageState extends State<LeavePage> {
             child: ElevatedButton.icon(
               onPressed: isSubmitting ? null : handleCreateLeave,
               icon: isSubmitting
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.send),
-              label: Text(isSubmitting ? "Submitting..." : "Submit Leave Request"),
+              label:
+                  Text(isSubmitting ? "Submitting..." : "Submit Leave Request"),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
             ),
           ),
@@ -442,7 +458,9 @@ class _LeavePageState extends State<LeavePage> {
           ...latest.map((item) {
             final date = _prettyDate(_safeStr(item["date"]));
             final reason = _safeStr(item["reason"]);
-            final status = _safeStr(item["status"]).isEmpty ? "Pending" : _safeStr(item["status"]);
+            final status = _safeStr(item["status"]).isEmpty
+                ? "Pending"
+                : _safeStr(item["status"]);
             final color = _statusColor(status);
 
             return Container(
@@ -477,7 +495,9 @@ class _LeavePageState extends State<LeavePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(date, style: const TextStyle(fontWeight: FontWeight.w800)),
+                        Text(date,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 4),
                         Text(
                           reason.isEmpty ? "No reason" : reason,
@@ -488,7 +508,8 @@ class _LeavePageState extends State<LeavePage> {
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: color.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(999),
@@ -496,7 +517,10 @@ class _LeavePageState extends State<LeavePage> {
                     ),
                     child: Text(
                       status,
-                      style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12.5),
+                      style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5),
                     ),
                   ),
                 ],

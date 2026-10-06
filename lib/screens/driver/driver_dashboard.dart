@@ -82,6 +82,11 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
         title: const Text('Driver Dashboard'),
         actions: [
           IconButton(
+            onPressed: () => Navigator.pushNamed(context, '/change-password'),
+            tooltip: 'Change Password',
+            icon: const Icon(Icons.key_rounded),
+          ),
+          IconButton(
               onPressed: _logout,
               tooltip: 'Logout',
               icon: const Icon(Icons.logout))
@@ -118,8 +123,22 @@ class _DriverDashboardScreenState extends State<DriverDashboardScreen> {
                   color: Colors.orange)
             else
               ..._buses.map(_busCard),
-            if (!_loading && _error == null && _buses.isNotEmpty) ...[
+            if (!_loading && _error == null) ...[
               const SizedBox(height: 12),
+              SizedBox(
+                height: 56,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      Navigator.pushNamed(context, '/document-vault'),
+                  icon: const Icon(Icons.shield_outlined, size: 26),
+                  label: const Text('MY DOCUMENTS',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+            if (!_loading && _error == null && _buses.isNotEmpty) ...[
+              const SizedBox(height: 10),
               SizedBox(
                 height: 58,
                 child: FilledButton.icon(

@@ -62,8 +62,10 @@ class _HrEmployeeLeaveRequestsScreenState
   }
 
   int get _pendingCount => _requests.where((r) => r.status == 'pending').length;
-  int get _approvedCount => _requests.where((r) => r.status == 'approved').length;
-  int get _rejectedCount => _requests.where((r) => r.status == 'rejected').length;
+  int get _approvedCount =>
+      _requests.where((r) => r.status == 'approved').length;
+  int get _rejectedCount =>
+      _requests.where((r) => r.status == 'rejected').length;
   int get _withoutPayCount => _requests.where((r) => r.isWithoutPay).length;
 
   Future<void> _loadRequests() async {
@@ -213,7 +215,8 @@ class _HrEmployeeLeaveRequestsScreenState
                     const SizedBox(width: 12),
                     Expanded(
                       child: FilledButton(
-                        onPressed: () => Navigator.pop(context, controller.text.trim()),
+                        onPressed: () =>
+                            Navigator.pop(context, controller.text.trim()),
                         style: FilledButton.styleFrom(
                           backgroundColor: buttonColor,
                           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -505,7 +508,8 @@ class _LatestCard extends StatelessWidget {
                     ),
                     Text(
                       '${item.departmentName} · ${item.employeeCode.isEmpty ? item.designation : 'Code: ${item.employeeCode}'}',
-                      style: const TextStyle(color: Colors.black54, fontSize: 12),
+                      style:
+                          const TextStyle(color: Colors.black54, fontSize: 12),
                     ),
                   ],
                 ),
@@ -518,7 +522,8 @@ class _LatestCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _InfoChip(icon: Icons.category_rounded, label: item.leaveTypeName),
+              _InfoChip(
+                  icon: Icons.category_rounded, label: item.leaveTypeName),
               _InfoChip(icon: Icons.date_range_rounded, label: item.dateRange),
               _InfoChip(
                 icon: item.isWithoutPay
@@ -661,11 +666,14 @@ class _FilterPanel extends StatelessWidget {
                     showCheckmark: false,
                     selectedColor: const Color(0xFFFFEDD5),
                     side: BorderSide(
-                      color: selected ? const Color(0xFFD97706) : Colors.grey.shade300,
+                      color: selected
+                          ? const Color(0xFFD97706)
+                          : Colors.grey.shade300,
                     ),
                     labelStyle: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: selected ? const Color(0xFF92400E) : Colors.black87,
+                      color:
+                          selected ? const Color(0xFF92400E) : Colors.black87,
                     ),
                     onSelected: (_) => onStatusChanged(option.$1),
                   ),
@@ -712,7 +720,8 @@ class _LeaveRequestCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                _Avatar(name: request.employeeName, color: const Color(0xFFEFF6FF)),
+                _Avatar(
+                    name: request.employeeName, color: const Color(0xFFEFF6FF)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -728,12 +737,14 @@ class _LeaveRequestCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${request.departmentName} · ${request.designation}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        style: TextStyle(
+                            color: Colors.grey.shade600, fontSize: 12),
                       ),
                       if (request.employeeCode.isNotEmpty)
                         Text(
                           'Code: ${request.employeeCode}',
-                          style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                          style: TextStyle(
+                              color: Colors.grey.shade500, fontSize: 12),
                         ),
                     ],
                   ),
@@ -746,8 +757,10 @@ class _LeaveRequestCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _InfoChip(icon: Icons.category_rounded, label: request.leaveTypeName),
-                _InfoChip(icon: Icons.date_range_rounded, label: request.dateRange),
+                _InfoChip(
+                    icon: Icons.category_rounded, label: request.leaveTypeName),
+                _InfoChip(
+                    icon: Icons.date_range_rounded, label: request.dateRange),
                 _InfoChip(
                   icon: request.isWithoutPay
                       ? Icons.money_off_rounded
@@ -959,7 +972,8 @@ class _ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline_rounded, size: 52, color: Colors.red.shade600),
+            Icon(Icons.error_outline_rounded,
+                size: 52, color: Colors.red.shade600),
             const SizedBox(height: 12),
             const Text(
               'Could not load leave requests',

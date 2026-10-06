@@ -38,7 +38,7 @@ class StudentBottomBar extends StatelessWidget {
         ),
         BottomNavigationBarItem(
           icon: Icon(Icons.campaign), // ✅ New icon
-          label: 'Circulars',         // ✅ Updated label
+          label: 'Circulars', // ✅ Updated label
         ),
       ],
     );

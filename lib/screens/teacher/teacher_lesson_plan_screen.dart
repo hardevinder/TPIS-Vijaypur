@@ -115,10 +115,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
   String _safeStr(dynamic value) {
     if (value == null) return '';
     if (value is List) {
-      return value
-          .map(_safeStr)
-          .where((x) => x.trim().isNotEmpty)
-          .join('\n');
+      return value.map(_safeStr).where((x) => x.trim().isNotEmpty).join('\n');
     }
     if (value is Map) {
       final parts = <String>[];
@@ -382,9 +379,11 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
     final objectives = TextEditingController(
       text: _safeStr(plan?['specificObjectives'] ?? plan?['objectives']),
     );
-    final method = TextEditingController(text: _safeStr(plan?['teachingMethod']));
+    final method =
+        TextEditingController(text: _safeStr(plan?['teachingMethod']));
     final aids = TextEditingController(text: _safeStr(plan?['teachingAids']));
-    final activities = TextEditingController(text: _safeStr(plan?['activities']));
+    final activities =
+        TextEditingController(text: _safeStr(plan?['activities']));
     final resources = TextEditingController(text: _safeStr(plan?['resources']));
     final evaluationMethod =
         TextEditingController(text: _safeStr(plan?['evaluationMethod']));
@@ -392,7 +391,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
       text: _safeStr(plan?['assessmentPlan'] ?? plan?['assessmentMethods']),
     );
     final homework = TextEditingController(text: _safeStr(plan?['homework']));
-    final remedial = TextEditingController(text: _safeStr(plan?['remedialPlan']));
+    final remedial =
+        TextEditingController(text: _safeStr(plan?['remedialPlan']));
     final enrichment =
         TextEditingController(text: _safeStr(plan?['enrichmentPlan']));
     final remarks = TextEditingController(text: _safeStr(plan?['remarks']));
@@ -1060,8 +1060,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                             const SizedBox(height: 8),
                             _sectionTitle('Teacher Support'),
                             _field(remedial, 'Remedial Plan', maxLines: 3),
-                            _field(enrichment, 'Enrichment Plan',
-                                maxLines: 3),
+                            _field(enrichment, 'Enrichment Plan', maxLines: 3),
                             _field(remarks, 'Remarks', maxLines: 3),
                             const SizedBox(height: 8),
                             Row(
@@ -1141,8 +1140,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                           term: term,
                                           weekStart: weekStart,
                                           weekEnd: weekEnd,
-                                          academicSession:
-                                              academicSession.text,
+                                          academicSession: academicSession.text,
                                           breakdownId: selectedBreakdownId,
                                           breakdownItemId:
                                               selectedBreakdownItemId,
@@ -1422,7 +1420,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
     if (value is num || value is bool) return '$value';
 
     if (value is List) {
-      final items = value.map(_textFromAiValue).where((x) => x.trim().isNotEmpty);
+      final items =
+          value.map(_textFromAiValue).where((x) => x.trim().isNotEmpty);
       return items.join('\n');
     }
 
@@ -2073,8 +2072,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                         _detailSection(
                           'Assessment Plan',
                           _safeStr(
-                            plan['assessmentPlan'] ??
-                                plan['assessmentMethods'],
+                            plan['assessmentPlan'] ?? plan['assessmentMethods'],
                           ),
                           Icons.assignment_turned_in_rounded,
                         ),
@@ -2136,9 +2134,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                       : Icons.visibility_rounded,
                                 ),
                                 label: Text(
-                                  _isPublished(plan)
-                                      ? 'Unpublish'
-                                      : 'Publish',
+                                  _isPublished(plan) ? 'Unpublish' : 'Publish',
                                 ),
                               ),
                             ),
@@ -2627,9 +2623,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                 ),
                 _pill(
                   published ? 'Published' : 'Hidden',
-                  published
-                      ? const Color(0xFF16A34A)
-                      : const Color(0xFF64748B),
+                  published ? const Color(0xFF16A34A) : const Color(0xFF64748B),
                 ),
               ],
             ),

@@ -514,7 +514,8 @@ class _CoordinatorCircularManagementScreenState
 
     setState(() => _saving = true);
     try {
-      final response = await ApiService.rawDelete('/circulars/${circular['id']}');
+      final response =
+          await ApiService.rawDelete('/circulars/${circular['id']}');
       if (!_ok(response.statusCode)) {
         _showMessage(
           'Delete failed',
@@ -782,7 +783,8 @@ class _CoordinatorCircularManagementScreenState
                 if (fileUrl.isNotEmpty) const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: _saving ? null : () => _openEditor(circular: row),
+                    onPressed:
+                        _saving ? null : () => _openEditor(circular: row),
                     icon: const Icon(Icons.edit_rounded),
                     label: const Text('Edit'),
                   ),

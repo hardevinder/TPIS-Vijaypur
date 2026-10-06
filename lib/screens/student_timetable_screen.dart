@@ -76,7 +76,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
   Map<String, String> _weekDatesMap() {
     final map = <String, String>{};
     for (var i = 0; i < days.length; i++) {
-      final d = DateTime(currentMonday.year, currentMonday.month, currentMonday.day + i);
+      final d = DateTime(
+          currentMonday.year, currentMonday.month, currentMonday.day + i);
       map[days[i]] = _formatDateYmd(d);
     }
     return map;
@@ -95,7 +96,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
   List<Map<String, dynamic>> _familyStudents() {
     final students = <Map<String, dynamic>>[];
     if (family?['student'] != null) {
-      students.add({...Map<String, dynamic>.from(family!['student']), 'isSelf': true});
+      students.add(
+          {...Map<String, dynamic>.from(family!['student']), 'isSelf': true});
     }
     for (final s in (family?['siblings'] ?? [])) {
       if (s is Map) {
@@ -135,8 +137,11 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       final hDate = (h['date'] ?? '').toString();
       if (hDate != dateYmd) continue;
 
-      final hClassId = h['classId'] ?? h['class_id'] ?? (h['class'] is Map ? h['class']['id'] : null);
-      if (activeClassId != null && hClassId?.toString() == activeClassId.toString()) {
+      final hClassId = h['classId'] ??
+          h['class_id'] ??
+          (h['class'] is Map ? h['class']['id'] : null);
+      if (activeClassId != null &&
+          hClassId?.toString() == activeClassId.toString()) {
         return Map<String, dynamic>.from(h);
       }
       if (hClassId == null) {
@@ -149,7 +154,11 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
 
   String _holidayDescription(Map<String, dynamic>? holiday) {
     if (holiday == null) return 'Holiday';
-    return (holiday['description'] ?? holiday['name'] ?? holiday['title'] ?? 'Holiday').toString();
+    return (holiday['description'] ??
+            holiday['name'] ??
+            holiday['title'] ??
+            'Holiday')
+        .toString();
   }
 
   String _periodTitle(dynamic p) {
@@ -178,7 +187,9 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     try {
       final stored = prefs.getString('roles');
       if (stored != null) {
-        roles = (json.decode(stored) as List).map((e) => e.toString().toLowerCase()).toList();
+        roles = (json.decode(stored) as List)
+            .map((e) => e.toString().toLowerCase())
+            .toList();
       } else {
         final single = prefs.getString('userRole');
         if (single != null) roles = [single.toLowerCase()];
@@ -194,7 +205,9 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       family = rawFamily != null ? json.decode(rawFamily) : null;
     } catch (_) {}
 
-    activeStudentAdmission = prefs.getString('activeStudentAdmission') ?? prefs.getString('username') ?? '';
+    activeStudentAdmission = prefs.getString('activeStudentAdmission') ??
+        prefs.getString('username') ??
+        '';
     loggedInAdmission = prefs.getString('username') ?? '';
 
     activeStudentAdmission = _normalizeAdmission(activeStudentAdmission);
@@ -225,9 +238,12 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       token = prefs.getString('authToken');
 
       activeStudentAdmission = _normalizeAdmission(
-        prefs.getString('activeStudentAdmission') ?? prefs.getString('username') ?? '',
+        prefs.getString('activeStudentAdmission') ??
+            prefs.getString('username') ??
+            '',
       );
-      loggedInAdmission = _normalizeAdmission(prefs.getString('username') ?? '');
+      loggedInAdmission =
+          _normalizeAdmission(prefs.getString('username') ?? '');
 
       try {
         final rawFamily = prefs.getString('family');
@@ -310,7 +326,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     };
 
     final dates = List.generate(days.length, (i) {
-      final d = DateTime(currentMonday.year, currentMonday.month, currentMonday.day + i);
+      final d = DateTime(
+          currentMonday.year, currentMonday.month, currentMonday.day + i);
       return _formatDateYmd(d);
     });
 
@@ -364,7 +381,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       }
     }
 
-    final hasMappedItem = newGrid.values.any((periodMap) => periodMap.values.any((items) => items.isNotEmpty));
+    final hasMappedItem = newGrid.values
+        .any((periodMap) => periodMap.values.any((items) => items.isNotEmpty));
 
     setState(() {
       grid = newGrid;
@@ -388,7 +406,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     for (final s in _familyStudents()) {
       final adm = _normalizeAdmission((s['admission_number'] ?? '').toString());
       if (adm == activeStudentAdmission) {
-        return (s['isSelf'] == true ? 'Me' : (s['name'] ?? 'Student')).toString();
+        return (s['isSelf'] == true ? 'Me' : (s['name'] ?? 'Student'))
+            .toString();
       }
     }
     return null;
@@ -398,12 +417,17 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     for (final s in _familyStudents()) {
       final adm = _normalizeAdmission((s['admission_number'] ?? '').toString());
       if (adm == activeStudentAdmission) {
-        final className = s['class'] is Map ? (s['class']['name'] ?? '') : (s['class_name'] ?? '');
-        final sectionName = s['section'] is Map ? (s['section']['name'] ?? '') : (s['section_name'] ?? '');
+        final className = s['class'] is Map
+            ? (s['class']['name'] ?? '')
+            : (s['class_name'] ?? '');
+        final sectionName = s['section'] is Map
+            ? (s['section']['name'] ?? '')
+            : (s['section_name'] ?? '');
         final classStr = className.toString().trim();
         final secStr = sectionName.toString().trim();
         if (classStr.isEmpty && secStr.isEmpty) return null;
-        if (classStr.isNotEmpty && secStr.isNotEmpty) return '$classStr - $secStr';
+        if (classStr.isNotEmpty && secStr.isNotEmpty)
+          return '$classStr - $secStr';
         return classStr.isNotEmpty ? classStr : secStr;
       }
     }
@@ -449,7 +473,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
 
   Widget _buildStudentSwitcher() {
     final students = _familyStudents();
-    if (!canSeeStudentSwitcher || students.isEmpty) return const SizedBox.shrink();
+    if (!canSeeStudentSwitcher || students.isEmpty)
+      return const SizedBox.shrink();
 
     return Container(
       width: double.infinity,
@@ -485,17 +510,20 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
             child: Wrap(
               spacing: 8,
               children: students.map((s) {
-                final adm = _normalizeAdmission((s['admission_number'] ?? '').toString());
+                final adm = _normalizeAdmission(
+                    (s['admission_number'] ?? '').toString());
                 final isActive = adm == activeStudentAdmission;
                 final label = (s['isSelf'] == true ? 'Me • ' : '') +
-                    ((s['name'] ?? s['admission_number'] ?? 'Student').toString());
+                    ((s['name'] ?? s['admission_number'] ?? 'Student')
+                        .toString());
 
                 return ChoiceChip(
                   selected: isActive,
                   showCheckmark: false,
                   selectedColor: kBrand,
                   backgroundColor: Colors.white,
-                  side: BorderSide(color: isActive ? kBrand : Colors.indigo.shade100),
+                  side: BorderSide(
+                      color: isActive ? kBrand : Colors.indigo.shade100),
                   labelStyle: TextStyle(
                     color: isActive ? Colors.white : kBrandDark,
                     fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
@@ -543,7 +571,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(999),
@@ -568,7 +597,9 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      classLabel == null ? activeName : '$activeName • $classLabel',
+                      classLabel == null
+                          ? activeName
+                          : '$activeName • $classLabel',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 14,
@@ -630,7 +661,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     _weekActionButton(
                       icon: Icons.chevron_left_rounded,
                       onTap: () async {
-                        setState(() => currentMonday = currentMonday.subtract(const Duration(days: 7)));
+                        setState(() => currentMonday =
+                            currentMonday.subtract(const Duration(days: 7)));
                         await _loadAll();
                       },
                     ),
@@ -638,7 +670,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     _weekActionButton(
                       icon: Icons.chevron_right_rounded,
                       onTap: () async {
-                        setState(() => currentMonday = currentMonday.add(const Duration(days: 7)));
+                        setState(() => currentMonday =
+                            currentMonday.add(const Duration(days: 7)));
                         await _loadAll();
                       },
                     ),
@@ -650,12 +683,15 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                   child: TextButton.icon(
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       backgroundColor: Colors.white.withOpacity(0.12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () async {
-                      setState(() => currentMonday = _computeCurrentMonday(DateTime.now()));
+                      setState(() => currentMonday =
+                          _computeCurrentMonday(DateTime.now()));
                       await _loadAll();
                     },
                     icon: const Icon(Icons.calendar_today_rounded, size: 16),
@@ -670,7 +706,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     );
   }
 
-  Widget _weekActionButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _weekActionButton(
+      {required IconData icon, required VoidCallback onTap}) {
     return Material(
       color: Colors.white.withOpacity(0.14),
       borderRadius: BorderRadius.circular(12),
@@ -727,7 +764,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w900),
                 ),
               ],
             ),
@@ -744,9 +782,12 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
         builder: (context, constraints) {
           final wide = constraints.maxWidth > 700;
           final items = [
-            _quickStat('Planned Classes', _weeklyClassCount.toString(), Icons.menu_book_rounded, const Color(0xFF2E90FA)),
-            _quickStat('Substitutions', _weeklySubstitutionCount.toString(), Icons.swap_horiz_rounded, const Color(0xFF12B76A)),
-            _quickStat('Holidays', _weeklyHolidayCount.toString(), Icons.celebration_rounded, const Color(0xFFF79009)),
+            _quickStat('Planned Classes', _weeklyClassCount.toString(),
+                Icons.menu_book_rounded, const Color(0xFF2E90FA)),
+            _quickStat('Substitutions', _weeklySubstitutionCount.toString(),
+                Icons.swap_horiz_rounded, const Color(0xFF12B76A)),
+            _quickStat('Holidays', _weeklyHolidayCount.toString(),
+                Icons.celebration_rounded, const Color(0xFFF79009)),
           ];
 
           if (wide) {
@@ -795,9 +836,12 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
         runSpacing: 10,
         children: [
           _legendChip('Today', const Color(0xFFE8F0FF), kBrandDark),
-          _legendChip('Holiday', const Color(0xFFFFF1E8), const Color(0xFFF79009)),
-          _legendChip('Substitution', const Color(0xFFEAFBF2), const Color(0xFF12B76A)),
-          _legendChip('No Class', const Color(0xFFF2F4F7), const Color(0xFF667085)),
+          _legendChip(
+              'Holiday', const Color(0xFFFFF1E8), const Color(0xFFF79009)),
+          _legendChip(
+              'Substitution', const Color(0xFFEAFBF2), const Color(0xFF12B76A)),
+          _legendChip(
+              'No Class', const Color(0xFFF2F4F7), const Color(0xFF667085)),
         ],
       ),
     );
@@ -854,8 +898,12 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       decoration: BoxDecoration(
         color: color,
         border: Border(
-          right: borderRight ? BorderSide(color: Colors.grey.shade200) : BorderSide.none,
-          bottom: borderBottom ? BorderSide(color: Colors.grey.shade200) : BorderSide.none,
+          right: borderRight
+              ? BorderSide(color: Colors.grey.shade200)
+              : BorderSide.none,
+          bottom: borderBottom
+              ? BorderSide(color: Colors.grey.shade200)
+              : BorderSide.none,
         ),
       ),
       child: child,
@@ -872,7 +920,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
         children: [
           _cellContainer(
             borderBottom: true,
-            child: const Text('Day', style: TextStyle(fontWeight: FontWeight.w800)),
+            child: const Text('Day',
+                style: TextStyle(fontWeight: FontWeight.w800)),
           ),
           ...List.generate(periods.length, (index) {
             final p = periods[index];
@@ -890,7 +939,10 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     const SizedBox(height: 4),
                     Text(
                       _periodTimes(p),
-                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w600),
                     ),
                   ],
                 ],
@@ -929,14 +981,18 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                       ),
                       if (isToday)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: kBrand.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
                             'Today',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kBrandDark),
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: kBrandDark),
                           ),
                         ),
                     ],
@@ -945,14 +1001,18 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     const SizedBox(height: 4),
                     Text(
                       DateFormat('dd MMM yyyy').format(dateObj),
-                      style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w600),
                     ),
                   ],
                   if (holiday != null) ...[
                     const SizedBox(height: 8),
                     Text(
                       _holidayDescription(holiday),
-                      style: const TextStyle(color: Color(0xFFF79009), fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          color: Color(0xFFF79009),
+                          fontWeight: FontWeight.w700),
                     ),
                   ],
                 ],
@@ -966,7 +1026,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                 if (s is! Map) return false;
                 final spid = s['periodId'] ?? s['period_id'];
                 return spid?.toString() == pid?.toString() &&
-                    (s['day']?.toString().toLowerCase() ?? '') == day.toLowerCase();
+                    (s['day']?.toString().toLowerCase() ?? '') ==
+                        day.toLowerCase();
               }).toList();
 
               Widget child;
@@ -977,47 +1038,69 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                 child = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    Icon(Icons.celebration_rounded, color: Color(0xFFF79009), size: 18),
+                    Icon(Icons.celebration_rounded,
+                        color: Color(0xFFF79009), size: 18),
                     SizedBox(height: 6),
                     Text(
                       'Holiday',
-                      style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFB54708)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFFB54708)),
                     ),
                   ],
                 );
               } else if (subsForPeriod.isNotEmpty) {
                 final s = subsForPeriod.first as Map;
-                final subject = (s['Subject'] is Map ? s['Subject']['name'] : '')?.toString() ?? '';
-                final teacher = (s['Teacher'] is Map ? s['Teacher']['name'] : '')?.toString() ?? '';
+                final subject =
+                    (s['Subject'] is Map ? s['Subject']['name'] : '')
+                            ?.toString() ??
+                        '';
+                final teacher =
+                    (s['Teacher'] is Map ? s['Teacher']['name'] : '')
+                            ?.toString() ??
+                        '';
                 bg = const Color(0xFFEAFBF2);
                 child = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Substitution',
-                      style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF027A48)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF027A48)),
                     ),
                     if (subject.isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text(subject, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      Text(subject,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
                     ],
                     if (teacher.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(teacher, style: TextStyle(color: Colors.grey.shade700)),
+                      Text(teacher,
+                          style: TextStyle(color: Colors.grey.shade700)),
                     ],
                   ],
                 );
               } else {
                 final recs = grid[day]?[pid] ?? [];
                 if (recs.isEmpty) {
-                  child = Text('—', style: TextStyle(color: Colors.grey.shade500, fontWeight: FontWeight.w600));
+                  child = Text('—',
+                      style: TextStyle(
+                          color: Colors.grey.shade500,
+                          fontWeight: FontWeight.w600));
                 } else {
                   child = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: recs.map<Widget>((r) {
                       if (r is! Map) return const SizedBox.shrink();
-                      final subject = (r['Subject'] is Map ? r['Subject']['name'] : '')?.toString() ?? '';
-                      final teacher = (r['Teacher'] is Map ? r['Teacher']['name'] : '')?.toString() ?? '';
+                      final subject =
+                          (r['Subject'] is Map ? r['Subject']['name'] : '')
+                                  ?.toString() ??
+                              '';
+                      final teacher =
+                          (r['Teacher'] is Map ? r['Teacher']['name'] : '')
+                                  ?.toString() ??
+                              '';
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Column(
@@ -1025,11 +1108,15 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                           children: [
                             Text(
                               subject.isEmpty ? 'Class' : subject,
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
                             ),
                             if (teacher.isNotEmpty) ...[
                               const SizedBox(height: 4),
-                              Text(teacher, style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700)),
+                              Text(teacher,
+                                  style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: Colors.grey.shade700)),
                             ],
                           ],
                         ),
@@ -1056,12 +1143,14 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
+            constraints: BoxConstraints(
+                minWidth: MediaQuery.of(context).size.width - 32),
             child: Table(
               defaultVerticalAlignment: TableCellVerticalAlignment.top,
               columnWidths: {
                 0: const FixedColumnWidth(190),
-                for (int i = 0; i < periods.length; i++) i + 1: const FixedColumnWidth(170),
+                for (int i = 0; i < periods.length; i++)
+                  i + 1: const FixedColumnWidth(170),
               },
               children: tableChildren,
             ),
@@ -1071,14 +1160,16 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
     );
   }
 
-  Widget _buildDayHeaderCard(String day, String date, bool isToday, Map<String, dynamic>? holiday) {
+  Widget _buildDayHeaderCard(
+      String day, String date, bool isToday, Map<String, dynamic>? holiday) {
     final dateObj = DateTime.tryParse(date);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isToday ? const Color(0xFFF1F4FF) : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isToday ? kBrand.withOpacity(0.22) : Colors.grey.shade200),
+        border: Border.all(
+            color: isToday ? kBrand.withOpacity(0.22) : Colors.grey.shade200),
       ),
       child: Row(
         children: [
@@ -1090,7 +1181,9 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              holiday != null ? Icons.celebration_rounded : Icons.calendar_today_rounded,
+              holiday != null
+                  ? Icons.celebration_rounded
+                  : Icons.calendar_today_rounded,
               color: holiday != null ? const Color(0xFFF79009) : kBrand,
               size: 20,
             ),
@@ -1105,39 +1198,50 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     Expanded(
                       child: Text(
                         day,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 15),
                       ),
                     ),
                     if (isToday)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: kBrand.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
                           'Today',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: kBrandDark),
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: kBrandDark),
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  dateObj == null ? date : DateFormat('dd MMM yyyy').format(dateObj),
-                  style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600),
+                  dateObj == null
+                      ? date
+                      : DateFormat('dd MMM yyyy').format(dateObj),
+                  style: TextStyle(
+                      color: Colors.grey.shade600, fontWeight: FontWeight.w600),
                 ),
                 if (holiday != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     _holidayDescription(holiday),
-                    style: const TextStyle(color: Color(0xFFF79009), fontWeight: FontWeight.w700),
+                    style: const TextStyle(
+                        color: Color(0xFFF79009), fontWeight: FontWeight.w700),
                   ),
                 ] else ...[
                   const SizedBox(height: 6),
                   Text(
                     '${_dayClassCount(day)} classes planned',
-                    style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: Colors.grey.shade700,
+                        fontWeight: FontWeight.w600),
                   ),
                 ],
               ],
@@ -1195,14 +1299,18 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                       ),
                       if (badge != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: badgeBg ?? stripe.withOpacity(0.12),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             badge,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: badgeFg ?? stripe),
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: badgeFg ?? stripe),
                           ),
                         ),
                     ],
@@ -1211,17 +1319,22 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                     const SizedBox(height: 4),
                     Text(
                       time,
-                      style: TextStyle(color: Colors.grey.shade600, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontWeight: FontWeight.w600),
                     ),
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    (subject == null || subject.trim().isEmpty) ? 'No class assigned' : subject,
+                    (subject == null || subject.trim().isEmpty)
+                        ? 'No class assigned'
+                        : subject,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   if (teacher != null && teacher.trim().isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(teacher, style: TextStyle(color: Colors.grey.shade700)),
+                    Text(teacher,
+                        style: TextStyle(color: Colors.grey.shade700)),
                   ],
                 ],
               ),
@@ -1270,12 +1383,15 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.celebration_rounded, color: Color(0xFFF79009)),
+                            const Icon(Icons.celebration_rounded,
+                                color: Color(0xFFF79009)),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 _holidayDescription(holiday),
-                                style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFB54708)),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFB54708)),
                               ),
                             ),
                           ],
@@ -1290,14 +1406,24 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                           final subsForPeriod = subs.where((s) {
                             if (s is! Map) return false;
                             final spid = s['periodId'] ?? s['period_id'];
-                            final sday = (s['day'] ?? '').toString().toLowerCase();
-                            return spid?.toString() == pid?.toString() && sday == day.toLowerCase();
+                            final sday =
+                                (s['day'] ?? '').toString().toLowerCase();
+                            return spid?.toString() == pid?.toString() &&
+                                sday == day.toLowerCase();
                           }).toList();
 
                           if (subsForPeriod.isNotEmpty) {
                             final s = subsForPeriod.first as Map;
-                            final subject = (s['Subject'] is Map ? s['Subject']['name'] : '')?.toString() ?? '';
-                            final teacher = (s['Teacher'] is Map ? s['Teacher']['name'] : '')?.toString() ?? '';
+                            final subject = (s['Subject'] is Map
+                                        ? s['Subject']['name']
+                                        : '')
+                                    ?.toString() ??
+                                '';
+                            final teacher = (s['Teacher'] is Map
+                                        ? s['Teacher']['name']
+                                        : '')
+                                    ?.toString() ??
+                                '';
                             return _periodCard(
                               title: title,
                               time: time,
@@ -1326,8 +1452,16 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
                           return Column(
                             children: recs.map<Widget>((r) {
                               if (r is! Map) return const SizedBox.shrink();
-                              final subject = (r['Subject'] is Map ? r['Subject']['name'] : '')?.toString() ?? '';
-                              final teacher = (r['Teacher'] is Map ? r['Teacher']['name'] : '')?.toString() ?? '';
+                              final subject = (r['Subject'] is Map
+                                          ? r['Subject']['name']
+                                          : '')
+                                      ?.toString() ??
+                                  '';
+                              final teacher = (r['Teacher'] is Map
+                                          ? r['Teacher']['name']
+                                          : '')
+                                      ?.toString() ??
+                                  '';
                               return _periodCard(
                                 title: title,
                                 time: time,
@@ -1355,7 +1489,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 40, color: Colors.redAccent),
+              const Icon(Icons.error_outline_rounded,
+                  size: 40, color: Colors.redAccent),
               const SizedBox(height: 12),
               Text(
                 error!,
@@ -1364,7 +1499,8 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(backgroundColor: kBrand, foregroundColor: Colors.white),
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: kBrand, foregroundColor: Colors.white),
                 onPressed: _loadAll,
                 icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Retry'),

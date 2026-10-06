@@ -23,7 +23,8 @@ class Circular {
       description: j['description'] as String?,
       audience: j['audience']?.toString() ?? 'student',
       fileUrl: j['fileUrl'] as String?,
-      createdAt: DateTime.tryParse(j['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(j['createdAt']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 }

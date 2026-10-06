@@ -24,9 +24,13 @@ class DiaryApi {
 
   /// Fetch diary feed with query params.
   /// Accepts params like page, pageSize, q, type, dateFrom, dateTo, onlyUnacknowledged, order
-  static Future<Map<String, dynamic>> fetchDiaries(Map<String, dynamic> params) async {
-    final uri = Uri.parse('$baseUrl/diaries/student/feed/list').replace(queryParameters: params.map((k,v) => MapEntry(k, v?.toString() ?? '')));
-    final resp = await http.get(uri, headers: await _headers()).timeout(_timeout);
+  static Future<Map<String, dynamic>> fetchDiaries(
+      Map<String, dynamic> params) async {
+    final uri = Uri.parse('$baseUrl/diaries/student/feed/list').replace(
+        queryParameters:
+            params.map((k, v) => MapEntry(k, v?.toString() ?? '')));
+    final resp =
+        await http.get(uri, headers: await _headers()).timeout(_timeout);
     if (resp.statusCode >= 200 && resp.statusCode < 300) {
       final body = json.decode(resp.body);
       // support shapes: { data: [...], pagination: {...} } or { diaries: [...] } or raw array
@@ -34,18 +38,26 @@ class DiaryApi {
       Map<String, dynamic> pagination = {};
       if (body is Map && body['data'] is List) {
         list = body['data'];
-        pagination = body['pagination'] is Map ? Map<String, dynamic>.from(body['pagination']) : {};
+        pagination = body['pagination'] is Map
+            ? Map<String, dynamic>.from(body['pagination'])
+            : {};
       } else if (body is Map && body['diaries'] is List) {
         list = body['diaries'];
-        pagination = body['pagination'] is Map ? Map<String, dynamic>.from(body['pagination']) : {};
+        pagination = body['pagination'] is Map
+            ? Map<String, dynamic>.from(body['pagination'])
+            : {};
       } else if (body is List) {
         list = body;
-      } else if (body is Map && body['data'] is Map && body['data']['items'] is List) {
+      } else if (body is Map &&
+          body['data'] is Map &&
+          body['data']['items'] is List) {
         list = body['data']['items'];
         pagination = body['data']['pagination'] ?? {};
       }
 
-      final items = (list as List).map((e) => DiaryItem.fromJson(Map<String, dynamic>.from(e))).toList();
+      final items = (list as List)
+          .map((e) => DiaryItem.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
       return {'items': items, 'pagination': pagination};
     } else if (resp.statusCode == 401) {
       throw Exception('Unauthorized');
@@ -56,7 +68,8 @@ class DiaryApi {
 
   static Future<bool> acknowledge(String id) async {
     final uri = Uri.parse('$baseUrl/diaries/$id/ack');
-    final resp = await http.post(uri, headers: await _headers()).timeout(_timeout);
+    final resp =
+        await http.post(uri, headers: await _headers()).timeout(_timeout);
     return resp.statusCode >= 200 && resp.statusCode < 300;
   }
 }

@@ -7,7 +7,11 @@ class Period {
   final String? startTime;
   final String? endTime;
 
-  Period({required this.id, required this.periodName, this.startTime, this.endTime});
+  Period(
+      {required this.id,
+      required this.periodName,
+      this.startTime,
+      this.endTime});
 
   factory Period.fromJson(Map<String, dynamic> j) => Period(
         id: j['id']?.toString() ?? '',
@@ -39,8 +43,12 @@ class TimetableRecord {
         day: j['day']?.toString() ?? '',
         periodId: j['periodId']?.toString() ?? j['period_id']?.toString() ?? '',
         subjectId: j['subjectId']?.toString() ?? j['subject_id']?.toString(),
-        Subject: j['Subject'] is Map ? Map<String, dynamic>.from(j['Subject']) : null,
-        Teacher: j['Teacher'] is Map ? Map<String, dynamic>.from(j['Teacher']) : null,
+        Subject: j['Subject'] is Map
+            ? Map<String, dynamic>.from(j['Subject'])
+            : null,
+        Teacher: j['Teacher'] is Map
+            ? Map<String, dynamic>.from(j['Teacher'])
+            : null,
       );
 }
 
@@ -80,7 +88,11 @@ class Substitution {
         date: j['date']?.toString() ?? '',
         day: j['day']?.toString() ?? '',
         periodId: j['periodId']?.toString() ?? j['period_id']?.toString() ?? '',
-        Subject: j['Subject'] is Map ? Map<String, dynamic>.from(j['Subject']) : null,
-        Teacher: j['Teacher'] is Map ? Map<String, dynamic>.from(j['Teacher']) : null,
+        Subject: j['Subject'] is Map
+            ? Map<String, dynamic>.from(j['Subject'])
+            : null,
+        Teacher: j['Teacher'] is Map
+            ? Map<String, dynamic>.from(j['Teacher'])
+            : null,
       );
 }

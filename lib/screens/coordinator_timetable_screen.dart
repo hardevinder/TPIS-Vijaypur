@@ -272,8 +272,8 @@ class _CoordinatorTimetableScreenState
               'Assignments', '${rows.length}', Icons.event_note_rounded),
           _summaryItem(
               'Classes', '${_classOptions.length}', Icons.class_rounded),
-          _summaryItem(
-              'Sections', '${_sectionOptions.length}', Icons.account_tree_rounded),
+          _summaryItem('Sections', '${_sectionOptions.length}',
+              Icons.account_tree_rounded),
         ]),
         const SizedBox(height: 12),
         if (rows.isEmpty)
@@ -326,8 +326,7 @@ class _CoordinatorTimetableScreenState
               'Assignments', '${rows.length}', Icons.event_note_rounded),
           _summaryItem(
               'Teachers', '${_teacherOptions.length}', Icons.person_rounded),
-          _summaryItem(
-              'Periods', '${_periods.length}', Icons.schedule_rounded),
+          _summaryItem('Periods', '${_periods.length}', Icons.schedule_rounded),
         ]),
         const SizedBox(height: 12),
         if (rows.isEmpty)

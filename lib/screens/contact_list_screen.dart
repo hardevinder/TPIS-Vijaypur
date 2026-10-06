@@ -38,9 +38,11 @@ class _ContactListScreenState extends State<ContactListScreen> {
 
   Future<void> fetchContacts() async {
     try {
-      final snapshot = await FirebaseFirestore.instance.collection('users').get();
+      final snapshot =
+          await FirebaseFirestore.instance.collection('users').get();
       final allUsers = {for (var doc in snapshot.docs) doc.id: doc.data()};
-      final chatSnapshot = await FirebaseFirestore.instance.collection('chats').get();
+      final chatSnapshot =
+          await FirebaseFirestore.instance.collection('chats').get();
       final chatMap = {for (var doc in chatSnapshot.docs) doc.id: doc.data()};
 
       final List<Map<String, dynamic>> allContacts = [];
@@ -129,19 +131,26 @@ class _ContactListScreenState extends State<ContactListScreen> {
                             final contacts = entry.value
                                 .where((c) =>
                                     c['isGroup'] != true &&
-                                    c['name'].toString().toLowerCase().contains(searchTerm.toLowerCase()))
+                                    c['name']
+                                        .toString()
+                                        .toLowerCase()
+                                        .contains(searchTerm.toLowerCase()))
                                 .toList();
 
-                            if (contacts.isEmpty) return const SizedBox.shrink();
+                            if (contacts.isEmpty)
+                              return const SizedBox.shrink();
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
                                   child: Text(
                                     className,
-                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                 ),
                                 ...contacts.map((contact) {
@@ -154,10 +163,13 @@ class _ContactListScreenState extends State<ContactListScreen> {
                                       title: Text(
                                         contact['name'],
                                         style: TextStyle(
-                                          fontWeight: hasUnread ? FontWeight.bold : FontWeight.normal,
+                                          fontWeight: hasUnread
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
                                         ),
                                       ),
-                                      subtitle: contact['lastMessage'].isNotEmpty
+                                      subtitle: contact['lastMessage']
+                                              .isNotEmpty
                                           ? Text(
                                               contact['lastMessage'],
                                               maxLines: 1,
@@ -169,7 +181,8 @@ class _ContactListScreenState extends State<ContactListScreen> {
                                               backgroundColor: Colors.red,
                                               radius: 12,
                                               child: Text(
-                                                contact['unreadCount'].toString(),
+                                                contact['unreadCount']
+                                                    .toString(),
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 12,
@@ -183,7 +196,8 @@ class _ContactListScreenState extends State<ContactListScreen> {
                                           '/chat',
                                           arguments: {
                                             'currentUserId': currentUserId!,
-                                            'currentUserName': currentUserName ?? '',
+                                            'currentUserName':
+                                                currentUserName ?? '',
                                             'contactId': contact['id'],
                                             'contactName': contact['name'],
                                             'isGroup': false,

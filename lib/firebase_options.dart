@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '667315534601',
     projectId: 'schoolerp-143ea',
     storageBucket: 'schoolerp-143ea.firebasestorage.app',
-    iosClientId: '667315534601-fk2skpfe5s2j58eq026bvffm8oeg1juk.apps.googleusercontent.com',
+    iosClientId:
+        '667315534601-fk2skpfe5s2j58eq026bvffm8oeg1juk.apps.googleusercontent.com',
     iosBundleId: 'com.example.studentapp',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '667315534601',
     projectId: 'schoolerp-143ea',
     storageBucket: 'schoolerp-143ea.firebasestorage.app',
-    iosClientId: '667315534601-fk2skpfe5s2j58eq026bvffm8oeg1juk.apps.googleusercontent.com',
+    iosClientId:
+        '667315534601-fk2skpfe5s2j58eq026bvffm8oeg1juk.apps.googleusercontent.com',
     iosBundleId: 'com.example.studentapp',
   );
 

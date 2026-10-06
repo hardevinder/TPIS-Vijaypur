@@ -9,7 +9,8 @@ class EmployeeAttendanceApi {
 
   static Future<List<EmployeeLite>> fetchEmployees() async {
     final response = await ApiService.rawGet('/employees');
-    _throwIfFailed(response.statusCode, response.body, 'Failed to load employees.');
+    _throwIfFailed(
+        response.statusCode, response.body, 'Failed to load employees.');
 
     final decoded = jsonDecode(response.body);
     final rows = _extractRows(decoded, keys: const [
@@ -29,7 +30,8 @@ class EmployeeAttendanceApi {
 
   static Future<List<EmployeeAttendanceOption>> fetchAttendanceOptions() async {
     final fallbackByValue = {
-      for (final option in defaultEmployeeAttendanceOptions) option.value: option,
+      for (final option in defaultEmployeeAttendanceOptions)
+        option.value: option,
     };
 
     try {
@@ -50,7 +52,8 @@ class EmployeeAttendanceApi {
       ]);
 
       final byValue = <String, EmployeeAttendanceOption>{
-        for (final option in defaultEmployeeAttendanceOptions) option.value: option,
+        for (final option in defaultEmployeeAttendanceOptions)
+          option.value: option,
       };
 
       for (final row in rows.whereType<Map>()) {
@@ -113,7 +116,8 @@ class EmployeeAttendanceApi {
     required Iterable<MapEntry<int, EmployeeAttendanceDraft>> drafts,
   }) async {
     final attendances = drafts
-        .where((entry) => normalizeAttendanceStatus(entry.value.status).isNotEmpty)
+        .where(
+            (entry) => normalizeAttendanceStatus(entry.value.status).isNotEmpty)
         .map((entry) => entry.value.toApiPayload(entry.key))
         .toList();
 
@@ -126,7 +130,8 @@ class EmployeeAttendanceApi {
       'attendances': attendances,
     });
 
-    _throwIfFailed(response.statusCode, response.body, 'Failed to save attendance.');
+    _throwIfFailed(
+        response.statusCode, response.body, 'Failed to save attendance.');
 
     final decoded = _tryJson(response.body);
     if (decoded is Map) {
@@ -189,7 +194,8 @@ class EmployeeAttendanceApi {
     try {
       final decoded = jsonDecode(body);
       if (decoded is Map) {
-        final message = decoded['message'] ?? decoded['error'] ?? decoded['msg'];
+        final message =
+            decoded['message'] ?? decoded['error'] ?? decoded['msg'];
         if (message != null && message.toString().trim().isNotEmpty) {
           return message.toString();
         }
@@ -198,7 +204,8 @@ class EmployeeAttendanceApi {
     return fallback;
   }
 
-  static List<dynamic> _extractRows(dynamic decoded, {required List<String> keys}) {
+  static List<dynamic> _extractRows(dynamic decoded,
+      {required List<String> keys}) {
     if (decoded is List) return decoded;
     if (decoded is Map) {
       for (final key in keys) {

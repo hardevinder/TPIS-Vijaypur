@@ -136,8 +136,10 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
     DateTime weekStart = _parseDate(existing?.weekStart) ?? DateTime.now();
     DateTime weekEnd = _parseDate(existing?.weekEnd) ??
         DateTime.now().add(const Duration(days: 6));
-    String term = existing?.term.isNotEmpty == true ? existing!.term : 'FULL_YEAR';
-    String status = existing?.status.isNotEmpty == true ? existing!.status : 'Draft';
+    String term =
+        existing?.term.isNotEmpty == true ? existing!.term : 'FULL_YEAR';
+    String status =
+        existing?.status.isNotEmpty == true ? existing!.status : 'Draft';
     String completionStatus = existing?.completionStatus.isNotEmpty == true
         ? existing!.completionStatus
         : 'Planned';
@@ -154,21 +156,31 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
     List<String> topicOptions = <String>[];
     List<String> subtopicOptions = <String>[];
 
-    final sessionCtrl = TextEditingController(text: existing?.academicSession ?? '');
+    final sessionCtrl =
+        TextEditingController(text: existing?.academicSession ?? '');
     final topicCtrl = TextEditingController(text: existing?.topic ?? '');
     final subtopicCtrl = TextEditingController(text: existing?.subtopic ?? '');
-    final objectivesCtrl = TextEditingController(text: existing?.specificObjectives ?? '');
-    final methodCtrl = TextEditingController(text: existing?.teachingMethod ?? '');
+    final objectivesCtrl =
+        TextEditingController(text: existing?.specificObjectives ?? '');
+    final methodCtrl =
+        TextEditingController(text: existing?.teachingMethod ?? '');
     final aidsCtrl = TextEditingController(text: existing?.teachingAids ?? '');
-    final activitiesCtrl = TextEditingController(text: existing?.activities ?? '');
-    final resourcesCtrl = TextEditingController(text: existing?.resources ?? '');
-    final evalCtrl = TextEditingController(text: existing?.evaluationMethod ?? '');
-    final assessmentCtrl = TextEditingController(text: existing?.assessmentPlan ?? '');
+    final activitiesCtrl =
+        TextEditingController(text: existing?.activities ?? '');
+    final resourcesCtrl =
+        TextEditingController(text: existing?.resources ?? '');
+    final evalCtrl =
+        TextEditingController(text: existing?.evaluationMethod ?? '');
+    final assessmentCtrl =
+        TextEditingController(text: existing?.assessmentPlan ?? '');
     final homeworkCtrl = TextEditingController(text: existing?.homework ?? '');
-    final remedialCtrl = TextEditingController(text: existing?.remedialPlan ?? '');
-    final enrichmentCtrl = TextEditingController(text: existing?.enrichmentPlan ?? '');
+    final remedialCtrl =
+        TextEditingController(text: existing?.remedialPlan ?? '');
+    final enrichmentCtrl =
+        TextEditingController(text: existing?.enrichmentPlan ?? '');
     final periodsCtrl = TextEditingController(
-      text: existing?.plannedPeriods == null ? '' : '${existing!.plannedPeriods}',
+      text:
+          existing?.plannedPeriods == null ? '' : '${existing!.plannedPeriods}',
     );
     final remarksCtrl = TextEditingController(text: existing?.remarks ?? '');
 
@@ -190,7 +202,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
           );
         }
 
-        final selectedItem = items.where((e) => e.id == breakdownItemId).toList();
+        final selectedItem =
+            items.where((e) => e.id == breakdownItemId).toList();
         final item = selectedItem.isNotEmpty ? selectedItem.first : null;
 
         setSheetState(() {
@@ -270,28 +283,35 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                 );
 
                 setSheetState(() {
-                  if (draft.lessonPlanId != null) editingId = draft.lessonPlanId;
+                  if (draft.lessonPlanId != null)
+                    editingId = draft.lessonPlanId;
                   if (draft.specificObjectives.isNotEmpty) {
                     objectivesCtrl.text = draft.specificObjectives;
                   }
                   if (draft.teachingMethod.isNotEmpty) {
                     methodCtrl.text = draft.teachingMethod;
                   }
-                  if (draft.teachingAids.isNotEmpty) aidsCtrl.text = draft.teachingAids;
-                  if (draft.activities.isNotEmpty) activitiesCtrl.text = draft.activities;
-                  if (draft.resources.isNotEmpty) resourcesCtrl.text = draft.resources;
+                  if (draft.teachingAids.isNotEmpty)
+                    aidsCtrl.text = draft.teachingAids;
+                  if (draft.activities.isNotEmpty)
+                    activitiesCtrl.text = draft.activities;
+                  if (draft.resources.isNotEmpty)
+                    resourcesCtrl.text = draft.resources;
                   if (draft.evaluationMethod.isNotEmpty) {
                     evalCtrl.text = draft.evaluationMethod;
                   }
                   if (draft.assessmentPlan.isNotEmpty) {
                     assessmentCtrl.text = draft.assessmentPlan;
                   }
-                  if (draft.homework.isNotEmpty) homeworkCtrl.text = draft.homework;
-                  if (draft.remedialPlan.isNotEmpty) remedialCtrl.text = draft.remedialPlan;
+                  if (draft.homework.isNotEmpty)
+                    homeworkCtrl.text = draft.homework;
+                  if (draft.remedialPlan.isNotEmpty)
+                    remedialCtrl.text = draft.remedialPlan;
                   if (draft.enrichmentPlan.isNotEmpty) {
                     enrichmentCtrl.text = draft.enrichmentPlan;
                   }
-                  if (draft.remarks.isNotEmpty) remarksCtrl.text = draft.remarks;
+                  if (draft.remarks.isNotEmpty)
+                    remarksCtrl.text = draft.remarks;
                   if (draft.plannedPeriods != null) {
                     periodsCtrl.text = '${draft.plannedPeriods}';
                   }
@@ -312,7 +332,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                 return;
               }
               if (weekEnd.isBefore(weekStart)) {
-                _showSnack('Week end cannot be before week start.', isError: true);
+                _showSnack('Week end cannot be before week start.',
+                    isError: true);
                 return;
               }
 
@@ -353,7 +374,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                 await LessonPlanApi.saveLessonPlan(plan);
                 if (!mounted) return;
                 Navigator.of(sheetContext).pop();
-                _showSnack(isEdit ? 'Lesson plan updated' : 'Lesson plan created');
+                _showSnack(
+                    isEdit ? 'Lesson plan updated' : 'Lesson plan created');
                 await _loadAll();
               } catch (e) {
                 _showSnack(_cleanError(e), isError: true);
@@ -373,7 +395,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                   padding: EdgeInsets.only(bottom: bottomPadding),
                   decoration: const BoxDecoration(
                     color: Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(26)),
                   ),
                   child: Form(
                     key: formKey,
@@ -383,7 +406,9 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                       children: [
                         _sheetHandle(),
                         _editorHeader(
-                          title: isEdit ? 'Edit Lesson Plan' : 'Create Lesson Plan',
+                          title: isEdit
+                              ? 'Edit Lesson Plan'
+                              : 'Create Lesson Plan',
                           subtitle:
                               'Select syllabus topic, generate AI draft, review and save.',
                           aiFilled: aiFilled,
@@ -397,7 +422,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                               DropdownButtonFormField<LessonAssignment>(
                                 value: selectedAssignment,
                                 isExpanded: true,
-                                decoration: _inputDecoration('Class & Subject *'),
+                                decoration:
+                                    _inputDecoration('Class & Subject *'),
                                 items: _assignments.map((a) {
                                   return DropdownMenuItem(
                                     value: a,
@@ -487,8 +513,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: sessionCtrl,
-                                      decoration:
-                                          _inputDecoration('Session e.g. 2026-27'),
+                                      decoration: _inputDecoration(
+                                          'Session e.g. 2026-27'),
                                       onChanged: (_) => aiFilled = false,
                                     ),
                                   ),
@@ -505,7 +531,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : null,
                           child: _sectionsPicker(
@@ -528,7 +555,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                           child: Column(
                             children: [
                               DropdownButtonFormField<int>(
-                                value: breakdownItems.any((e) => e.id == breakdownItemId)
+                                value: breakdownItems
+                                        .any((e) => e.id == breakdownItemId)
                                     ? breakdownItemId
                                     : null,
                                 isExpanded: true,
@@ -556,8 +584,10 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                         setSheetState(() {
                                           breakdownItemId = value;
                                           breakdownId = item?.breakdownId;
-                                          topicOptions = item?.topics ?? <String>[];
-                                          subtopicOptions = item?.subtopics ?? <String>[];
+                                          topicOptions =
+                                              item?.topics ?? <String>[];
+                                          subtopicOptions =
+                                              item?.subtopics ?? <String>[];
                                           topicCtrl.clear();
                                           subtopicCtrl.clear();
                                           aiFilled = false;
@@ -569,7 +599,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                 controller: topicCtrl,
                                 label: 'Topic *',
                                 options: topicOptions,
-                                onSelected: () => setSheetState(() => aiFilled = false),
+                                onSelected: () =>
+                                    setSheetState(() => aiFilled = false),
                               ),
                               const SizedBox(height: 10),
                               _topicField(
@@ -577,13 +608,16 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                 label: 'Subtopic',
                                 options: subtopicOptions,
                                 isRequired: false,
-                                onSelected: () => setSheetState(() => aiFilled = false),
+                                onSelected: () =>
+                                    setSheetState(() => aiFilled = false),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _aiBanner(onGenerate: saving || aiBusy ? null : generateAi, busy: aiBusy),
+                        _aiBanner(
+                            onGenerate: saving || aiBusy ? null : generateAi,
+                            busy: aiBusy),
                         const SizedBox(height: 12),
                         _panel(
                           title: 'Teaching Plan',
@@ -592,10 +626,13 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                             children: [
                               _textField(objectivesCtrl, 'Specific Objectives',
                                   maxLines: 3),
-                              _textField(methodCtrl, 'Teaching Method', maxLines: 2),
+                              _textField(methodCtrl, 'Teaching Method',
+                                  maxLines: 2),
                               _textField(aidsCtrl, 'Teaching Aids'),
-                              _textField(activitiesCtrl, 'Activities', maxLines: 3),
-                              _textField(resourcesCtrl, 'Resources', maxLines: 2),
+                              _textField(activitiesCtrl, 'Activities',
+                                  maxLines: 3),
+                              _textField(resourcesCtrl, 'Resources',
+                                  maxLines: 2),
                             ],
                           ),
                         ),
@@ -606,10 +643,13 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                           child: Column(
                             children: [
                               _textField(evalCtrl, 'Evaluation Method'),
-                              _textField(assessmentCtrl, 'Assessment Plan', maxLines: 2),
+                              _textField(assessmentCtrl, 'Assessment Plan',
+                                  maxLines: 2),
                               _textField(homeworkCtrl, 'Homework', maxLines: 2),
-                              _textField(remedialCtrl, 'Remedial Plan', maxLines: 2),
-                              _textField(enrichmentCtrl, 'Enrichment Plan', maxLines: 2),
+                              _textField(remedialCtrl, 'Remedial Plan',
+                                  maxLines: 2),
+                              _textField(enrichmentCtrl, 'Enrichment Plan',
+                                  maxLines: 2),
                             ],
                           ),
                         ),
@@ -625,7 +665,12 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                     child: DropdownButtonFormField<String>(
                                       value: status,
                                       decoration: _inputDecoration('Status'),
-                                      items: const ['Draft', 'Submitted', 'Approved', 'Returned']
+                                      items: const [
+                                        'Draft',
+                                        'Submitted',
+                                        'Approved',
+                                        'Returned'
+                                      ]
                                           .map((e) => DropdownMenuItem(
                                                 value: e,
                                                 child: Text(e),
@@ -641,8 +686,13 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                   Expanded(
                                     child: DropdownButtonFormField<String>(
                                       value: completionStatus,
-                                      decoration: _inputDecoration('Completion'),
-                                      items: const ['Planned', 'Partial', 'Completed']
+                                      decoration:
+                                          _inputDecoration('Completion'),
+                                      items: const [
+                                        'Planned',
+                                        'Partial',
+                                        'Completed'
+                                      ]
                                           .map((e) => DropdownMenuItem(
                                                 value: e,
                                                 child: Text(e),
@@ -664,7 +714,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                     child: TextFormField(
                                       controller: periodsCtrl,
                                       keyboardType: TextInputType.number,
-                                      decoration: _inputDecoration('Planned Periods'),
+                                      decoration:
+                                          _inputDecoration('Planned Periods'),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
@@ -672,7 +723,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                     child: SwitchListTile(
                                       contentPadding: EdgeInsets.zero,
                                       title: const Text('Publish'),
-                                      subtitle: Text(publish ? 'Visible' : 'Hidden'),
+                                      subtitle:
+                                          Text(publish ? 'Visible' : 'Hidden'),
                                       value: publish,
                                       onChanged: saving || aiBusy
                                           ? null
@@ -712,9 +764,12 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                         ),
                                       )
                                     : const Icon(Icons.save_rounded),
-                                label: Text(isEdit ? 'Update Lesson Plan' : 'Create Lesson Plan'),
+                                label: Text(isEdit
+                                    ? 'Update Lesson Plan'
+                                    : 'Create Lesson Plan'),
                                 style: ElevatedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                   backgroundColor: const Color(0xFF2563EB),
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
@@ -782,7 +837,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
             if (loading && plan.id != null) {
               Future.microtask(() async {
                 try {
-                  final fetched = await LessonPlanApi.fetchLessonPlanById(plan.id!);
+                  final fetched =
+                      await LessonPlanApi.fetchLessonPlanById(plan.id!);
                   setSheetState(() => full = fetched);
                 } catch (_) {
                 } finally {
@@ -799,7 +855,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                 return Container(
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(26)),
                   ),
                   child: loading
                       ? const Center(child: CircularProgressIndicator())
@@ -812,7 +869,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         full.topic.isEmpty
@@ -837,7 +895,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                 ),
                                 IconButton(
                                   tooltip: 'Close',
-                                  onPressed: () => Navigator.of(sheetContext).pop(),
+                                  onPressed: () =>
+                                      Navigator.of(sheetContext).pop(),
                                   icon: const Icon(Icons.close_rounded),
                                 ),
                               ],
@@ -859,26 +918,35 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                         ? const Color(0xFF047857)
                                         : Colors.grey.shade700,
                                   ),
-                                  label: Text(full.publish ? 'Published' : 'Hidden'),
+                                  label: Text(
+                                      full.publish ? 'Published' : 'Hidden'),
                                 ),
                                 Chip(
-                                  avatar: const Icon(Icons.calendar_month_rounded, size: 17),
-                                  label: Text('${full.weekStart} → ${full.weekEnd}'),
+                                  avatar: const Icon(
+                                      Icons.calendar_month_rounded,
+                                      size: 17),
+                                  label: Text(
+                                      '${full.weekStart} → ${full.weekEnd}'),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 14),
                             _detailBlock('Subtopic', full.subtopic),
-                            _detailBlock('Specific Objectives', full.specificObjectives),
-                            _detailBlock('Teaching Method', full.teachingMethod),
+                            _detailBlock(
+                                'Specific Objectives', full.specificObjectives),
+                            _detailBlock(
+                                'Teaching Method', full.teachingMethod),
                             _detailBlock('Teaching Aids', full.teachingAids),
                             _detailBlock('Activities', full.activities),
                             _detailBlock('Resources', full.resources),
-                            _detailBlock('Evaluation Method', full.evaluationMethod),
-                            _detailBlock('Assessment Plan', full.assessmentPlan),
+                            _detailBlock(
+                                'Evaluation Method', full.evaluationMethod),
+                            _detailBlock(
+                                'Assessment Plan', full.assessmentPlan),
                             _detailBlock('Homework', full.homework),
                             _detailBlock('Remedial Plan', full.remedialPlan),
-                            _detailBlock('Enrichment Plan', full.enrichmentPlan),
+                            _detailBlock(
+                                'Enrichment Plan', full.enrichmentPlan),
                             _detailBlock('Remarks', full.remarks),
                             const SizedBox(height: 12),
                             Row(
@@ -901,7 +969,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                                     onPressed: full.id == null
                                         ? null
                                         : () => _openPdf(full),
-                                    icon: const Icon(Icons.picture_as_pdf_rounded),
+                                    icon: const Icon(
+                                        Icons.picture_as_pdf_rounded),
                                     label: const Text('PDF'),
                                   ),
                                 ),
@@ -958,7 +1027,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
     setState(() => _busy = true);
     try {
       await LessonPlanApi.togglePublish(plan);
-      _showSnack(plan.publish ? 'Lesson plan unpublished' : 'Lesson plan published');
+      _showSnack(
+          plan.publish ? 'Lesson plan unpublished' : 'Lesson plan published');
       await _loadAll();
     } catch (e) {
       _showSnack(_cleanError(e), isError: true);
@@ -981,8 +1051,9 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
   }
 
   String _pdfFileName(LessonPlan plan) {
-    final base = 'LessonPlan_${plan.id ?? ''}_${plan.weekStart}_${plan.weekEnd}_${plan.topic}'
-        .replaceAll(RegExp(r'[^a-zA-Z0-9_\-.]+'), '_');
+    final base =
+        'LessonPlan_${plan.id ?? ''}_${plan.weekStart}_${plan.weekEnd}_${plan.topic}'
+            .replaceAll(RegExp(r'[^a-zA-Z0-9_\-.]+'), '_');
     return '$base.pdf';
   }
 
@@ -1057,9 +1128,7 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
 
   Widget _headerCard() {
     final published = _plans.where((e) => e.publish).length;
-    final draft = _plans
-        .where((e) => e.status.toLowerCase() == 'draft')
-        .length;
+    final draft = _plans.where((e) => e.status.toLowerCase() == 'draft').length;
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -1145,7 +1214,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            Text(label,
+                style: const TextStyle(color: Colors.white70, fontSize: 12)),
             const SizedBox(height: 2),
             Text(
               value,
@@ -1183,7 +1253,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.search_rounded),
               hintText: 'Search topic, class, subject...',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
               isDense: true,
             ),
             onChanged: (_) => setState(() {}),
@@ -1221,11 +1292,13 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                   decoration: _inputDecoration('Term'),
                   items: const [
                     DropdownMenuItem(value: '', child: Text('All Terms')),
-                    DropdownMenuItem(value: 'FULL_YEAR', child: Text('Full Year')),
+                    DropdownMenuItem(
+                        value: 'FULL_YEAR', child: Text('Full Year')),
                     DropdownMenuItem(value: 'TERM1', child: Text('Term 1')),
                     DropdownMenuItem(value: 'TERM2', child: Text('Term 2')),
                   ],
-                  onChanged: (value) => setState(() => _filterTerm = value ?? ''),
+                  onChanged: (value) =>
+                      setState(() => _filterTerm = value ?? ''),
                 ),
               ),
             ],
@@ -1318,7 +1391,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(Icons.menu_book_rounded, color: Colors.white),
+                    child: const Icon(Icons.menu_book_rounded,
+                        color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1355,13 +1429,15 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                     itemBuilder: (ctx) => [
                       const PopupMenuItem(value: 'view', child: Text('View')),
                       const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                      const PopupMenuItem(value: 'pdf', child: Text('Open PDF')),
+                      const PopupMenuItem(
+                          value: 'pdf', child: Text('Open PDF')),
                       PopupMenuItem(
                         value: 'publish',
                         child: Text(plan.publish ? 'Unpublish' : 'Publish'),
                       ),
                       const PopupMenuDivider(),
-                      const PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      const PopupMenuItem(
+                          value: 'delete', child: Text('Delete')),
                     ],
                   ),
                 ],
@@ -1549,9 +1625,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
         controller: controller,
         decoration: _inputDecoration(label),
         validator: isRequired
-            ? (value) => value == null || value.trim().isEmpty
-                ? 'Required'
-                : null
+            ? (value) =>
+                value == null || value.trim().isEmpty ? 'Required' : null
             : null,
         onChanged: (_) => onSelected(),
       );
@@ -1660,7 +1735,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
               ),
               child: const Text(
                 'AI Filled',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                style:
+                    TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
               ),
             ),
         ],
@@ -1827,7 +1903,8 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
   DateTime? _parseDate(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     try {
-      return DateTime.parse(value.substring(0, value.length >= 10 ? 10 : value.length));
+      return DateTime.parse(
+          value.substring(0, value.length >= 10 ? 10 : value.length));
     } catch (_) {
       return null;
     }

@@ -25,7 +25,8 @@ class _SuperAdminDashboardState extends State<SuperAdminDashboard> {
   Future<void> _loadProfile() async {
     setState(() => _isLoading = true);
     final prefs = await SharedPreferences.getInstance();
-    final name = prefs.getString('name') ?? prefs.getString('username') ?? 'Super Admin';
+    final name =
+        prefs.getString('name') ?? prefs.getString('username') ?? 'Super Admin';
     if (!mounted) return;
     setState(() {
       _displayName = name;

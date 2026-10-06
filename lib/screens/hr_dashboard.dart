@@ -81,12 +81,14 @@ class _HrDashboardState extends State<HrDashboard> {
                   _dashboardCard(
                     icon: Icons.badge_rounded,
                     title: 'Employee Directory',
-                    subtitle: 'View and manage staff profiles, contracts, and onboarding.',
+                    subtitle:
+                        'View and manage staff profiles, contracts, and onboarding.',
                   ),
                   _dashboardCard(
                     icon: Icons.event_note_rounded,
                     title: 'Leave & Attendance',
-                    subtitle: 'Track leave requests and staff attendance summaries.',
+                    subtitle:
+                        'Track leave requests and staff attendance summaries.',
                   ),
                 ],
               ),

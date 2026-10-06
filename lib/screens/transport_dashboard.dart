@@ -25,7 +25,8 @@ class _TransportDashboardState extends State<TransportDashboard> {
   Future<void> _loadProfile() async {
     setState(() => _isLoading = true);
     final prefs = await SharedPreferences.getInstance();
-    final name = prefs.getString('name') ?? prefs.getString('username') ?? 'Transport';
+    final name =
+        prefs.getString('name') ?? prefs.getString('username') ?? 'Transport';
     if (!mounted) return;
     setState(() {
       _displayName = name;
@@ -86,7 +87,8 @@ class _TransportDashboardState extends State<TransportDashboard> {
                   _dashboardCard(
                     icon: Icons.people_rounded,
                     title: 'Student Pickup Status',
-                    subtitle: 'Track which students are checked in or on route.',
+                    subtitle:
+                        'Track which students are checked in or on route.',
                   ),
                 ],
               ),

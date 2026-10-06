@@ -17,6 +17,8 @@ import 'auth/role_manager.dart';
 import 'screens/login_screen.dart';
 import 'screens/role_selection_screen.dart';
 import 'screens/dashboard_screen.dart' as dashboard;
+import 'screens/common/change_password_screen.dart';
+import 'screens/common/support_center_screen.dart';
 import 'screens/coordinator_dashboard.dart';
 import 'screens/coordinator_attendance_summary_screen.dart';
 import 'screens/coordinator_academic_calendar_screen.dart';
@@ -40,7 +42,10 @@ import 'screens/student_circulars_screen.dart';
 import 'screens/leave_page.dart';
 import 'screens/student_diary_screen.dart';
 import 'screens/student_messages_screen.dart';
+import 'screens/school_chat_screen.dart'; // SCHOOL_CHAT_V16_IMPORT
 import 'screens/student_lesson_plans_screen.dart';
+import 'screens/online_classes_screen.dart';
+import 'screens/assessments_screen.dart';
 import 'screens/library_screen.dart';
 
 // teacher screens
@@ -55,6 +60,11 @@ import 'screens/teacher/teacher_digital_diary_screen.dart';
 import 'screens/teacher/teacher_messages_screen.dart';
 import 'screens/teacher/teacher_marks_entry_screen.dart';
 import 'screens/teacher/teacher_lesson_plan_screen.dart';
+import 'screens/teacher/teacher_ptm_screen.dart';
+import 'screens/teacher/invigilation_duties_screen.dart';
+import 'screens/teacher/room_script_collections_screen.dart';
+import 'screens/teacher/evaluation_bundles_screen.dart';
+import 'screens/department/department_management_screen.dart';
 
 // New role dashboards
 import 'screens/superadmin/superadmin_dashboard.dart';
@@ -67,6 +77,14 @@ import 'screens/hr/hr_dashboard.dart';
 import 'screens/transport/transport_dashboard.dart';
 import 'screens/driver/driver_dashboard.dart';
 import 'screens/student/student_bus_live_screen.dart';
+import 'screens/student/student_exam_seat_screen.dart';
+import 'screens/student/student_date_sheet_screen.dart';
+import 'screens/student/student_answer_script_status_screen.dart';
+import 'screens/student/student_department_activities_screen.dart';
+import 'screens/student/student_leadership_screen.dart'; // STUDENT_LEADERSHIP_V13
+import 'screens/teacher/staff_leadership_screen.dart'; // STAFF_LEADERSHIP_V14
+import 'screens/common/house_duty_screen.dart'; // HOUSE_DUTY_V15
+import 'screens/student/student_health_growth_screen.dart';
 import 'screens/examination/examination_dashboard.dart';
 
 // Superadmin sub-pages
@@ -99,9 +117,58 @@ import 'screens/teacher/teacher_my_leave_requests_screen.dart';
 
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
+import 'widgets/school_chat_floating_button.dart'; // SCHOOL_CHAT_FLOATING_V16_2_IMPORT
 import 'screens/admin/role_feature_screens.dart';
+import 'screens/frontoffice/frontoffice_dashboard.dart';
+import 'screens/frontoffice/visitor_checkin_screen.dart';
+import 'screens/my_visitors_screen.dart';
+import 'screens/common/document_vault_screen.dart';
+import 'screens/common/official_issued_documents_screen.dart';
+import 'screens/common/anecdotal_records_screen.dart';
+import 'screens/common/daily_readiness_screen.dart';
+import 'screens/common/lost_found_screen.dart';
+import 'screens/common/parent_consent_screen.dart';
+import 'screens/common/teacher_performance_screen.dart';
+import 'screens/common/action_inbox_screen.dart';
+
+import 'screens/common/student_teacher_academic_calendar_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+// SCHOOL_CHAT_FLOATING_V16_2_ROUTE_OBSERVER
+final ValueNotifier<String?> currentRouteName = ValueNotifier<String?>(null);
+
+class SchoolChatNavigatorObserver extends NavigatorObserver {
+  void _set(Route<dynamic>? route) {
+    final routeName = route?.settings.name;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (currentRouteName.value != routeName) {
+        currentRouteName.value = routeName;
+      }
+    });
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+    _set(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+    _set(previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    _set(newRoute);
+  }
+}
+
+final SchoolChatNavigatorObserver schoolChatNavigatorObserver =
+    SchoolChatNavigatorObserver();
 
 /// ✅ REQUIRED: background handler (fixes "no onBackgroundMessage handler")
 /// Must be a top-level function.
@@ -253,6 +320,9 @@ class StudentApp extends StatelessWidget {
       child: MaterialApp(
         title: Constants.appName,
         navigatorKey: navigatorKey,
+        navigatorObservers: [
+          schoolChatNavigatorObserver
+        ], // SCHOOL_CHAT_FLOATING_V16_2_OBSERVER_MOUNT
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           primarySwatch: Colors.indigo,
@@ -264,14 +334,34 @@ class StudentApp extends StatelessWidget {
           ),
         ),
         initialRoute: initialRoute,
-        builder: (context, child) => child ?? const SizedBox.shrink(),
+        builder: (context, child) => SchoolChatFloatingOverlay(
+          // SCHOOL_CHAT_FLOATING_V16_2_BUILDER
+          navigatorKey: navigatorKey,
+          currentRoute: currentRouteName,
+          child: child ?? const SizedBox.shrink(),
+        ),
         routes: {
           '/login': (context) => const LoginScreen(),
           '/choose-role': (context) => const RoleSelectionScreen(),
           '/dashboard': (context) => dashboard.DashboardScreen(),
+          '/change-password': (context) => const ChangePasswordScreen(),
+          '/support-center': (context) => const SupportCenterScreen(),
 
           // Teacher
           '/teacher': (context) => const TeacherDashboard(),
+          '/department-management': (context) =>
+              const DepartmentManagementScreen(),
+          '/student/activities-achievements': (context) =>
+              const StudentDepartmentActivitiesScreen(),
+          '/student/leadership': (context) =>
+              const StudentLeadershipScreen(), // STUDENT_LEADERSHIP_V13
+          '/teacher/staff-leadership': (context) =>
+              const StaffLeadershipScreen(), // STAFF_LEADERSHIP_V14
+          '/house-duty': (context) => const HouseDutyScreen(), // HOUSE_DUTY_V15
+          '/online-classes': (context) => const OnlineClassesScreen(),
+          '/assessments': (context) => const AssessmentsScreen(),
+          '/teacher/assignments-hub': (context) =>
+              const AssessmentsScreen(assessmentType: 'assignment'),
           '/coordinator': (context) => const CoordinatorDashboard(),
           '/academic-coordinator': (context) => const CoordinatorDashboard(),
           '/coordinator/attendance-summary': (context) =>
@@ -303,6 +393,20 @@ class StudentApp extends StatelessWidget {
           '/transport': (context) => const TransportDashboardScreen(),
           '/driver': (context) => const DriverDashboardScreen(),
           '/examination': (context) => const ExaminationDashboardScreen(),
+          '/frontoffice': (context) => const FrontOfficeDashboard(),
+          '/frontoffice/visitor-checkin': (context) =>
+              const VisitorCheckinScreen(),
+          '/my-visitors': (context) => const MyVisitorsScreen(),
+          '/document-vault': (context) => const DocumentVaultScreen(),
+          '/official-documents': (context) =>
+              const OfficialIssuedDocumentsScreen(),
+          '/anecdotal-records': (context) => const AnecdotalRecordsScreen(),
+          '/daily-readiness': (context) => const DailyReadinessScreen(),
+          '/lost-found': (context) => const LostFoundScreen(),
+          '/parent-consents': (context) => const ParentConsentScreen(),
+          '/action-inbox': (context) => const ActionInboxScreen(),
+          '/teacher-performance': (context) => const TeacherPerformanceScreen(),
+          '/student-health': (context) => const StudentHealthGrowthScreen(),
 
           // Superadmin sub-pages
           '/superadmin/school-settings': (context) =>
@@ -365,7 +469,8 @@ class StudentApp extends StatelessWidget {
           '/hr/employees': (context) => const HrEmployeeManagementScreen(),
           '/hr/leave-attendance': (context) => const HrLeaveAttendanceScreen(),
           '/hr/onboarding': (context) => const HrOnboardingScreen(),
-          '/hr/leave-requests': (context) => const HrEmployeeLeaveRequestsScreen(),
+          '/hr/leave-requests': (context) =>
+              const HrEmployeeLeaveRequestsScreen(),
           '/hr/attendance-calendar': (context) =>
               const HrAttendanceCalendarScreen(),
           '/hr/departments': (context) => const HrDepartmentsScreen(),
@@ -411,6 +516,13 @@ class StudentApp extends StatelessWidget {
           '/examination/final-result': (context) =>
               const ExaminationFinalResultScreen(),
           '/teacher/attendance': (context) => const MarkAttendanceScreen(),
+          '/teacher/ptm': (context) => const TeacherPtmScreen(),
+          '/teacher/invigilation-duties': (context) =>
+              const InvigilationDutiesScreen(),
+          '/teacher/room-script-collections': (context) =>
+              const RoomScriptCollectionsScreen(),
+          '/teacher/evaluation-bundles': (context) =>
+              const EvaluationBundlesScreen(),
 
           // ✅ Teacher: approve/reject STUDENT leave requests
           '/teacher/leave-requests': (context) =>
@@ -448,10 +560,19 @@ class StudentApp extends StatelessWidget {
           '/contacts': (context) => const ContactListScreen(),
           '/fee-details': (context) => const StudentFeeScreen(),
           '/fees': (context) => const StudentFeeScreen(),
-          '/assignments': (context) => const StudentAssignmentsScreen(),
+          '/assignments': (context) =>
+              const AssessmentsScreen(assessmentType: 'assignment'),
+          '/legacy-assignments': (context) => const StudentAssignmentsScreen(),
           '/student/bus-live': (context) => const StudentBusLiveScreen(),
-          '/student/lesson-plans': (context) => const StudentLessonPlansScreen(),
-          '/student-lesson-plans': (context) => const StudentLessonPlansScreen(),
+          '/student/exam-seat': (context) => const StudentExamSeatScreen(),
+          '/student/date-sheet': (context) => const StudentDateSheetScreen(),
+          '/student/answer-script-status': (context) =>
+              const StudentAnswerScriptStatusScreen(),
+          '/teacher/bus-live': (context) => const StudentBusLiveScreen(),
+          '/student/lesson-plans': (context) =>
+              const StudentLessonPlansScreen(),
+          '/student-lesson-plans': (context) =>
+              const StudentLessonPlansScreen(),
           '/timetable': (context) => const StudentTimetableScreen(),
           '/attendance': (context) => const StudentAttendanceScreen(),
           '/circulars': (context) => const StudentCircularsScreen(),
@@ -459,11 +580,20 @@ class StudentApp extends StatelessWidget {
           '/diaries': (context) => const StudentDiaryScreen(),
           '/student-diary': (context) => const StudentDiaryScreen(),
           '/messages': (context) => const StudentMessagesScreen(),
+          '/school-chat': (context) =>
+              const SchoolChatScreen(), // SCHOOL_CHAT_V16_ROUTE
           '/student/library': (context) => const LibraryScreen.student(),
           '/library': (context) => const LibraryScreen.student(),
 
           // ❌ REMOVED COMPLETELY:
           // '/chat': (context) => ChatScreen(...)
+          // ACADEMIC_CALENDAR_STUDENT_TEACHER_COMPAT_V2
+          '/student/academic-calendar': (context) =>
+              const StudentTeacherAcademicCalendarScreen(roleLabel: 'Student'),
+          '/teacher/academic-calendar': (context) =>
+              const StudentTeacherAcademicCalendarScreen(roleLabel: 'Teacher'),
+          '/academic-calendar': (context) =>
+              const StudentTeacherAcademicCalendarScreen(),
         },
 
         // ✅ Optional: handle old routes + notification deep-link routes safely

@@ -47,15 +47,20 @@ class AcademicCalendarModel {
       startDate: _dateOnly(json['start_date'] ?? json['startDate']),
       endDate: _dateOnly(json['end_date'] ?? json['endDate']),
       totalWorkingDays: _intValue(
-        json['total_working_days'] ?? json['working_days'] ?? json['workingDays'],
+        json['total_working_days'] ??
+            json['working_days'] ??
+            json['workingDays'],
       ),
-      remarks: _stringValue(json['remarks'] ?? json['description'], fallback: ''),
+      remarks:
+          _stringValue(json['remarks'] ?? json['description'], fallback: ''),
     );
   }
 
   bool get isPublished {
     final normalized = status.trim().toLowerCase();
-    return normalized == 'published' || normalized == 'publish' || normalized == 'active';
+    return normalized == 'published' ||
+        normalized == 'publish' ||
+        normalized == 'active';
   }
 
   String get dateRange {
@@ -91,14 +96,21 @@ class AcademicCalendarEventModel {
     return AcademicCalendarEventModel(
       id: _intValue(json['id'] ?? json['event_id']),
       title: _stringValue(
-        json['title'] ?? json['name'] ?? json['event_title'] ?? json['eventTitle'],
+        json['title'] ??
+            json['name'] ??
+            json['event_title'] ??
+            json['eventTitle'],
         fallback: 'Calendar Event',
       ),
-      type: _stringValue(json['type'] ?? json['event_type'] ?? json['eventType'], fallback: 'OTHER'),
+      type: _stringValue(
+          json['type'] ?? json['event_type'] ?? json['eventType'],
+          fallback: 'OTHER'),
       date: _dateOnly(json['date'] ?? json['event_date'] ?? json['eventDate']),
       startDate: _dateOnly(json['start_date'] ?? json['startDate']),
       endDate: _dateOnly(json['end_date'] ?? json['endDate']),
-      description: _stringValue(json['description'] ?? json['remarks'] ?? json['note'], fallback: ''),
+      description: _stringValue(
+          json['description'] ?? json['remarks'] ?? json['note'],
+          fallback: ''),
       venue: _stringValue(json['venue'] ?? json['location'], fallback: ''),
     );
   }
@@ -111,7 +123,6 @@ class AcademicCalendarEventModel {
     return '$startDate to $endDate';
   }
 }
-
 
 String _statusValue(Map<String, dynamic> json) {
   final direct = _stringValue(json['status'], fallback: '');

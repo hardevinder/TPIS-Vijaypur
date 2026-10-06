@@ -12,7 +12,8 @@ class HrLeaveAttendanceScreen extends StatefulWidget {
   const HrLeaveAttendanceScreen({super.key});
 
   @override
-  State<HrLeaveAttendanceScreen> createState() => _HrLeaveAttendanceScreenState();
+  State<HrLeaveAttendanceScreen> createState() =>
+      _HrLeaveAttendanceScreenState();
 }
 
 class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
@@ -82,7 +83,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
     final visibleIds = _visibleEmployees.map((e) => e.id).toSet();
     return _attendance.entries
         .where((entry) => visibleIds.contains(entry.key))
-        .where((entry) => normalizeAttendanceStatus(entry.value.status).isNotEmpty)
+        .where(
+            (entry) => normalizeAttendanceStatus(entry.value.status).isNotEmpty)
         .length;
   }
 
@@ -118,7 +120,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
       _error = null;
     });
     try {
-      final marked = await EmployeeAttendanceApi.fetchMarkedAttendance(_selectedDate);
+      final marked =
+          await EmployeeAttendanceApi.fetchMarkedAttendance(_selectedDate);
       if (!mounted) return;
       setState(() => _attendance = marked);
     } catch (e) {
@@ -139,9 +142,11 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
       helpText: 'Select attendance date',
     );
     if (picked == null) return;
-    setState(() => _selectedDate = DateTime(picked.year, picked.month, picked.day));
+    setState(
+        () => _selectedDate = DateTime(picked.year, picked.month, picked.day));
     if (_selectedDate.weekday == DateTime.sunday && mounted) {
-      _showSnack('Selected date is Sunday. You can still mark attendance if required.');
+      _showSnack(
+          'Selected date is Sunday. You can still mark attendance if required.');
     }
     await _reloadAttendanceOnly();
   }
@@ -275,7 +280,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
     });
   }
 
-  Future<void> _pickEmployeeTime(int employeeId, {required bool isInTime}) async {
+  Future<void> _pickEmployeeTime(int employeeId,
+      {required bool isInTime}) async {
     final rec = _attendance[employeeId] ?? const EmployeeAttendanceDraft();
     final current = isInTime ? rec.inTime : rec.outTime;
     final picked = await _showTimePicker(current);
@@ -321,7 +327,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
     final theme = Theme.of(context);
     final visibleEmployees = _visibleEmployees;
     final counts = _visibleCounts;
-    final departmentLabel = _department == 'all' ? 'All Departments' : _department;
+    final departmentLabel =
+        _department == 'all' ? 'All Departments' : _department;
 
     return Scaffold(
       drawer: const RoleDashboardDrawer(activeRole: AppRoles.hr),
@@ -394,8 +401,10 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
                                 },
                                 bulkInTime: _bulkInTime,
                                 bulkOutTime: _bulkOutTime,
-                                onPickBulkIn: () => _pickBulkTime(isInTime: true),
-                                onPickBulkOut: () => _pickBulkTime(isInTime: false),
+                                onPickBulkIn: () =>
+                                    _pickBulkTime(isInTime: true),
+                                onPickBulkOut: () =>
+                                    _pickBulkTime(isInTime: false),
                                 onApplyBulk: _applyBulkTimes,
                                 onClearTimes: _clearVisibleTimes,
                               ),
@@ -403,13 +412,16 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
                               _QuickActions(
                                 onPresent: () => _markVisible('present'),
                                 onAbsent: () => _markVisible('absent'),
-                                onFirstHalf: () => _markVisible('first_half_day_leave'),
-                                onSecondHalf: () => _markVisible('second_half_day_leave'),
+                                onFirstHalf: () =>
+                                    _markVisible('first_half_day_leave'),
+                                onSecondHalf: () =>
+                                    _markVisible('second_half_day_leave'),
                                 onShortLeave: () => _markVisible('short_leave'),
                                 onHoliday: () => _markVisible('holiday'),
                               ),
                               const SizedBox(height: 14),
-                              _StatusSummaryGrid(options: _options, counts: counts),
+                              _StatusSummaryGrid(
+                                  options: _options, counts: counts),
                               const SizedBox(height: 10),
                               Text(
                                 '${visibleEmployees.length} active employees',
@@ -445,7 +457,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
                                   employee: employee,
                                   record: record,
                                   options: _options,
-                                  onStatusChanged: (value) => _setEmployeeStatus(
+                                  onStatusChanged: (value) =>
+                                      _setEmployeeStatus(
                                     employee.id,
                                     value,
                                   ),
@@ -462,7 +475,8 @@ class _HrLeaveAttendanceScreenState extends State<HrLeaveAttendanceScreen> {
                                     inTime: '',
                                     outTime: '',
                                   ),
-                                  onRemarksChanged: (value) => _setEmployeeRemarks(
+                                  onRemarksChanged: (value) =>
+                                      _setEmployeeRemarks(
                                     employee.id,
                                     value,
                                   ),
@@ -640,7 +654,8 @@ class _HeroPill extends StatelessWidget {
       ),
     );
     if (onTap == null) return child;
-    return InkWell(borderRadius: BorderRadius.circular(100), onTap: onTap, child: child);
+    return InkWell(
+        borderRadius: BorderRadius.circular(100), onTap: onTap, child: child);
   }
 }
 
@@ -708,7 +723,8 @@ class _FilterPanel extends StatelessWidget {
                 ),
               ),
               items: [
-                const DropdownMenuItem(value: 'all', child: Text('All Departments')),
+                const DropdownMenuItem(
+                    value: 'all', child: Text('All Departments')),
                 ...departments.map(
                   (dept) => DropdownMenuItem(value: dept, child: Text(dept)),
                 ),
@@ -787,12 +803,28 @@ class _QuickActions extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _ActionChipButton(label: 'All Present', icon: Icons.done_all_rounded, onTap: onPresent),
-        _ActionChipButton(label: 'All Absent', icon: Icons.person_off_rounded, onTap: onAbsent),
-        _ActionChipButton(label: 'All H1', icon: Icons.looks_one_rounded, onTap: onFirstHalf),
-        _ActionChipButton(label: 'All H2', icon: Icons.looks_two_rounded, onTap: onSecondHalf),
-        _ActionChipButton(label: 'Short Leave', icon: Icons.timer_rounded, onTap: onShortLeave),
-        _ActionChipButton(label: 'Holiday', icon: Icons.celebration_rounded, onTap: onHoliday),
+        _ActionChipButton(
+            label: 'All Present',
+            icon: Icons.done_all_rounded,
+            onTap: onPresent),
+        _ActionChipButton(
+            label: 'All Absent',
+            icon: Icons.person_off_rounded,
+            onTap: onAbsent),
+        _ActionChipButton(
+            label: 'All H1', icon: Icons.looks_one_rounded, onTap: onFirstHalf),
+        _ActionChipButton(
+            label: 'All H2',
+            icon: Icons.looks_two_rounded,
+            onTap: onSecondHalf),
+        _ActionChipButton(
+            label: 'Short Leave',
+            icon: Icons.timer_rounded,
+            onTap: onShortLeave),
+        _ActionChipButton(
+            label: 'Holiday',
+            icon: Icons.celebration_rounded,
+            onTap: onHoliday),
       ],
     );
   }
@@ -875,7 +907,8 @@ class _StatusSummaryGrid extends StatelessWidget {
                   option.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 12),
                 ),
               ),
               Text(
@@ -922,7 +955,8 @@ class _EmployeeAttendanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final noTime = isNoTimeAttendanceStatus(record.status);
-    final selectedOption = options.where((o) => o.value == record.status).firstOrNull;
+    final selectedOption =
+        options.where((o) => o.value == record.status).firstOrNull;
     final accent = selectedOption?.color ?? const Color(0xFF64748B);
 
     return Card(
@@ -945,7 +979,8 @@ class _EmployeeAttendanceCard extends StatelessWidget {
                   backgroundColor: accent.withOpacity(.12),
                   child: Text(
                     serial.toString(),
-                    style: TextStyle(color: accent, fontWeight: FontWeight.w900),
+                    style:
+                        TextStyle(color: accent, fontWeight: FontWeight.w900),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -966,11 +1001,17 @@ class _EmployeeAttendanceCard extends StatelessWidget {
                         spacing: 6,
                         runSpacing: 6,
                         children: [
-                          _MiniBadge(icon: Icons.apartment_rounded, text: employee.departmentName),
+                          _MiniBadge(
+                              icon: Icons.apartment_rounded,
+                              text: employee.departmentName),
                           if (employee.designation.isNotEmpty)
-                            _MiniBadge(icon: Icons.badge_rounded, text: employee.designation),
+                            _MiniBadge(
+                                icon: Icons.badge_rounded,
+                                text: employee.designation),
                           if (employee.employeeCode.isNotEmpty)
-                            _MiniBadge(icon: Icons.numbers_rounded, text: employee.employeeCode),
+                            _MiniBadge(
+                                icon: Icons.numbers_rounded,
+                                text: employee.employeeCode),
                         ],
                       ),
                     ],
@@ -997,7 +1038,8 @@ class _EmployeeAttendanceCard extends StatelessWidget {
                   selectedColor: option.color,
                   backgroundColor: option.color.withOpacity(.08),
                   side: BorderSide(
-                    color: selected ? option.color : option.color.withOpacity(.18),
+                    color:
+                        selected ? option.color : option.color.withOpacity(.18),
                   ),
                   labelStyle: TextStyle(
                     color: selected ? Colors.white : option.color,
@@ -1100,7 +1142,9 @@ class _TimeButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: enabled ? const Color(0xFF0F766E) : Colors.grey),
+            Icon(icon,
+                size: 18,
+                color: enabled ? const Color(0xFF0F766E) : Colors.grey),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -1116,7 +1160,9 @@ class _TimeButton extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    enabled ? (value.isEmpty ? 'Select' : value) : 'Not required',
+                    enabled
+                        ? (value.isEmpty ? 'Select' : value)
+                        : 'Not required',
                     style: TextStyle(
                       color: enabled ? const Color(0xFF0F172A) : Colors.grey,
                       fontWeight: FontWeight.w900,
@@ -1262,7 +1308,8 @@ class _EmployeeCalendarSheetState extends State<_EmployeeCalendarSheet> {
                 children: [
                   CircleAvatar(
                     backgroundColor: const Color(0xFF16A34A).withOpacity(.12),
-                    child: const Icon(Icons.calendar_month_rounded, color: Color(0xFF16A34A)),
+                    child: const Icon(Icons.calendar_month_rounded,
+                        color: Color(0xFF16A34A)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1271,7 +1318,8 @@ class _EmployeeCalendarSheetState extends State<_EmployeeCalendarSheet> {
                       children: [
                         Text(
                           widget.employee.name,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w900),
                         ),
                         Text(
                           '${widget.employee.departmentName} • Attendance Calendar',
@@ -1297,7 +1345,8 @@ class _EmployeeCalendarSheetState extends State<_EmployeeCalendarSheet> {
                     child: Center(
                       child: Text(
                         _monthFmt.format(_month),
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w900),
                       ),
                     ),
                   ),
@@ -1349,12 +1398,30 @@ class _CalendarSummary extends StatelessWidget {
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
       children: [
-        _SmallStat(title: 'Working Days', value: '${summary.workingDays}', icon: Icons.work_history_rounded),
-        _SmallStat(title: 'Present', value: '${summary.presentDays}', icon: Icons.done_rounded),
-        _SmallStat(title: 'Absent', value: '${summary.absentDays}', icon: Icons.person_off_rounded),
-        _SmallStat(title: 'Leaves Eqv.', value: _numText(summary.leaveDaysEquivalent), icon: Icons.beach_access_rounded),
-        _SmallStat(title: 'Holiday', value: '${summary.holidayRows}', icon: Icons.celebration_rounded),
-        _SmallStat(title: 'Unmarked', value: '${summary.unmarkedDays}', icon: Icons.help_outline_rounded),
+        _SmallStat(
+            title: 'Working Days',
+            value: '${summary.workingDays}',
+            icon: Icons.work_history_rounded),
+        _SmallStat(
+            title: 'Present',
+            value: '${summary.presentDays}',
+            icon: Icons.done_rounded),
+        _SmallStat(
+            title: 'Absent',
+            value: '${summary.absentDays}',
+            icon: Icons.person_off_rounded),
+        _SmallStat(
+            title: 'Leaves Eqv.',
+            value: _numText(summary.leaveDaysEquivalent),
+            icon: Icons.beach_access_rounded),
+        _SmallStat(
+            title: 'Holiday',
+            value: '${summary.holidayRows}',
+            icon: Icons.celebration_rounded),
+        _SmallStat(
+            title: 'Unmarked',
+            value: '${summary.unmarkedDays}',
+            icon: Icons.help_outline_rounded),
       ],
     );
   }
@@ -1370,7 +1437,8 @@ class _SmallStat extends StatelessWidget {
   final String value;
   final IconData icon;
 
-  const _SmallStat({required this.title, required this.value, required this.icon});
+  const _SmallStat(
+      {required this.title, required this.value, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -1390,8 +1458,14 @@ class _SmallStat extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w700)),
-                Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF64748B),
+                        fontWeight: FontWeight.w700)),
+                Text(value,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w900)),
               ],
             ),
           ),
@@ -1406,7 +1480,8 @@ class _MonthGrid extends StatelessWidget {
   final List<EmployeeAttendanceDayRecord> records;
   final Color Function(String status) colorFor;
 
-  const _MonthGrid({required this.month, required this.records, required this.colorFor});
+  const _MonthGrid(
+      {required this.month, required this.records, required this.colorFor});
 
   @override
   Widget build(BuildContext context) {
@@ -1429,7 +1504,10 @@ class _MonthGrid extends StatelessWidget {
                       child: Center(
                         child: Text(
                           day,
-                          style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF64748B), fontSize: 11),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF64748B),
+                              fontSize: 11),
                         ),
                       ),
                     ))
@@ -1447,11 +1525,13 @@ class _MonthGrid extends StatelessWidget {
             ),
             itemBuilder: (context, index) {
               final date = start.add(Duration(days: index));
-              final key = '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+              final key =
+                  '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
               final record = recordMap[key];
               final inMonth = date.month == month.month;
               final status = record?.status ?? 'unmarked';
-              final color = record == null ? const Color(0xFFCBD5E1) : colorFor(status);
+              final color =
+                  record == null ? const Color(0xFFCBD5E1) : colorFor(status);
 
               return Tooltip(
                 message: record == null
@@ -1472,7 +1552,9 @@ class _MonthGrid extends StatelessWidget {
                           '${date.day}',
                           style: TextStyle(
                             fontWeight: FontWeight.w900,
-                            color: inMonth ? const Color(0xFF0F172A) : const Color(0xFF94A3B8),
+                            color: inMonth
+                                ? const Color(0xFF0F172A)
+                                : const Color(0xFF94A3B8),
                             fontSize: 12,
                           ),
                         ),
@@ -1483,7 +1565,8 @@ class _MonthGrid extends StatelessWidget {
                         child: Container(
                           width: 10,
                           height: 10,
-                          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: color, shape: BoxShape.circle),
                         ),
                       ),
                     ],
@@ -1519,11 +1602,21 @@ class _CalendarLegend extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(width: 9, height: 9, decoration: BoxDecoration(color: option.color, shape: BoxShape.circle)),
+                Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                        color: option.color, shape: BoxShape.circle)),
                 const SizedBox(width: 6),
-                Text(option.abbreviation, style: TextStyle(color: option.color, fontWeight: FontWeight.w900, fontSize: 12)),
+                Text(option.abbreviation,
+                    style: TextStyle(
+                        color: option.color,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12)),
                 const SizedBox(width: 4),
-                Text(option.label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                Text(option.label,
+                    style: const TextStyle(
+                        fontSize: 12, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
@@ -1587,7 +1680,8 @@ class _ErrorBox extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 42),
+          const Icon(Icons.error_outline_rounded,
+              color: Color(0xFFDC2626), size: 42),
           const SizedBox(height: 10),
           Text(
             message,
@@ -1624,7 +1718,8 @@ class _EmptyEmployees extends StatelessWidget {
                 color: const Color(0xFF16A34A).withOpacity(.10),
                 borderRadius: BorderRadius.circular(30),
               ),
-              child: const Icon(Icons.people_outline_rounded, color: Color(0xFF16A34A), size: 44),
+              child: const Icon(Icons.people_outline_rounded,
+                  color: Color(0xFF16A34A), size: 44),
             ),
             const SizedBox(height: 16),
             const Text(

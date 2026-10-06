@@ -40,18 +40,22 @@ String formatDateShort(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
 class TeacherTimetableDisplayScreen extends StatefulWidget {
   final int? teacherId;
-  const TeacherTimetableDisplayScreen({Key? key, this.teacherId}) : super(key: key);
+  const TeacherTimetableDisplayScreen({Key? key, this.teacherId})
+      : super(key: key);
 
   @override
-  State<TeacherTimetableDisplayScreen> createState() => _TeacherTimetableDisplayScreenState();
+  State<TeacherTimetableDisplayScreen> createState() =>
+      _TeacherTimetableDisplayScreenState();
 }
 
-class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayScreen> {
+class _TeacherTimetableDisplayScreenState
+    extends State<TeacherTimetableDisplayScreen> {
   late DateTime _currentMonday;
   bool _loading = true;
   List<dynamic> _periods = [];
   List<dynamic> _timetable = [];
-  Map<String, Map<dynamic, List<dynamic>>> _grid = {}; // dayShort -> periodId -> records
+  Map<String, Map<dynamic, List<dynamic>>> _grid =
+      {}; // dayShort -> periodId -> records
   List<dynamic> _holidays = [];
   Map<String, List<dynamic>> _originalSubs = {};
   Map<String, List<dynamic>> _substitutedSubs = {};
@@ -59,7 +63,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
 
   final ScrollController _scrollController = ScrollController();
   final Map<String, GlobalKey> _dayKeys = {for (var d in DAYS) d: GlobalKey()};
-  final PageController _todayPageController = PageController(viewportFraction: 0.88);
+  final PageController _todayPageController =
+      PageController(viewportFraction: 0.88);
 
   int get _teacherId => widget.teacherId ?? 0;
 
@@ -76,7 +81,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
     final dayIndex = (today.weekday + 6) % 7; // Monday=0
     _currentMonday = DateTime(today.year, today.month, today.day - dayIndex);
 
-    _loadAll().then((_) => WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToTodayExact()));
+    _loadAll().then((_) => WidgetsBinding.instance
+        .addPostFrameCallback((_) => _scrollToTodayExact()));
   }
 
   Future<void> _loadAll() async {
@@ -102,10 +108,14 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       final res = await ApiService.rawGet('/periods');
       if (res.statusCode == 200) {
         final decoded = json.decode(res.body);
-        final list = (decoded is List) ? decoded : (decoded['periods'] ?? decoded['data'] ?? []);
+        final list = (decoded is List)
+            ? decoded
+            : (decoded['periods'] ?? decoded['data'] ?? []);
         if (mounted) setState(() => _periods = List.from(list));
       } else {
-        if (mounted) setState(() => _errors.add('Failed to fetch periods (${res.statusCode})'));
+        if (mounted)
+          setState(
+              () => _errors.add('Failed to fetch periods (${res.statusCode})'));
       }
     } catch (e) {
       if (mounted) setState(() => _errors.add('Failed to fetch periods: $e'));
@@ -120,20 +130,31 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       final res = await ApiService.rawGet(endpoint);
       if (res.statusCode == 200) {
         final decoded = json.decode(res.body);
-        final list = decoded is List ? decoded : (decoded['timetable'] ?? decoded['data'] ?? []);
-        final normalized = (list as Iterable).map((rec) {
-          final r = rec is Map ? Map<String, dynamic>.from(rec) : <String, dynamic>{};
-          r['_dayShort'] = normalizeDayShort(r['day'] ?? r['Day'] ?? r['weekday']);
-          r['_periodId'] = r['periodId'] ??
-              r['period_id'] ??
-              r['PeriodId'] ??
-              (r['period'] is Map ? r['period']['id'] : null) ??
-              r['id'];
-          return r;
-        }).where((r) => (r['_dayShort'] ?? '') != '' && r['_periodId'] != null).toList();
+        final list = decoded is List
+            ? decoded
+            : (decoded['timetable'] ?? decoded['data'] ?? []);
+        final normalized = (list as Iterable)
+            .map((rec) {
+              final r = rec is Map
+                  ? Map<String, dynamic>.from(rec)
+                  : <String, dynamic>{};
+              r['_dayShort'] =
+                  normalizeDayShort(r['day'] ?? r['Day'] ?? r['weekday']);
+              r['_periodId'] = r['periodId'] ??
+                  r['period_id'] ??
+                  r['PeriodId'] ??
+                  (r['period'] is Map ? r['period']['id'] : null) ??
+                  r['id'];
+              return r;
+            })
+            .where(
+                (r) => (r['_dayShort'] ?? '') != '' && r['_periodId'] != null)
+            .toList();
         if (mounted) setState(() => _timetable = normalized);
       } else {
-        if (mounted) setState(() => _errors.add('Failed to fetch timetable (${res.statusCode})'));
+        if (mounted)
+          setState(() =>
+              _errors.add('Failed to fetch timetable (${res.statusCode})'));
       }
     } catch (e) {
       if (mounted) setState(() => _errors.add('Failed to fetch timetable: $e'));
@@ -147,7 +168,9 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       final res = await ApiService.rawGet('/holidays?start=$start&end=$end');
       if (res.statusCode == 200) {
         final decoded = json.decode(res.body);
-        final list = decoded is List ? decoded : (decoded['holidays'] ?? decoded['data'] ?? []);
+        final list = decoded is List
+            ? decoded
+            : (decoded['holidays'] ?? decoded['data'] ?? []);
         if (mounted) setState(() => _holidays = List.from(list));
       }
     } catch (_) {
@@ -164,10 +187,14 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       final d = _currentMonday.add(Duration(days: i));
       final ds = formatDateShort(d);
 
-      futures.add(ApiService.rawGet('/substitutions/by-date/original?date=$ds&teacherId=$_teacherId').then((res) {
+      futures.add(ApiService.rawGet(
+              '/substitutions/by-date/original?date=$ds&teacherId=$_teacherId')
+          .then((res) {
         if (res.statusCode == 200) {
           final decoded = json.decode(res.body);
-          final rows = decoded is List ? decoded : (decoded['rows'] ?? decoded['data'] ?? []);
+          final rows = decoded is List
+              ? decoded
+              : (decoded['rows'] ?? decoded['data'] ?? []);
           orig[ds] = List.from(rows);
         } else {
           orig[ds] = [];
@@ -176,10 +203,14 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
         orig[ds] = [];
       }));
 
-      futures.add(ApiService.rawGet('/substitutions/by-date/substituted?date=$ds&teacherId=$_teacherId').then((res) {
+      futures.add(ApiService.rawGet(
+              '/substitutions/by-date/substituted?date=$ds&teacherId=$_teacherId')
+          .then((res) {
         if (res.statusCode == 200) {
           final decoded = json.decode(res.body);
-          final rows = decoded is List ? decoded : (decoded['rows'] ?? decoded['data'] ?? []);
+          final rows = decoded is List
+              ? decoded
+              : (decoded['rows'] ?? decoded['data'] ?? []);
           sub[ds] = List.from(rows);
         } else {
           sub[ds] = [];
@@ -190,10 +221,11 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
     }
 
     await Future.wait(futures);
-    if (mounted) setState(() {
-      _originalSubs = orig;
-      _substitutedSubs = sub;
-    });
+    if (mounted)
+      setState(() {
+        _originalSubs = orig;
+        _substitutedSubs = sub;
+      });
   }
 
   void _buildGrid() {
@@ -222,7 +254,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       _currentMonday = _currentMonday.subtract(const Duration(days: 7));
       _loading = true;
     });
-    _loadAll().then((_) => WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToTodayExact()));
+    _loadAll().then((_) => WidgetsBinding.instance
+        .addPostFrameCallback((_) => _scrollToTodayExact()));
   }
 
   void _nextWeek() {
@@ -230,7 +263,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       _currentMonday = _currentMonday.add(const Duration(days: 7));
       _loading = true;
     });
-    _loadAll().then((_) => WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToTodayExact()));
+    _loadAll().then((_) => WidgetsBinding.instance
+        .addPostFrameCallback((_) => _scrollToTodayExact()));
   }
 
   String _weekTitle() {
@@ -246,7 +280,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
     final ctx = key.currentContext;
     if (ctx == null) return;
     try {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400), alignment: 0.12);
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 400), alignment: 0.12);
     } catch (_) {}
   }
 
@@ -254,7 +289,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
   List<dynamic> _todaysRecords() {
     final todayIndex = (DateTime.now().weekday + 6) % 7;
     final dayShort = DAYS[todayIndex];
-    final date = formatDateShort(_currentMonday.add(Duration(days: todayIndex)));
+    final date =
+        formatDateShort(_currentMonday.add(Duration(days: todayIndex)));
     // If grid has entries use that; else fall back parsing timetable for day
     final fromGrid = _grid[dayShort];
     if (fromGrid != null) {
@@ -297,7 +333,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
     // compute simple daily adjusted workloads
     final dailyAdjusted = <String, int>{};
     for (final d in DAYS) {
-      final date = formatDateShort(_currentMonday.add(Duration(days: DAYS.indexOf(d))));
+      final date =
+          formatDateShort(_currentMonday.add(Duration(days: DAYS.indexOf(d))));
       final holiday = _holidays.firstWhere((h) {
         try {
           if (h is Map) return h['date'] == date || h['day'] == date;
@@ -316,12 +353,16 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
         reg += cell.length;
 
         red += (_originalSubs[date] ?? []).where((s) {
-          final pId = s is Map ? (s['periodId'] ?? s['period_id'] ?? s['PeriodId']) : null;
+          final pId = s is Map
+              ? (s['periodId'] ?? s['period_id'] ?? s['PeriodId'])
+              : null;
           return pId == pid;
         }).length;
 
         green += (_substitutedSubs[date] ?? []).where((s) {
-          final pId = s is Map ? (s['periodId'] ?? s['period_id'] ?? s['PeriodId']) : null;
+          final pId = s is Map
+              ? (s['periodId'] ?? s['period_id'] ?? s['PeriodId'])
+              : null;
           return pId == pid;
         }).length;
       }
@@ -362,7 +403,11 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _errors.map((e) => Text('• $e', style: const TextStyle(color: Colors.black87))).toList(),
+                          children: _errors
+                              .map((e) => Text('• $e',
+                                  style:
+                                      const TextStyle(color: Colors.black87)))
+                              .toList(),
                         ),
                       ),
                     ),
@@ -371,19 +416,31 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                   // Week header + stats chips
                   Card(
                     elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 16),
                       child: Row(
                         children: [
-                          IconButton(onPressed: _prevWeek, icon: const Icon(Icons.chevron_left)),
+                          IconButton(
+                              onPressed: _prevWeek,
+                              icon: const Icon(Icons.chevron_left)),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text(_weekTitle(), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                                Text(_weekTitle(),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18)),
                                 const SizedBox(height: 6),
-                                Text(DateFormat.MMM().format(_currentMonday).toUpperCase(), style: const TextStyle(color: Colors.black54)),
+                                Text(
+                                    DateFormat.MMM()
+                                        .format(_currentMonday)
+                                        .toUpperCase(),
+                                    style:
+                                        const TextStyle(color: Colors.black54)),
                               ],
                             ),
                           ),
@@ -392,17 +449,22 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                               Chip(
                                 label: Text('Adjusted $totalAdjusted'),
                                 backgroundColor: Colors.indigo.shade50,
-                                avatar: const Icon(Icons.assessment, color: Colors.indigo),
+                                avatar: const Icon(Icons.assessment,
+                                    color: Colors.indigo),
                               ),
                               const SizedBox(height: 6),
                               Chip(
-                                label: Text('Teacher: ${_teacherId > 0 ? _teacherId : 'N/A'}'),
+                                label: Text(
+                                    'Teacher: ${_teacherId > 0 ? _teacherId : 'N/A'}'),
                                 backgroundColor: Colors.grey.shade100,
-                                avatar: const Icon(Icons.person, color: Colors.black54),
+                                avatar: const Icon(Icons.person,
+                                    color: Colors.black54),
                               ),
                             ],
                           ),
-                          IconButton(onPressed: _nextWeek, icon: const Icon(Icons.chevron_right)),
+                          IconButton(
+                              onPressed: _nextWeek,
+                              icon: const Icon(Icons.chevron_right)),
                         ],
                       ),
                     ),
@@ -415,9 +477,14 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                     children: [
                       const Icon(Icons.today, color: Colors.blue),
                       const SizedBox(width: 8),
-                      Text('Today', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                      Text('Today',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold)),
                       const Spacer(),
-                      Text(DateFormat.yMMMd().format(DateTime.now()), style: const TextStyle(color: Colors.black54)),
+                      Text(DateFormat.yMMMd().format(DateTime.now()),
+                          style: const TextStyle(color: Colors.black54)),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -432,7 +499,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                           children: const [
                             Icon(Icons.hourglass_empty),
                             SizedBox(width: 12),
-                            Expanded(child: Text('No classes scheduled for today')),
+                            Expanded(
+                                child: Text('No classes scheduled for today')),
                           ],
                         ),
                       ),
@@ -446,13 +514,21 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                         padEnds: true,
                         itemBuilder: (context, index) {
                           final rec = todays[index] as Map?;
-                          final className = rec?['Class'] is Map ? rec!['Class']['class_name'] ?? '' : (rec?['class'] ?? '');
-                          final subject = rec?['Subject'] is Map ? rec!['Subject']['name'] ?? '' : (rec?['subject'] ?? rec?['subjectId'] ?? '');
+                          final className = rec?['Class'] is Map
+                              ? rec!['Class']['class_name'] ?? ''
+                              : (rec?['class'] ?? '');
+                          final subject = rec?['Subject'] is Map
+                              ? rec!['Subject']['name'] ?? ''
+                              : (rec?['subject'] ?? rec?['subjectId'] ?? '');
                           final periodName = (() {
                             // try to find period name from _periods list
-                            final pid = rec?['_periodId'] ?? rec?['periodId'] ?? rec?['period_id'];
-                            final p = _periods.firstWhere((e) => e['id'] == pid, orElse: () => null);
-                            if (p != null) return p['period_name'] ?? p['name'] ?? 'P$pid';
+                            final pid = rec?['_periodId'] ??
+                                rec?['periodId'] ??
+                                rec?['period_id'];
+                            final p = _periods.firstWhere((e) => e['id'] == pid,
+                                orElse: () => null);
+                            if (p != null)
+                              return p['period_name'] ?? p['name'] ?? 'P$pid';
                             return rec?['period_name'] ?? rec?['period'] ?? 'P';
                           })();
                           return Padding(
@@ -463,7 +539,10 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                               child: Container(
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
-                                  gradient: LinearGradient(colors: [Colors.indigo.shade50, Colors.white]),
+                                  gradient: LinearGradient(colors: [
+                                    Colors.indigo.shade50,
+                                    Colors.white
+                                  ]),
                                 ),
                                 padding: const EdgeInsets.all(14),
                                 child: Row(
@@ -471,22 +550,39 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                                     CircleAvatar(
                                       radius: 28,
                                       backgroundColor: Colors.indigo.shade100,
-                                      child: Text(periodName.toString().split(' ').map((s) => s.isNotEmpty ? s[0] : '').take(2).join(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                                      child: Text(
+                                          periodName
+                                              .toString()
+                                              .split(' ')
+                                              .map((s) =>
+                                                  s.isNotEmpty ? s[0] : '')
+                                              .take(2)
+                                              .join(),
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.bold)),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
-                                          Text(className ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                          Text(className ?? '',
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 16)),
                                           const SizedBox(height: 6),
-                                          Text(subject ?? '', style: const TextStyle(color: Colors.black54)),
+                                          Text(subject ?? '',
+                                              style: const TextStyle(
+                                                  color: Colors.black54)),
                                         ],
                                       ),
                                     ),
                                     Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Chip(
                                           label: Text(periodName ?? ''),
@@ -496,9 +592,14 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                                         IconButton(
                                           onPressed: () {
                                             // quick action: open detailed day modal for the period's day
-                                            final todayIndex = (DateTime.now().weekday + 6) % 7;
-                                            final date = formatDateShort(_currentMonday.add(Duration(days: todayIndex)));
-                                            _openDayDetails(DAYS[todayIndex], date);
+                                            final todayIndex =
+                                                (DateTime.now().weekday + 6) %
+                                                    7;
+                                            final date = formatDateShort(
+                                                _currentMonday.add(Duration(
+                                                    days: todayIndex)));
+                                            _openDayDetails(
+                                                DAYS[todayIndex], date);
                                           },
                                           icon: const Icon(Icons.open_in_new),
                                         )
@@ -517,17 +618,25 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
 
                   // Pill header: Day | Work
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 12),
                     decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10),
-                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 3, offset: const Offset(0, 1))]),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 3,
+                              offset: const Offset(0, 1))
+                        ]),
                     child: Row(
                       children: const [
                         SizedBox(width: 6),
-                        Text('Day', style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text('Day',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                         Spacer(),
-                        Text('Work', style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text('Work',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                         SizedBox(width: 6),
                       ],
                     ),
@@ -538,7 +647,8 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                   for (final day in DAYS)
                     _dayCard(
                       day,
-                      formatDateShort(_currentMonday.add(Duration(days: DAYS.indexOf(day)))),
+                      formatDateShort(_currentMonday
+                          .add(Duration(days: DAYS.indexOf(day)))),
                       todayStr,
                       dailyAdjusted[day] ?? 0,
                     ),
@@ -548,12 +658,15 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                   // footer summary
                   Card(
                     elevation: 1,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
-                          Expanded(child: Text('Teacher ID: ${_teacherId > 0 ? _teacherId : 'N/A'}')),
+                          Expanded(
+                              child: Text(
+                                  'Teacher ID: ${_teacherId > 0 ? _teacherId : 'N/A'}')),
                           Text('Adjusted total: $totalAdjusted'),
                         ],
                       ),
@@ -576,17 +689,21 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         leading: Container(
           width: 64,
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: isToday ? Colors.blue.shade100 : Colors.blue.shade50, borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(
+              color: isToday ? Colors.blue.shade100 : Colors.blue.shade50,
+              borderRadius: BorderRadius.circular(8)),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(day, style: const TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text('Day ${DAYS.indexOf(day) + 1}', style: const TextStyle(fontSize: 11)),
+              Text('Day ${DAYS.indexOf(day) + 1}',
+                  style: const TextStyle(fontSize: 11)),
             ],
           ),
         ),
@@ -600,14 +717,19 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
               children: [
                 if (isToday)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: Colors.blue.shade700, borderRadius: BorderRadius.circular(6)),
-                    child: const Text('Today', style: TextStyle(color: Colors.white, fontSize: 12)),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                        color: Colors.blue.shade700,
+                        borderRadius: BorderRadius.circular(6)),
+                    child: const Text('Today',
+                        style: TextStyle(color: Colors.white, fontSize: 12)),
                   ),
                 const SizedBox(width: 8),
                 if (_holidays.any((h) {
                   try {
-                    return (h is Map) && (h['date'] == date || h['day'] == date);
+                    return (h is Map) &&
+                        (h['date'] == date || h['day'] == date);
                   } catch (_) {
                     return false;
                   }
@@ -620,8 +742,12 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
         trailing: Container(
           width: 56,
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(8)),
-          child: Center(child: Text('$workload', style: const TextStyle(fontWeight: FontWeight.bold))),
+          decoration: BoxDecoration(
+              color: Colors.green.shade50,
+              borderRadius: BorderRadius.circular(8)),
+          child: Center(
+              child: Text('$workload',
+                  style: const TextStyle(fontWeight: FontWeight.bold))),
         ),
         onTap: () => _openDayDetails(day, date),
       ),
@@ -629,27 +755,35 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
   }
 
   Widget _buildPeriodPreview(String day) {
-    if (_periods.isEmpty) return const Text('-', style: TextStyle(color: Colors.black54));
+    if (_periods.isEmpty)
+      return const Text('-', style: TextStyle(color: Colors.black54));
     final items = <Widget>[];
     for (final p in _periods.take(2)) {
       final pid = p['id'];
       final cell = _grid[day] != null ? (_grid[day]![pid] ?? []) : [];
       if (cell.isEmpty) {
-        items.add(Text('${p['period_name'] ?? p['name'] ?? ''}: -', style: const TextStyle(fontSize: 12, color: Colors.black54)));
+        items.add(Text('${p['period_name'] ?? p['name'] ?? ''}: -',
+            style: const TextStyle(fontSize: 12, color: Colors.black54)));
       } else {
         final rec = cell.first;
-        final className = rec is Map ? (rec['Class']?['class_name'] ?? rec['class'] ?? '') : '';
-        final subject = rec is Map ? (rec['Subject']?['name'] ?? rec['subject'] ?? '') : '';
-        items.add(Text('${className ?? ''} • ${subject ?? ''}', style: const TextStyle(fontSize: 12)));
+        final className = rec is Map
+            ? (rec['Class']?['class_name'] ?? rec['class'] ?? '')
+            : '';
+        final subject =
+            rec is Map ? (rec['Subject']?['name'] ?? rec['subject'] ?? '') : '';
+        items.add(Text('${className ?? ''} • ${subject ?? ''}',
+            style: const TextStyle(fontSize: 12)));
       }
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: items);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: items);
   }
 
   void _openDayDetails(String day, String date) {
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(12))),
       builder: (_) {
         return Padding(
           padding: const EdgeInsets.all(12.0),
@@ -658,7 +792,9 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
             children: [
               Container(height: 4, width: 40, color: Colors.grey.shade300),
               const SizedBox(height: 8),
-              Text(day, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(day,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 10),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 420),
@@ -666,20 +802,32 @@ class _TeacherTimetableDisplayScreenState extends State<TeacherTimetableDisplayS
                   shrinkWrap: true,
                   children: _periods.map((p) {
                     final pid = p['id'];
-                    final cell = _grid[day] != null ? (_grid[day]![pid] ?? []) : [];
+                    final cell =
+                        _grid[day] != null ? (_grid[day]![pid] ?? []) : [];
                     if (cell.isEmpty) {
                       return ListTile(
-                        leading: CircleAvatar(backgroundColor: Colors.grey.shade200, child: const Icon(Icons.hourglass_empty)),
-                        title: Text(p['period_name'] ?? p['name'] ?? 'Period $pid'),
+                        leading: CircleAvatar(
+                            backgroundColor: Colors.grey.shade200,
+                            child: const Icon(Icons.hourglass_empty)),
+                        title: Text(
+                            p['period_name'] ?? p['name'] ?? 'Period $pid'),
                         subtitle: const Text('No class'),
                       );
                     }
                     return Column(
                       children: cell.map<Widget>((rec) {
-                        final className = rec is Map ? (rec['Class']?['class_name'] ?? rec['class'] ?? '') : '';
-                        final subject = rec is Map ? (rec['Subject']?['name'] ?? rec['subject'] ?? '') : '';
+                        final className = rec is Map
+                            ? (rec['Class']?['class_name'] ??
+                                rec['class'] ??
+                                '')
+                            : '';
+                        final subject = rec is Map
+                            ? (rec['Subject']?['name'] ?? rec['subject'] ?? '')
+                            : '';
                         return ListTile(
-                          leading: CircleAvatar(backgroundColor: Colors.indigo.shade50, child: const Icon(Icons.class_)),
+                          leading: CircleAvatar(
+                              backgroundColor: Colors.indigo.shade50,
+                              child: const Icon(Icons.class_)),
                           title: Text(className ?? ''),
                           subtitle: Text(subject ?? ''),
                           trailing: Text(p['period_name'] ?? p['name'] ?? ''),

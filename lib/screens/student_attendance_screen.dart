@@ -207,9 +207,8 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
                 : <dynamic>[];
         final list = List<Map<String, dynamic>>.from(
           rawList.map(
-            (e) => e is Map
-                ? Map<String, dynamic>.from(e)
-                : <String, dynamic>{},
+            (e) =>
+                e is Map ? Map<String, dynamic>.from(e) : <String, dynamic>{},
           ),
         );
 
@@ -244,7 +243,8 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
               first['class_id'] ??
               first['classId']);
           if (classLocal == null) {
-            if (classVal is int) classLocal = classVal;
+            if (classVal is int)
+              classLocal = classVal;
             else if (classVal is String) classLocal = int.tryParse(classVal);
           }
         }
@@ -442,9 +442,10 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
 
   int _totalForMonth() {
     final m = DateFormat('yyyy-MM').format(currentMonth);
-    return attendanceRecords.where((r) =>
-        ((r['__date_normalized'] ?? r['date'])?.toString() ?? '')
-            .startsWith(m)).length;
+    return attendanceRecords
+        .where((r) => ((r['__date_normalized'] ?? r['date'])?.toString() ?? '')
+            .startsWith(m))
+        .length;
   }
 
   Map<String, int> _monthStats() {
@@ -527,8 +528,8 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
                   items: List.generate(12, (i) => i + 1)
                       .map((m) => DropdownMenuItem(
                           value: m,
-                          child: Text(DateFormat.MMM()
-                              .format(DateTime(0, m, 1)))))
+                          child:
+                              Text(DateFormat.MMM().format(DateTime(0, m, 1)))))
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setSt(() => month = v);
@@ -605,8 +606,9 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
   // ---------------------------
   Widget _hero() {
     final titles = _currentTitles();
-    final currentTitle =
-        titles.isEmpty ? 'Attendance Calendar' : titles[_titleIndex % titles.length];
+    final currentTitle = titles.isEmpty
+        ? 'Attendance Calendar'
+        : titles[_titleIndex % titles.length];
 
     return Container(
       width: double.infinity,
@@ -667,7 +669,9 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
                 child: Text(
                   (studentName?.isNotEmpty == true)
                       ? '${studentName!}${studentClassName != null ? " • $studentClassName" : ""}'
-                      : (studentClassName != null ? studentClassName! : 'My Attendance'),
+                      : (studentClassName != null
+                          ? studentClassName!
+                          : 'My Attendance'),
                   style: const TextStyle(
                     color: Colors.white70,
                     fontWeight: FontWeight.w700,
@@ -760,8 +764,10 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
             icon: const Icon(Icons.arrow_drop_down),
             onChanged: (v) => _onChangeStudent(v),
             items: studentList.map((s) {
-              final name =
-                  s['name'] ?? s['student_name'] ?? s['studentName'] ?? 'Student';
+              final name = s['name'] ??
+                  s['student_name'] ??
+                  s['studentName'] ??
+                  'Student';
               final cls = s['class']?['name'] ??
                   s['class_name'] ??
                   s['className'] ??
@@ -966,7 +972,8 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
             final todayStr = DateFormat('yyyy-MM-dd').format(now);
             final isToday = dateStr == todayStr;
 
-            final isFuture = cell.isAfter(DateTime(now.year, now.month, now.day));
+            final isFuture =
+                cell.isAfter(DateTime(now.year, now.month, now.day));
             final isSunday = cell.weekday == DateTime.sunday;
 
             Color dotColor = Colors.grey;
@@ -979,10 +986,14 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
               tooltip += '\nHoliday: ${_holidayDesc(hol)}';
             } else if (!isFuture && att != null) {
               final s = (att['status'] ?? '').toString().toLowerCase();
-              if (s == 'present') dotColor = Colors.green;
-              else if (s == 'absent') dotColor = Colors.red;
-              else if (s == 'leave') dotColor = Colors.amber;
-              else dotColor = Colors.grey;
+              if (s == 'present')
+                dotColor = Colors.green;
+              else if (s == 'absent')
+                dotColor = Colors.red;
+              else if (s == 'leave')
+                dotColor = Colors.amber;
+              else
+                dotColor = Colors.grey;
               tooltip += '\nStatus: ${(att['status'] ?? '').toString()}';
             } else if (isSunday) {
               dotColor = Colors.blue;
@@ -1168,7 +1179,10 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 shape: BoxShape.circle,
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 6)],
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withOpacity(0.02), blurRadius: 6)
+                ],
               ),
               child: Center(
                 child: Text('No data',
@@ -1242,7 +1256,9 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8)
+        ],
       ),
       child: child,
     );
@@ -1291,7 +1307,9 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8)
+        ],
       ),
       child: Column(
         children: filtered.map((row) {

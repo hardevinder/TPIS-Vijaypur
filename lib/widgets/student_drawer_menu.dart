@@ -2,10 +2,23 @@
 import 'package:flutter/material.dart';
 
 import '../services/api_service.dart';
-import 'role_switcher.dart';
 
-class StudentDrawerMenu extends StatelessWidget {
+class StudentDrawerMenu extends StatefulWidget {
   const StudentDrawerMenu({super.key});
+
+  @override
+  State<StudentDrawerMenu> createState() => _StudentDrawerMenuState();
+}
+
+class _StudentDrawerMenuState extends State<StudentDrawerMenu> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _logout(BuildContext ctx) async {
     await ApiService.clearLocalSession();
@@ -54,6 +67,13 @@ class StudentDrawerMenu extends StatelessWidget {
     bool replaceAll = false,
     VoidCallback? extraAction,
   }) {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty &&
+        !title.toLowerCase().contains(query) &&
+        !(subtitle ?? '').toLowerCase().contains(query)) {
+      return const SizedBox.shrink();
+    }
+
     final String? current = ModalRoute.of(context)?.settings.name;
     final selected = current == routeName;
 
@@ -139,6 +159,35 @@ class StudentDrawerMenu extends StatelessWidget {
           ),
 
           // Menu items
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: 'Search menu...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      ),
+                isDense: true,
+                filled: true,
+                fillColor: const Color(0xFFF5F3FF),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
           Expanded(
             child: ListView(
               padding: EdgeInsets.zero,
@@ -151,14 +200,6 @@ class StudentDrawerMenu extends StatelessWidget {
                   title: 'Dashboard',
                   color: const Color(0xFF00C6FF),
                   replaceAll: true,
-                ),
-                _tile(
-                  context: context,
-                  routeName: '/choose-role',
-                  icon: Icons.switch_account_rounded,
-                  title: 'Switch Role',
-                  color: const Color(0xFF111827),
-                  extraAction: () => RoleSwitcher.show(context),
                 ),
                 _tile(
                   context: context,
@@ -177,11 +218,115 @@ class StudentDrawerMenu extends StatelessWidget {
                 ),
                 _tile(
                   context: context,
+                  routeName: '/student/exam-seat',
+                  icon: Icons.event_seat_rounded,
+                  title: 'My Exam Seat',
+                  color: const Color(0xFF7C3AED),
+                  subtitle: 'Room, seat and exam attendance',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/student/answer-script-status',
+                  icon: Icons.description_rounded,
+                  title: 'Answer Script Status',
+                  color: const Color(0xFFB45309),
+                  subtitle: 'Checking and rechecking updates',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/student/activities-achievements',
+                  icon: Icons.emoji_events_rounded,
+                  title: 'Activities & Achievements',
+                  color: const Color(0xFFD97706),
+                  subtitle: 'Competitions, positions and certificates',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/student/leadership',
+                  icon: Icons.workspace_premium_rounded,
+                  title: 'My Leadership',
+                  color: const Color(0xFF4F46E5),
+                  subtitle: 'Council position, duties & leadership history',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/house-duty',
+                  icon: Icons.flag_outlined,
+                  title: 'My House Duties & Assembly',
+                  color: const Color(0xFFB45309),
+                  subtitle: 'My assigned House duties and performance',
+                ), // HOUSE_DUTY_V15 // STUDENT_LEADERSHIP_V13
+                _tile(
+                  context: context,
+                  routeName: '/parent-consents',
+                  icon: Icons.draw_rounded,
+                  title: 'Parent Consent',
+                  color: const Color(0xFF4F46E5),
+                  subtitle: 'Consent, acknowledgement & signed form scan',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/document-vault',
+                  icon: Icons.shield_outlined,
+                  title: 'My Documents',
+                  color: const Color(0xFF1D4ED8),
+                  subtitle: 'DOB, Aadhaar, previous school & certificates',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/student-health',
+                  icon: Icons.health_and_safety_rounded,
+                  title: 'My Health & Growth',
+                  color: const Color(0xFF0F766E),
+                  subtitle: 'Height, weight, screenings & health profile',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/anecdotal-records',
+                  icon: Icons.auto_awesome_outlined,
+                  title: 'My Growth & Recognition',
+                  color: const Color(0xFF7C3AED),
+                  subtitle: 'Shared observations and school recognition',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/daily-readiness',
+                  icon: Icons.check_circle_outline_rounded,
+                  title: 'My Daily Readiness',
+                  color: const Color(0xFF0E7490),
+                  subtitle: 'Shared uniform, hygiene & tiffin record',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/lost-found',
+                  icon: Icons.search_rounded,
+                  title: 'Lost & Found',
+                  color: const Color(0xFF7C3AED),
+                  subtitle: 'View found items, report lost & submit a claim',
+                ),
+                _tile(
+                  context: context,
                   routeName: '/student/lesson-plans',
                   icon: Icons.auto_stories_rounded,
                   title: 'Lesson Plans',
                   color: const Color(0xFF4F46E5),
                   subtitle: 'Published weekly plans',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/online-classes',
+                  icon: Icons.video_call_rounded,
+                  title: 'Online Classes',
+                  color: const Color(0xFF2D8CFF),
+                  subtitle: 'View and join Zoom classes',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/assessments',
+                  icon: Icons.assignment_turned_in_rounded,
+                  title: 'Tests & Results',
+                  color: const Color(0xFF4F46E5),
+                  subtitle: 'Attempt tests and upload answer sheets',
                 ),
                 _tile(
                   context: context,
@@ -197,6 +342,23 @@ class StudentDrawerMenu extends StatelessWidget {
                   icon: Icons.calendar_today_rounded,
                   title: 'Time Table',
                   color: const Color(0xFF38EF7D),
+                ),
+                // ACADEMIC_CALENDAR_STUDENT_COMPAT_V2
+                _tile(
+                  context: context,
+                  routeName: '/student/academic-calendar',
+                  icon: Icons.calendar_month_rounded,
+                  title: 'Academic Calendar',
+                  color: const Color(0xFF2563EB),
+                  subtitle: 'Holidays, exams, events, notes & PDF',
+                ),
+                _tile(
+                  context: context,
+                  routeName: '/student/date-sheet',
+                  icon: Icons.event_note_rounded,
+                  title: 'My Date Sheet',
+                  color: const Color(0xFF4F46E5),
+                  subtitle: 'Published exam dates and timings',
                 ),
                 _tile(
                   context: context,
@@ -250,6 +412,14 @@ class StudentDrawerMenu extends StatelessWidget {
                 ),
                 _tile(
                   context: context,
+                  routeName: '/change-password',
+                  icon: Icons.key_rounded,
+                  title: 'Change Password',
+                  color: const Color(0xFF7C3AED),
+                  subtitle: 'Update your login password',
+                ),
+                _tile(
+                  context: context,
                   routeName: '/settings',
                   icon: Icons.settings_rounded,
                   title: 'Settings',
@@ -257,10 +427,11 @@ class StudentDrawerMenu extends StatelessWidget {
                 ),
                 _tile(
                   context: context,
-                  routeName: '/help',
-                  icon: Icons.help_rounded,
+                  routeName: '/support-center',
+                  icon: Icons.support_agent_rounded,
                   title: 'Help & Support',
-                  color: const Color(0xFF4A90E2),
+                  color: const Color(0xFF2563EB),
+                  subtitle: 'Raise and track support tickets',
                 ),
                 const SizedBox(height: 8),
               ],

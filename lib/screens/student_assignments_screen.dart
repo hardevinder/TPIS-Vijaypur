@@ -130,13 +130,15 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
     List<dynamic> filtered = _assignments.where((a) {
       final title = (a['title'] ?? '').toString().toLowerCase();
       final content = (a['content'] ?? '').toString().toLowerCase();
-      final matchesSearch = s.isEmpty || title.contains(s) || content.contains(s);
+      final matchesSearch =
+          s.isEmpty || title.contains(s) || content.contains(s);
 
       if (!matchesSearch) return false;
 
       if (_statusFilter == 'all') return true;
 
-      final sa = (a['StudentAssignments'] is List && a['StudentAssignments'].isNotEmpty)
+      final sa = (a['StudentAssignments'] is List &&
+              a['StudentAssignments'].isNotEmpty)
           ? a['StudentAssignments'][0]
           : {};
       final status = (sa?['status'] ?? '').toString().toLowerCase();
@@ -149,27 +151,37 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
     }).toList();
 
     int compare(dynamic a, dynamic b) {
-      final sa = (a['StudentAssignments'] is List && a['StudentAssignments'].isNotEmpty)
+      final sa = (a['StudentAssignments'] is List &&
+              a['StudentAssignments'].isNotEmpty)
           ? a['StudentAssignments'][0]
           : {};
-      final sb = (b['StudentAssignments'] is List && b['StudentAssignments'].isNotEmpty)
+      final sb = (b['StudentAssignments'] is List &&
+              b['StudentAssignments'].isNotEmpty)
           ? b['StudentAssignments'][0]
           : {};
 
       int av, bv;
       if (_sortBy == 'due') {
         av = sa?['dueDate'] != null
-            ? DateTime.tryParse(sa['dueDate'].toString())?.millisecondsSinceEpoch ?? 0
+            ? DateTime.tryParse(sa['dueDate'].toString())
+                    ?.millisecondsSinceEpoch ??
+                0
             : 0;
         bv = sb?['dueDate'] != null
-            ? DateTime.tryParse(sb['dueDate'].toString())?.millisecondsSinceEpoch ?? 0
+            ? DateTime.tryParse(sb['dueDate'].toString())
+                    ?.millisecondsSinceEpoch ??
+                0
             : 0;
       } else {
         av = a['updatedAt'] != null
-            ? DateTime.tryParse(a['updatedAt'].toString())?.millisecondsSinceEpoch ?? 0
+            ? DateTime.tryParse(a['updatedAt'].toString())
+                    ?.millisecondsSinceEpoch ??
+                0
             : 0;
         bv = b['updatedAt'] != null
-            ? DateTime.tryParse(b['updatedAt'].toString())?.millisecondsSinceEpoch ?? 0
+            ? DateTime.tryParse(b['updatedAt'].toString())
+                    ?.millisecondsSinceEpoch ??
+                0
             : 0;
       }
       final diff = av - bv;
@@ -187,7 +199,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
 
   Future<Directory> _defaultSaveDirectory() async {
     if (kIsWeb) {
-      throw Exception('Web is not supported for file downloads using this function.');
+      throw Exception(
+          'Web is not supported for file downloads using this function.');
     }
     // App-specific external directory on Android (no permission required)
     if (Platform.isAndroid) {
@@ -223,8 +236,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
       return;
     }
 
-    final fileName =
-        _sanitizeFilename(suggestedName.isNotEmpty ? suggestedName : url.split('/').last);
+    final fileName = _sanitizeFilename(
+        suggestedName.isNotEmpty ? suggestedName : url.split('/').last);
     final savePath = '${saveDir.path}/$fileName';
 
     setState(() => _downloadProgress[url] = 0);
@@ -259,8 +272,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
       debugPrint('Download DioError: $e');
       setState(() => _downloadProgress.remove(url));
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Download failed: ${e.message}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Download failed: ${e.message}')));
     } catch (e) {
       debugPrint('Download error: $e');
       setState(() => _downloadProgress.remove(url));
@@ -324,7 +337,9 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
                   )
                 : const Icon(Icons.refresh),
             label: Text(_isRefreshing ? 'Refreshing…' : 'Refresh'),
-            onPressed: _isRefreshing ? null : () => _fetchAssignments(keepLoading: true),
+            onPressed: _isRefreshing
+                ? null
+                : () => _fetchAssignments(keepLoading: true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.white,
               foregroundColor: Colors.black,
@@ -339,17 +354,24 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
     int total = _assignments.length;
     int submitted = 0, graded = 0, overdue = 0;
     for (final a in _assignments) {
-      final sa = (a['StudentAssignments'] is List && a['StudentAssignments'].isNotEmpty)
+      final sa = (a['StudentAssignments'] is List &&
+              a['StudentAssignments'].isNotEmpty)
           ? a['StudentAssignments'][0]
           : {};
       final status = (sa?['status'] ?? '').toString().toLowerCase();
       if (status == 'submitted') submitted++;
       if (status == 'graded') graded++;
-      if (!['submitted', 'graded'].contains(status) && _isOverdue(sa?['dueDate']?.toString())) {
+      if (!['submitted', 'graded'].contains(status) &&
+          _isOverdue(sa?['dueDate']?.toString())) {
         overdue++;
       }
     }
-    return {'total': total, 'submitted': submitted, 'graded': graded, 'overdue': overdue};
+    return {
+      'total': total,
+      'submitted': submitted,
+      'graded': graded,
+      'overdue': overdue
+    };
   }
 
   Widget _buildControls() {
@@ -391,7 +413,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
         ),
         const SizedBox(width: 12),
         IconButton(
-          onPressed: () => setState(() => _sortDir = _sortDir == 'asc' ? 'desc' : 'asc'),
+          onPressed: () =>
+              setState(() => _sortDir = _sortDir == 'asc' ? 'desc' : 'asc'),
           icon: Text(
             _sortDir == 'asc' ? '↑' : '↓',
             style: const TextStyle(fontSize: 18),
@@ -414,7 +437,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
         ? List.from(assignment['AssignmentFiles'])
         : <dynamic>[];
 
-    final sa = (assignment['StudentAssignments'] is List && assignment['StudentAssignments'].isNotEmpty)
+    final sa = (assignment['StudentAssignments'] is List &&
+            assignment['StudentAssignments'].isNotEmpty)
         ? assignment['StudentAssignments'][0]
         : {};
     final status = (sa?['status'] ?? 'unknown').toString();
@@ -455,7 +479,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
             Container(
@@ -466,7 +491,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
               ),
               child: Text(
                 statusLabel,
-                style: TextStyle(color: statusColor, fontWeight: FontWeight.w700),
+                style:
+                    TextStyle(color: statusColor, fontWeight: FontWeight.w700),
               ),
             ),
           ]),
@@ -500,7 +526,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
                 },
                 icon: const Icon(Icons.play_circle_outline),
                 label: const Text('Watch Video'),
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.black87),
+                style:
+                    ElevatedButton.styleFrom(backgroundColor: Colors.black87),
               ),
             ),
           const SizedBox(height: 6),
@@ -509,11 +536,13 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
           if (files.isNotEmpty)
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Divider(),
-              const Text('Attachments', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Attachments',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               ...files.map<Widget>((f) {
                 final fileUrl =
-                    (f['filePath'] ?? f['file_path'] ?? f['url'] ?? '').toString();
+                    (f['filePath'] ?? f['file_path'] ?? f['url'] ?? '')
+                        .toString();
                 final fileName = (f['fileName'] ??
                         f['file_name'] ??
                         f['name'] ??
@@ -597,7 +626,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _buildHeader(),
               const SizedBox(height: 8),
               _buildControls(),
@@ -625,7 +655,9 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
                   child: Row(children: [
                     const Icon(Icons.error_outline, color: Colors.red),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(_error!, style: const TextStyle(color: Colors.white))),
+                    Expanded(
+                        child: Text(_error!,
+                            style: const TextStyle(color: Colors.white))),
                     TextButton(
                       onPressed: () => _fetchAssignments(),
                       child: const Text('Retry'),
@@ -639,7 +671,8 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
                     child: Column(children: [
                       const Icon(Icons.inbox, size: 48, color: Colors.black26),
                       const SizedBox(height: 8),
-                      const Text('No assignments found', style: TextStyle(color: Colors.black54)),
+                      const Text('No assignments found',
+                          style: TextStyle(color: Colors.black54)),
                       const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: () => _fetchAssignments(),
@@ -650,7 +683,9 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
                 )
               else
                 Column(
-                  children: _filteredSorted.map((a) => _buildAssignmentCard(a)).toList(),
+                  children: _filteredSorted
+                      .map((a) => _buildAssignmentCard(a))
+                      .toList(),
                 ),
               const SizedBox(height: 30),
             ]),

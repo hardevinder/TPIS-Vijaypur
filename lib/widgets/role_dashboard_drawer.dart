@@ -221,6 +221,12 @@ class RoleDashboardDrawer extends StatelessWidget {
             'title': 'Messages',
             'route': '/hr/messages',
           },
+          // SCHOOL_CHAT_V16_HR_TILE
+          {
+            'icon': Icons.forum_rounded,
+            'title': 'Secure School Chat',
+            'route': '/school-chat',
+          },
           {
             'icon': Icons.apartment_rounded,
             'title': 'Departments',
@@ -430,7 +436,30 @@ class RoleDashboardDrawer extends StatelessWidget {
                   icon: Icons.switch_account_rounded,
                   title: 'Switch Role',
                   color: const Color(0xFF111827),
-                  extraAction: () => RoleSwitcher.show(context),
+                  extraAction: () =>
+                      RoleSwitcher.show(Navigator.of(context).context),
+                ),
+                if (AppRoles.isStaff(activeRole))
+                  _tile(
+                    context: context,
+                    icon: Icons.inbox_rounded,
+                    title: 'My Actions & Approvals',
+                    color: const Color(0xFF4F46E5),
+                    routeName: '/action-inbox',
+                  ),
+                _tile(
+                  context: context,
+                  icon: Icons.support_agent_rounded,
+                  title: 'Help & Support',
+                  color: const Color(0xFF2563EB),
+                  routeName: '/support-center',
+                ),
+                _tile(
+                  context: context,
+                  icon: Icons.key_rounded,
+                  title: 'Change Password',
+                  color: const Color(0xFF7C3AED),
+                  routeName: '/change-password',
                 ),
                 const Divider(height: 0),
                 ..._dashboardItems().map((item) {
@@ -441,7 +470,10 @@ class RoleDashboardDrawer extends StatelessWidget {
                     color: const Color(0xFF6C63FF),
                     routeName: item['route'] as String?,
                     extraAction: item['route'] == null
-                        ? () => _showWebNotice(context, item['title'] as String)
+                        ? () => _showWebNotice(
+                              Navigator.of(context).context,
+                              item['title'] as String,
+                            )
                         : null,
                   );
                 }),
@@ -521,11 +553,11 @@ class RoleDashboardDrawer extends StatelessWidget {
       tileColor:
           selected ? Colors.deepPurple.withAlpha((0.06 * 255).round()) : null,
       onTap: () {
+        Navigator.of(context).pop(); // always close the drawer first
         if (extraAction != null) {
           extraAction();
           return;
         }
-        Navigator.of(context).pop();
         if (routeName == null) {
           _showWebNotice(context, title);
           return;

@@ -68,7 +68,8 @@ class LessonPlan {
     final classMap = _mapOf(json['Class'] ?? json['class']);
     final subjectMap = _mapOf(json['Subject'] ?? json['subject']);
 
-    final sectionsRaw = json['Sections'] ?? json['sections'] ?? json['sectionIds'];
+    final sectionsRaw =
+        json['Sections'] ?? json['sections'] ?? json['sectionIds'];
     final sections = <int>[];
     if (sectionsRaw is List) {
       for (final item in sectionsRaw) {
@@ -84,13 +85,15 @@ class LessonPlan {
 
     return LessonPlan(
       id: _intOrNull(json['id']),
-      classId: _intOrNull(json['classId'] ?? json['class_id'] ?? json['ClassId']),
-      subjectId:
-          _intOrNull(json['subjectId'] ?? json['subject_id'] ?? json['SubjectId']),
+      classId:
+          _intOrNull(json['classId'] ?? json['class_id'] ?? json['ClassId']),
+      subjectId: _intOrNull(
+          json['subjectId'] ?? json['subject_id'] ?? json['SubjectId']),
       breakdownId: _intOrNull(json['breakdownId'] ?? json['breakdown_id']),
       breakdownItemId:
           _intOrNull(json['breakdownItemId'] ?? json['breakdown_item_id']),
-      academicSession: _str(json['academicSession'] ?? json['academic_session']),
+      academicSession:
+          _str(json['academicSession'] ?? json['academic_session']),
       term: _str(json['term'], fallback: 'FULL_YEAR'),
       weekStart: _dateOnly(json['weekStart'] ?? json['week_start']),
       weekEnd: _dateOnly(json['weekEnd'] ?? json['week_end']),
@@ -110,11 +113,13 @@ class LessonPlan {
       enrichmentPlan: _str(json['enrichmentPlan'] ?? json['enrichment_plan']),
       remarks: _str(json['remarks']),
       status: _str(json['status'], fallback: 'Draft'),
-      completionStatus:
-          _str(json['completionStatus'] ?? json['completion_status'], fallback: 'Planned'),
+      completionStatus: _str(
+          json['completionStatus'] ?? json['completion_status'],
+          fallback: 'Planned'),
       plannedPeriods:
           _intOrNull(json['plannedPeriods'] ?? json['planned_periods']),
-      publish: _bool(json['publish'] ?? json['isPublished'] ?? json['is_published']),
+      publish:
+          _bool(json['publish'] ?? json['isPublished'] ?? json['is_published']),
       sectionIds: sections,
       className: _str(
         classMap['class_name'] ??
@@ -135,7 +140,8 @@ class LessonPlan {
     return {
       'classId': classId,
       'subjectId': subjectId,
-      'academicSession': academicSession.trim().isEmpty ? null : academicSession.trim(),
+      'academicSession':
+          academicSession.trim().isEmpty ? null : academicSession.trim(),
       'term': term,
       'weekStart': weekStart,
       'weekEnd': weekEnd,
@@ -145,13 +151,15 @@ class LessonPlan {
       'subtopic': subtopic.trim().isEmpty ? null : subtopic.trim(),
       'specificObjectives':
           specificObjectives.trim().isEmpty ? null : specificObjectives.trim(),
-      'teachingMethod': teachingMethod.trim().isEmpty ? null : teachingMethod.trim(),
+      'teachingMethod':
+          teachingMethod.trim().isEmpty ? null : teachingMethod.trim(),
       'teachingAids': teachingAids.trim().isEmpty ? null : teachingAids.trim(),
       'activities': activities.trim().isEmpty ? null : activities.trim(),
       'resources': resources.trim().isEmpty ? null : resources.trim(),
       'evaluationMethod':
           evaluationMethod.trim().isEmpty ? null : evaluationMethod.trim(),
-      'assessmentPlan': assessmentPlan.trim().isEmpty ? null : assessmentPlan.trim(),
+      'assessmentPlan':
+          assessmentPlan.trim().isEmpty ? null : assessmentPlan.trim(),
       'homework': homework.trim().isEmpty ? null : homework.trim(),
       'remedialPlan': remedialPlan.trim().isEmpty ? null : remedialPlan.trim(),
       'enrichmentPlan':
@@ -244,8 +252,11 @@ class LessonAssignment {
   });
 
   String get label {
-    final cls = className.trim().isEmpty ? 'Class ${classId ?? '-'}' : className;
-    final sub = subjectName.trim().isEmpty ? 'Subject ${subjectId ?? '-'}' : subjectName;
+    final cls =
+        className.trim().isEmpty ? 'Class ${classId ?? '-'}' : className;
+    final sub = subjectName.trim().isEmpty
+        ? 'Subject ${subjectId ?? '-'}'
+        : subjectName;
     return '$cls • $sub';
   }
 
@@ -255,7 +266,10 @@ class LessonAssignment {
 
     return LessonAssignment(
       classId: _intOrNull(
-        json['classId'] ?? json['class_id'] ?? classMap['id'] ?? json['ClassId'],
+        json['classId'] ??
+            json['class_id'] ??
+            classMap['id'] ??
+            json['ClassId'],
       ),
       subjectId: _intOrNull(
         json['subjectId'] ??
@@ -311,7 +325,8 @@ class BreakdownItem {
     return '$prefix$title';
   }
 
-  factory BreakdownItem.fromJson(Map<String, dynamic> json, {int? parentBreakdownId}) {
+  factory BreakdownItem.fromJson(Map<String, dynamic> json,
+      {int? parentBreakdownId}) {
     final id = _intOrNull(json['id']) ?? 0;
     return BreakdownItem(
       id: id,
@@ -374,7 +389,8 @@ class AiLessonPlanDraft {
       enrichmentPlan: _str(ai['enrichmentPlan'] ?? ai['enrichment_plan']),
       remarks: _str(ai['remarks']),
       plannedPeriods: _intOrNull(ai['plannedPeriods'] ?? ai['planned_periods']),
-      lessonPlanId: _intOrNull(dataMap['lessonPlanId'] ?? decoded['lessonPlanId']),
+      lessonPlanId:
+          _intOrNull(dataMap['lessonPlanId'] ?? decoded['lessonPlanId']),
     );
   }
 }

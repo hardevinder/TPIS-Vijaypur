@@ -198,10 +198,15 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
 
     final assignedBusId = _payload?['bus']?['id'];
     final eventBusId = event['busId'];
+    final activeTripId = _payload?['trip']?['id'];
+    final eventTripId = event['tripId'];
 
     if (assignedBusId == null ||
         eventBusId == null ||
-        eventBusId.toString() != assignedBusId.toString()) {
+        eventBusId.toString() != assignedBusId.toString() ||
+        activeTripId == null ||
+        eventTripId == null ||
+        eventTripId.toString() != activeTripId.toString()) {
       return;
     }
 
@@ -253,7 +258,7 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
       final response = await http.get(
         uri,
         headers: const {
-          'User-Agent': 'SMCIS-School-App/1.0',
+          'User-Agent': 'Pathseekers-School-App/1.0',
           'Accept-Language': 'en',
         },
       ).timeout(const Duration(seconds: 8));
@@ -499,7 +504,9 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final student = _asStringMap(_payload?['student']);
+    final person = _asStringMap(_payload?['person']) ??
+        _asStringMap(_payload?['employee']) ??
+        _asStringMap(_payload?['student']);
     final bus = _asStringMap(_payload?['bus']);
     final trip = _asStringMap(_payload?['trip']);
     final location = _asStringMap(_payload?['location']);
@@ -562,8 +569,8 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
             else if (_error != null)
               _buildErrorCard()
             else ...[
-              _buildStudentAndBusCard(
-                student: student,
+              _buildPassengerAndBusCard(
+                person: person,
                 bus: bus,
                 trip: trip,
                 friendlyStatus: friendlyStatus,
@@ -615,8 +622,8 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
     );
   }
 
-  Widget _buildStudentAndBusCard({
-    required Map<String, dynamic>? student,
+  Widget _buildPassengerAndBusCard({
+    required Map<String, dynamic>? person,
     required Map<String, dynamic>? bus,
     required Map<String, dynamic>? trip,
     required String friendlyStatus,
@@ -633,14 +640,16 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              student?['name']?.toString() ?? 'Student',
+              person?['name']?.toString() ?? 'Passenger',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 6),
             Text(
-              'Admission: ${student?['admission_number'] ?? '—'}',
+              person?['person_type'] == 'employee'
+                  ? 'Employee ID: ${person?['employee_id'] ?? '—'}'
+                  : 'Admission: ${person?['admission_number'] ?? '—'}',
             ),
             const Divider(height: 24),
             Row(
@@ -778,7 +787,8 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
                           TileLayer(
                             urlTemplate:
                                 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.smcis.app',
+                            userAgentPackageName:
+                                'com.pathseeker.international',
                             maxZoom: 19,
                           ),
                           MarkerLayer(

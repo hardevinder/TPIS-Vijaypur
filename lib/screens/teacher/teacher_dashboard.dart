@@ -623,7 +623,6 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       ),
       drawer: TeacherDrawerMenu(activeRole: _activeRole),
       endDrawer: _buildNotificationsDrawer(),
-      floatingActionButton: _buildChatFab(),
       body: RefreshIndicator(
         onRefresh: _fetchAllData,
         color: const Color(0xFF6C63FF),
@@ -826,43 +825,6 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         icon: const Icon(Icons.delete_outline),
         onPressed: () =>
             _removeNotification(notification['id']?.toString() ?? ''),
-      ),
-    );
-  }
-
-  // Floating Action Button
-
-  /// Builds the messages FAB with unread badge.
-  Widget _buildChatFab() {
-    return FloatingActionButton(
-      backgroundColor: const Color(0xFF2563EB),
-      onPressed: () => _navigateTo('/teacher/messages'),
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          const Icon(Icons.forum_rounded, color: Colors.white),
-          if (_messageUnread > 0) _buildUnreadBadge(_messageUnread),
-        ],
-      ),
-    );
-  }
-
-  /// Builds an unread count badge.
-  Widget _buildUnreadBadge(int count) {
-    return Positioned(
-      right: 0,
-      top: 0,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: Colors.red,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          count > 99 ? '99+' : count.toString(),
-          style: const TextStyle(color: Colors.white, fontSize: 10),
-        ),
       ),
     );
   }
@@ -1095,6 +1057,16 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'route': '/teacher/attendance'
       },
       {
+        'label': 'PTM Feedback',
+        'icon': Icons.groups_2_rounded,
+        'route': '/teacher/ptm'
+      },
+      {
+        'label': 'Invigilation Duties',
+        'icon': Icons.assignment_ind_rounded,
+        'route': '/teacher/invigilation-duties'
+      },
+      {
         'label': 'Messages',
         'icon': Icons.forum_rounded,
         'route': '/teacher/messages',
@@ -1150,6 +1122,16 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         'label': 'Lesson Plan',
         'icon': Icons.menu_book_rounded,
         'route': '/teacher/lesson-plan'
+      },
+      {
+        'label': 'My Documents',
+        'icon': Icons.shield_outlined,
+        'route': '/document-vault'
+      },
+      {
+        'label': 'Department',
+        'icon': Icons.apartment_rounded,
+        'route': '/department-management'
       },
       {
         'label': 'Assignments',
@@ -1377,12 +1359,14 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
         );
         break;
       case '/teacher/assignments-hub':
+        Navigator.pushNamed(context, '/teacher/assignments-hub');
+        break;
       case '/teacher/student-remarks':
       case '/teacher/co-scholastic':
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              '${route == '/teacher/assignments-hub' ? 'Assignments and assignment marking' : route == '/teacher/student-remarks' ? 'Student Remarks Entry' : 'Co-Scholastic Entry'} is available on web. Mobile page is not added yet.',
+              '${route == '/teacher/student-remarks' ? 'Student Remarks Entry' : 'Co-Scholastic Entry'} is available on web. Mobile page is not added yet.',
             ),
             behavior: SnackBarBehavior.floating,
           ),

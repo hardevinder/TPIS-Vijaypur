@@ -21,44 +21,61 @@ class TimetableApi {
 
   static Future<List<Period>> fetchPeriods() async {
     final uri = Uri.parse('$baseUrl/periods');
-    final resp = await http.get(uri, headers: await _headers()).timeout(_timeout);
+    final resp =
+        await http.get(uri, headers: await _headers()).timeout(_timeout);
     if (resp.statusCode >= 200 && resp.statusCode < 300) {
       final body = jsonDecode(resp.body);
-      final list = body is List ? body : (body['periods'] ?? body['data'] ?? []);
-      return (list as List).map((e) => Period.fromJson(Map<String, dynamic>.from(e))).toList();
+      final list =
+          body is List ? body : (body['periods'] ?? body['data'] ?? []);
+      return (list as List)
+          .map((e) => Period.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return [];
   }
 
   static Future<List<TimetableRecord>> fetchTimetable() async {
-    final uri = Uri.parse('$baseUrl/period-class-teacher-subject/student/timetable');
-    final resp = await http.get(uri, headers: await _headers()).timeout(_timeout);
+    final uri =
+        Uri.parse('$baseUrl/period-class-teacher-subject/student/timetable');
+    final resp =
+        await http.get(uri, headers: await _headers()).timeout(_timeout);
     if (resp.statusCode >= 200 && resp.statusCode < 300) {
       final body = jsonDecode(resp.body);
-      final list = body is List ? body : (body['timetable'] ?? body['data'] ?? []);
-      return (list as List).map((e) => TimetableRecord.fromJson(Map<String, dynamic>.from(e))).toList();
+      final list =
+          body is List ? body : (body['timetable'] ?? body['data'] ?? []);
+      return (list as List)
+          .map((e) => TimetableRecord.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return [];
   }
 
   static Future<List<Holiday>> fetchHolidays() async {
     final uri = Uri.parse('$baseUrl/holidays');
-    final resp = await http.get(uri, headers: await _headers()).timeout(_timeout);
+    final resp =
+        await http.get(uri, headers: await _headers()).timeout(_timeout);
     if (resp.statusCode >= 200 && resp.statusCode < 300) {
       final body = jsonDecode(resp.body);
-      final list = body is List ? body : (body['holidays'] ?? body['data'] ?? []);
-      return (list as List).map((e) => Holiday.fromJson(Map<String, dynamic>.from(e))).toList();
+      final list =
+          body is List ? body : (body['holidays'] ?? body['data'] ?? []);
+      return (list as List)
+          .map((e) => Holiday.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return [];
   }
 
   static Future<List<Substitution>> fetchSubsForDate(String date) async {
     final uri = Uri.parse('$baseUrl/substitutions/by-date/student?date=$date');
-    final resp = await http.get(uri, headers: await _headers()).timeout(_timeout);
+    final resp =
+        await http.get(uri, headers: await _headers()).timeout(_timeout);
     if (resp.statusCode >= 200 && resp.statusCode < 300) {
       final body = jsonDecode(resp.body);
-      final list = body is List ? body : (body['substitutions'] ?? body['data'] ?? []);
-      return (list as List).map((e) => Substitution.fromJson(Map<String, dynamic>.from(e))).toList();
+      final list =
+          body is List ? body : (body['substitutions'] ?? body['data'] ?? []);
+      return (list as List)
+          .map((e) => Substitution.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
     }
     return [];
   }

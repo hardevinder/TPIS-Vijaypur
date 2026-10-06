@@ -266,8 +266,10 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
         'subject': subject,
         'body': body,
         if (_classId.isNotEmpty) 'classId': int.tryParse(_classId) ?? _classId,
-        if (_sectionId.isNotEmpty) 'sectionId': int.tryParse(_sectionId) ?? _sectionId,
-        if (_studentId.isNotEmpty) 'studentId': int.tryParse(_studentId) ?? _studentId,
+        if (_sectionId.isNotEmpty)
+          'sectionId': int.tryParse(_sectionId) ?? _sectionId,
+        if (_studentId.isNotEmpty)
+          'studentId': int.tryParse(_studentId) ?? _studentId,
       };
 
       final hasAttachments = _attachments.isNotEmpty;
@@ -481,7 +483,8 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
             ),
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Display Name (optional)'),
+              decoration:
+                  const InputDecoration(labelText: 'Display Name (optional)'),
             ),
           ],
         ),
@@ -616,7 +619,6 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
     }
   }
 
-
   void _resetCompose() {
     setState(() {
       _composeOpen = false;
@@ -727,11 +729,14 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: row.isUnread ? color.withOpacity(.28) : const Color(0xFFE2E8F0),
+            color:
+                row.isUnread ? color.withOpacity(.28) : const Color(0xFFE2E8F0),
           ),
           boxShadow: [
             BoxShadow(
-              color: row.isUnread ? color.withOpacity(.12) : const Color(0x0F000000),
+              color: row.isUnread
+                  ? color.withOpacity(.12)
+                  : const Color(0x0F000000),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -769,7 +774,8 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
           ]),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(
                   child: Text(
@@ -779,14 +785,16 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                     style: TextStyle(
                       color: const Color(0xFF0F172A),
                       fontSize: 15.5,
-                      fontWeight: row.isUnread ? FontWeight.w900 : FontWeight.w700,
+                      fontWeight:
+                          row.isUnread ? FontWeight.w900 : FontWeight.w700,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   _formatDate(thread.lastMessageAt ?? thread.createdAt),
-                  style: const TextStyle(fontSize: 11.3, color: Color(0xFF64748B)),
+                  style:
+                      const TextStyle(fontSize: 11.3, color: Color(0xFF64748B)),
                 ),
               ]),
               const SizedBox(height: 7),
@@ -794,16 +802,22 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                 preview,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(height: 1.35, color: Color(0xFF475569), fontSize: 13.2),
+                style: const TextStyle(
+                    height: 1.35, color: Color(0xFF475569), fontSize: 13.2),
               ),
               const SizedBox(height: 10),
               Row(children: [
-                _Pill(text: _typeLabel(thread.type), color: color, icon: _typeIcon(thread.type)),
+                _Pill(
+                    text: _typeLabel(thread.type),
+                    color: color,
+                    icon: _typeIcon(thread.type)),
                 const SizedBox(width: 8),
                 if (latest?.attachments.isNotEmpty == true)
-                  const _SoftIconLabel(icon: Icons.attach_file_rounded, text: 'Attachment'),
+                  const _SoftIconLabel(
+                      icon: Icons.attach_file_rounded, text: 'Attachment'),
                 const Spacer(),
-                const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
+                const Icon(Icons.chevron_right_rounded,
+                    color: Color(0xFF94A3B8)),
               ]),
             ]),
           ),
@@ -849,259 +863,278 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                 borderRadius: BorderRadius.circular(22),
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(14),
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(Icons.edit_note_rounded,
+                                color: Colors.white),
                           ),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(Icons.edit_note_rounded, color: Colors.white),
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(
-                            'New Message',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'New Message',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w900),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Send to class/section or a selected student',
+                                    style: TextStyle(
+                                        color: Color(0xFF64748B), fontSize: 12),
+                                  ),
+                                ]),
                           ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Send to class/section or a selected student',
-                            style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                          IconButton(
+                            onPressed: _sending
+                                ? null
+                                : () => setState(() => _composeOpen = false),
+                            icon: const Icon(Icons.close_rounded),
                           ),
                         ]),
-                      ),
-                      IconButton(
-                        onPressed: _sending ? null : () => setState(() => _composeOpen = false),
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                    ]),
-                    const SizedBox(height: 14),
-
-                    Wrap(spacing: 8, runSpacing: 8, children: [
-                      _ModeChip(
-                        label: 'Class / Section',
-                        selected: _targetMode == 'CLASS_SECTION',
-                        onTap: () => setState(() {
-                          _targetMode = 'CLASS_SECTION';
-                          _studentId = '';
-                        }),
-                      ),
-                      _ModeChip(
-                        label: 'Single Student',
-                        selected: _targetMode == 'SINGLE',
-                        onTap: () => setState(() => _targetMode = 'SINGLE'),
-                      ),
-                    ]),
-                    const SizedBox(height: 12),
-
-                    Row(children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          value: _classId.isEmpty ? null : _classId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Class',
-                            border: OutlineInputBorder(),
-                            isDense: true,
+                        const SizedBox(height: 14),
+                        Wrap(spacing: 8, runSpacing: 8, children: [
+                          _ModeChip(
+                            label: 'Class / Section',
+                            selected: _targetMode == 'CLASS_SECTION',
+                            onTap: () => setState(() {
+                              _targetMode = 'CLASS_SECTION';
+                              _studentId = '';
+                            }),
                           ),
-                          items: _classes
-                              .map((c) => DropdownMenuItem<String>(
-                                    value: _idOf(c),
-                                    child: Text(_classNameOf(c), overflow: TextOverflow.ellipsis),
-                                  ))
-                              .toList(),
-                          onChanged: _sending || _listsLoading
-                              ? null
-                              : (v) {
-                                  setState(() {
-                                    _classId = v ?? '';
-                                    _sectionId = '';
-                                    _studentId = '';
-                                    _students = [];
-                                  });
-                                },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          value: _sectionId.isEmpty ? null : _sectionId,
-                          isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Section',
-                            border: OutlineInputBorder(),
-                            isDense: true,
+                          _ModeChip(
+                            label: 'Single Student',
+                            selected: _targetMode == 'SINGLE',
+                            onTap: () => setState(() => _targetMode = 'SINGLE'),
                           ),
-                          items: filteredSections
-                              .map((s) => DropdownMenuItem<String>(
-                                    value: _idOf(s),
-                                    child: Text(_sectionNameOf(s), overflow: TextOverflow.ellipsis),
-                                  ))
-                              .toList(),
-                          onChanged: _sending
-                              ? null
-                              : (v) {
-                                  setState(() {
-                                    _sectionId = v ?? '';
-                                    _studentId = '';
-                                    _students = [];
-                                  });
-                                },
-                        ),
-                      ),
-                    ]),
-
-                    if (_targetMode == 'SINGLE') ...[
-                      const SizedBox(height: 10),
-                      Row(children: [
-                        Expanded(
-                          child: DropdownButtonFormField<String>(
-                            value: _studentId.isEmpty ? null : _studentId,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              labelText: 'Student',
-                              border: OutlineInputBorder(),
-                              isDense: true,
-                            ),
-                            items: _students
-                                .map((s) => DropdownMenuItem<String>(
-                                      value: _idOf(s),
-                                      child: Text(_studentNameOf(s), overflow: TextOverflow.ellipsis),
-                                    ))
-                                .toList(),
-                            onChanged: _sending ? null : (v) => setState(() => _studentId = v ?? ''),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        SizedBox(
-                          height: 48,
-                          child: FilledButton.icon(
-                            onPressed: _studentsLoading || _sending ? null : _loadStudents,
-                            icon: _studentsLoading
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Icon(Icons.group_rounded),
-                            label: const Text('Load'),
-                          ),
-                        ),
-                      ]),
-                    ],
-
-                    const SizedBox(height: 10),
-                    TextField(
-                      enabled: !_sending,
-                      decoration: const InputDecoration(
-                        labelText: 'Subject',
-                        border: OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      onChanged: (v) => _subject = v,
-                    ),
-                    const SizedBox(height: 10),
-                    TextField(
-                      enabled: !_sending,
-                      minLines: 3,
-                      maxLines: 5,
-                      decoration: const InputDecoration(
-                        labelText: 'Message',
-                        hintText: 'Type message for students...',
-                        border: OutlineInputBorder(),
-                        alignLabelWithHint: true,
-                      ),
-                      onChanged: (v) => _body = v,
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            icon: const Icon(Icons.attach_file),
-                            label: const Text('Attach Files'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2563EB),
-                              foregroundColor: Colors.white,
-                            ),
-                            onPressed: _sending ? null : _pickFiles,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.link),
-                            label: const Text('Add Link'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF2563EB),
-                              side: const BorderSide(color: Color(0xFF2563EB)),
-                            ),
-                            onPressed: _sending ? null : _addLinkAttachment,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_attachments.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          const Text(
-                            'Selected Attachments',
-                            style: TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          const Spacer(),
-                          Text(
-                            '${_attachments.length}',
-                            style: const TextStyle(
-                              color: Color(0xFF2563EB),
-                              fontWeight: FontWeight.w900,
+                        ]),
+                        const SizedBox(height: 12),
+                        Row(children: [
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              value: _classId.isEmpty ? null : _classId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Class',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: _classes
+                                  .map((c) => DropdownMenuItem<String>(
+                                        value: _idOf(c),
+                                        child: Text(_classNameOf(c),
+                                            overflow: TextOverflow.ellipsis),
+                                      ))
+                                  .toList(),
+                              onChanged: _sending || _listsLoading
+                                  ? null
+                                  : (v) {
+                                      setState(() {
+                                        _classId = v ?? '';
+                                        _sectionId = '';
+                                        _studentId = '';
+                                        _students = [];
+                                      });
+                                    },
                             ),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._attachments.map((a) => _buildAttachmentInputTile(a)).toList(),
-                    ],
-                    const SizedBox(height: 12),
-                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      TextButton.icon(
-                        onPressed: _sending ? null : _resetCompose,
-                        icon: const Icon(Icons.close_rounded),
-                        label: const Text('Close'),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton.icon(
-                        onPressed: _sending ? null : _sendNewMessage,
-                        icon: _sending
-                            ? const SizedBox(
-                                width: 17,
-                                height: 17,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: DropdownButtonFormField<String>(
+                              value: _sectionId.isEmpty ? null : _sectionId,
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                labelText: 'Section',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: filteredSections
+                                  .map((s) => DropdownMenuItem<String>(
+                                        value: _idOf(s),
+                                        child: Text(_sectionNameOf(s),
+                                            overflow: TextOverflow.ellipsis),
+                                      ))
+                                  .toList(),
+                              onChanged: _sending
+                                  ? null
+                                  : (v) {
+                                      setState(() {
+                                        _sectionId = v ?? '';
+                                        _studentId = '';
+                                        _students = [];
+                                      });
+                                    },
+                            ),
+                          ),
+                        ]),
+                        if (_targetMode == 'SINGLE') ...[
+                          const SizedBox(height: 10),
+                          Row(children: [
+                            Expanded(
+                              child: DropdownButtonFormField<String>(
+                                value: _studentId.isEmpty ? null : _studentId,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Student',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
                                 ),
-                              )
-                            : const Icon(Icons.send_rounded),
-                        label: Text(_sending ? 'Sending...' : 'Send'),
-                      ),
-                    ]),
-                  ]),
+                                items: _students
+                                    .map((s) => DropdownMenuItem<String>(
+                                          value: _idOf(s),
+                                          child: Text(_studentNameOf(s),
+                                              overflow: TextOverflow.ellipsis),
+                                        ))
+                                    .toList(),
+                                onChanged: _sending
+                                    ? null
+                                    : (v) =>
+                                        setState(() => _studentId = v ?? ''),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            SizedBox(
+                              height: 48,
+                              child: FilledButton.icon(
+                                onPressed: _studentsLoading || _sending
+                                    ? null
+                                    : _loadStudents,
+                                icon: _studentsLoading
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(Icons.group_rounded),
+                                label: const Text('Load'),
+                              ),
+                            ),
+                          ]),
+                        ],
+                        const SizedBox(height: 10),
+                        TextField(
+                          enabled: !_sending,
+                          decoration: const InputDecoration(
+                            labelText: 'Subject',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                          onChanged: (v) => _subject = v,
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          enabled: !_sending,
+                          minLines: 3,
+                          maxLines: 5,
+                          decoration: const InputDecoration(
+                            labelText: 'Message',
+                            hintText: 'Type message for students...',
+                            border: OutlineInputBorder(),
+                            alignLabelWithHint: true,
+                          ),
+                          onChanged: (v) => _body = v,
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                icon: const Icon(Icons.attach_file),
+                                label: const Text('Attach Files'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2563EB),
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: _sending ? null : _pickFiles,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.link),
+                                label: const Text('Add Link'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF2563EB),
+                                  side: const BorderSide(
+                                      color: Color(0xFF2563EB)),
+                                ),
+                                onPressed: _sending ? null : _addLinkAttachment,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (_attachments.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              const Text(
+                                'Selected Attachments',
+                                style: TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '${_attachments.length}',
+                                style: const TextStyle(
+                                  color: Color(0xFF2563EB),
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          ..._attachments
+                              .map((a) => _buildAttachmentInputTile(a))
+                              .toList(),
+                        ],
+                        const SizedBox(height: 12),
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton.icon(
+                                onPressed: _sending ? null : _resetCompose,
+                                icon: const Icon(Icons.close_rounded),
+                                label: const Text('Close'),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton.icon(
+                                onPressed: _sending ? null : _sendNewMessage,
+                                icon: _sending
+                                    ? const SizedBox(
+                                        width: 17,
+                                        height: 17,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(Icons.send_rounded),
+                                label: Text(_sending ? 'Sending...' : 'Send'),
+                              ),
+                            ]),
+                      ]),
                 ),
               ),
             ),
     );
   }
-
 
   Widget _buildAttachmentInputTile(Map<String, dynamic> a) {
     final isLocal = a['local'] == true;
@@ -1144,7 +1177,9 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              tooltip: isLocal ? (isImage ? 'Preview image' : 'Open file') : 'Open link',
+              tooltip: isLocal
+                  ? (isImage ? 'Preview image' : 'Open file')
+                  : 'Open link',
               icon: Icon(
                 isImage ? Icons.visibility : Icons.open_in_new,
                 color: const Color(0xFF2563EB),
@@ -1257,20 +1292,27 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                 bottomRight: Radius.circular(26),
               ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text(
-                      'Teacher Messages',
-                      style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: Colors.white),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Send class messages and reply to students',
-                      style: TextStyle(color: Colors.white.withOpacity(.92)),
-                    ),
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Teacher Messages',
+                          style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Send class messages and reply to students',
+                          style:
+                              TextStyle(color: Colors.white.withOpacity(.92)),
+                        ),
+                      ]),
                 ),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -1284,13 +1326,18 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
               ]),
               const SizedBox(height: 16),
               Row(children: [
-                _HeroStat(label: 'Total', value: '${_inbox.length}', icon: Icons.inbox_rounded),
+                _HeroStat(
+                    label: 'Total',
+                    value: '${_inbox.length}',
+                    icon: Icons.inbox_rounded),
                 const SizedBox(width: 10),
-                _HeroStat(label: 'Unread', value: '$unreadCount', icon: Icons.mark_email_unread_rounded),
+                _HeroStat(
+                    label: 'Unread',
+                    value: '$unreadCount',
+                    icon: Icons.mark_email_unread_rounded),
               ]),
             ]),
           ),
-
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Column(children: [
@@ -1322,15 +1369,20 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                     height: 48,
                     width: 48,
                     decoration: BoxDecoration(
-                      color: _unreadOnly ? const Color(0xFFE7F0FF) : Colors.white,
+                      color:
+                          _unreadOnly ? const Color(0xFFE7F0FF) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: _unreadOnly ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0),
+                        color: _unreadOnly
+                            ? const Color(0xFF2563EB)
+                            : const Color(0xFFE2E8F0),
                       ),
                     ),
                     child: Icon(
                       Icons.mark_email_unread_rounded,
-                      color: _unreadOnly ? const Color(0xFF2563EB) : const Color(0xFF64748B),
+                      color: _unreadOnly
+                          ? const Color(0xFF2563EB)
+                          : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -1339,22 +1391,35 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
-                  _FilterChip2(label: 'All', selected: _type.isEmpty, onTap: () => _setType('')),
+                  _FilterChip2(
+                      label: 'All',
+                      selected: _type.isEmpty,
+                      onTap: () => _setType('')),
                   const SizedBox(width: 8),
-                  _FilterChip2(label: 'Teacher', selected: _type == 'TEACHER_MESSAGE', onTap: () => _setType('TEACHER_MESSAGE')),
+                  _FilterChip2(
+                      label: 'Teacher',
+                      selected: _type == 'TEACHER_MESSAGE',
+                      onTap: () => _setType('TEACHER_MESSAGE')),
                   const SizedBox(width: 8),
-                  _FilterChip2(label: 'Student Query', selected: _type == 'STUDENT_QUERY', onTap: () => _setType('STUDENT_QUERY')),
+                  _FilterChip2(
+                      label: 'Student Query',
+                      selected: _type == 'STUDENT_QUERY',
+                      onTap: () => _setType('STUDENT_QUERY')),
                   const SizedBox(width: 8),
-                  _FilterChip2(label: 'Fee', selected: _type == 'FEE_REMINDER', onTap: () => _setType('FEE_REMINDER')),
+                  _FilterChip2(
+                      label: 'Fee',
+                      selected: _type == 'FEE_REMINDER',
+                      onTap: () => _setType('FEE_REMINDER')),
                   const SizedBox(width: 8),
-                  _FilterChip2(label: 'Admin', selected: _type == 'ADMIN_MESSAGE', onTap: () => _setType('ADMIN_MESSAGE')),
+                  _FilterChip2(
+                      label: 'Admin',
+                      selected: _type == 'ADMIN_MESSAGE',
+                      onTap: () => _setType('ADMIN_MESSAGE')),
                 ]),
               ),
             ]),
           ),
-
           _composePanel(),
-
           Expanded(
             child: RefreshIndicator(
               onRefresh: _loadInbox,
@@ -1364,12 +1429,14 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                       ? ListView(
                           padding: const EdgeInsets.fromLTRB(16, 45, 16, 20),
                           children: const [
-                            Icon(Icons.forum_outlined, size: 62, color: Colors.black26),
+                            Icon(Icons.forum_outlined,
+                                size: 62, color: Colors.black26),
                             SizedBox(height: 14),
                             Center(
                               child: Text(
                                 'No messages found',
-                                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w900, fontSize: 16),
                               ),
                             ),
                             SizedBox(height: 6),
@@ -1382,9 +1449,11 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
                           ],
                         )
                       : ListView.separated(
-                          padding: EdgeInsets.fromLTRB(16, 8, 16, _composeOpen ? 18 : 88),
+                          padding: EdgeInsets.fromLTRB(
+                              16, 8, 16, _composeOpen ? 18 : 88),
                           itemCount: _inbox.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (_, i) => _buildInboxCard(_inbox[i]),
                         ),
             ),
@@ -1414,10 +1483,12 @@ class TeacherMessageThreadScreen extends StatefulWidget {
   });
 
   @override
-  State<TeacherMessageThreadScreen> createState() => _TeacherMessageThreadScreenState();
+  State<TeacherMessageThreadScreen> createState() =>
+      _TeacherMessageThreadScreenState();
 }
 
-class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen> {
+class _TeacherMessageThreadScreenState
+    extends State<TeacherMessageThreadScreen> {
   StudentMessageThread? _thread;
   bool _loading = true;
   bool _sending = false;
@@ -1450,7 +1521,8 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
     setState(() => _loading = true);
 
     try {
-      final thread = await ApiService.fetchStudentMessageThread(widget.threadId);
+      final thread =
+          await ApiService.fetchStudentMessageThread(widget.threadId);
       if (!mounted) return;
 
       setState(() => _thread = thread);
@@ -1574,7 +1646,8 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
 
     final color = isMe ? const Color(0xFF2563EB) : const Color(0xFFFFFFFF);
     final textColor = isMe ? Colors.white : const Color(0xFF0F172A);
-    final borderColor = isMe ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0);
+    final borderColor =
+        isMe ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0);
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -1596,7 +1669,8 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
           ),
           border: Border.all(color: borderColor),
           boxShadow: const [
-            BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
+            BoxShadow(
+                color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1630,7 +1704,9 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
             child: Text(
               _formatDate(m.createdAt),
               style: TextStyle(
-                color: isMe ? Colors.white.withOpacity(.78) : const Color(0xFF64748B),
+                color: isMe
+                    ? Colors.white.withOpacity(.78)
+                    : const Color(0xFF64748B),
                 fontSize: 10.5,
               ),
             ),
@@ -1643,7 +1719,8 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
   @override
   Widget build(BuildContext context) {
     final thread = _thread;
-    final color = thread == null ? const Color(0xFF2563EB) : _typeColor(thread.type);
+    final color =
+        thread == null ? const Color(0xFF2563EB) : _typeColor(thread.type);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F9FF),
@@ -1674,23 +1751,26 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
                           bottomRight: Radius.circular(24),
                         ),
                       ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(
-                          thread.subject,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 18,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 8, runSpacing: 8, children: [
-                          _WhitePill(text: _typeLabel(thread.type)),
-                          _WhitePill(text: thread.status),
-                          if (thread.admissionNumber != null)
-                            _WhitePill(text: 'Adm ${thread.admissionNumber}'),
-                        ]),
-                      ]),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              thread.subject,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 18,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(spacing: 8, runSpacing: 8, children: [
+                              _WhitePill(text: _typeLabel(thread.type)),
+                              _WhitePill(text: thread.status),
+                              if (thread.admissionNumber != null)
+                                _WhitePill(
+                                    text: 'Adm ${thread.admissionNumber}'),
+                            ]),
+                          ]),
                     ),
                     Expanded(
                       child: RefreshIndicator(
@@ -1712,7 +1792,10 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
                       decoration: const BoxDecoration(
                         color: Colors.white,
                         boxShadow: [
-                          BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, -4)),
+                          BoxShadow(
+                              color: Color(0x14000000),
+                              blurRadius: 12,
+                              offset: Offset(0, -4)),
                         ],
                       ),
                       child: Row(children: [
@@ -1730,7 +1813,8 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
                                 borderRadius: BorderRadius.circular(18),
                                 borderSide: BorderSide.none,
                               ),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 12),
                             ),
                           ),
                         ),
@@ -1739,17 +1823,21 @@ class _TeacherMessageThreadScreenState extends State<TeacherMessageThreadScreen>
                           height: 48,
                           width: 48,
                           child: ElevatedButton(
-                            onPressed: (_sending || !_hasReplyText) ? null : _sendReply,
+                            onPressed: (_sending || !_hasReplyText)
+                                ? null
+                                : _sendReply,
                             style: ElevatedButton.styleFrom(
                               padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16)),
                               backgroundColor: color,
                             ),
                             child: _sending
                                 ? const SizedBox(
                                     width: 18,
                                     height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2, color: Colors.white),
                                   )
                                 : const Icon(Icons.send_rounded),
                           ),
@@ -1789,10 +1877,14 @@ class _AttachmentTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isMe ? Colors.white.withOpacity(.14) : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isMe ? Colors.white.withOpacity(.18) : const Color(0xFFE2E8F0)),
+          border: Border.all(
+              color: isMe
+                  ? Colors.white.withOpacity(.18)
+                  : const Color(0xFFE2E8F0)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 18, color: isMe ? Colors.white : const Color(0xFF2563EB)),
+          Icon(icon,
+              size: 18, color: isMe ? Colors.white : const Color(0xFF2563EB)),
           const SizedBox(width: 7),
           Flexible(
             child: Text(
@@ -1836,9 +1928,13 @@ class _HeroStat extends StatelessWidget {
         child: Row(children: [
           Icon(icon, color: Colors.white, size: 19),
           const SizedBox(width: 8),
-          Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+          Text(value,
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.w900)),
           const SizedBox(width: 5),
-          Text(label, style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 12)),
+          Text(label,
+              style: TextStyle(
+                  color: Colors.white.withOpacity(.86), fontSize: 12)),
         ]),
       ),
     );
@@ -1867,7 +1963,9 @@ class _Pill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: color),
         const SizedBox(width: 5),
-        Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color)),
+        Text(text,
+            style: TextStyle(
+                fontSize: 11.5, fontWeight: FontWeight.w800, color: color)),
       ]),
     );
   }
@@ -1889,7 +1987,8 @@ class _WhitePill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+        style: const TextStyle(
+            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -1909,7 +2008,11 @@ class _SoftIconLabel extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 14, color: const Color(0xFF64748B)),
       const SizedBox(width: 3),
-      Text(text, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w700)),
+      Text(text,
+          style: const TextStyle(
+              fontSize: 11.5,
+              color: Color(0xFF64748B),
+              fontWeight: FontWeight.w700)),
     ]);
   }
 }
@@ -1935,7 +2038,9 @@ class _FilterChip2 extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF2563EB) : Colors.white,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0)),
+          border: Border.all(
+              color:
+                  selected ? const Color(0xFF2563EB) : const Color(0xFFE2E8F0)),
           boxShadow: selected
               ? [
                   BoxShadow(
@@ -2036,8 +2141,10 @@ IconData _attachmentIcon(String name, {bool isLink = false}) {
 
   if (_isImageFileName(lower)) return Icons.image;
   if (lower.endsWith('.pdf')) return Icons.picture_as_pdf;
-  if (lower.endsWith('.doc') || lower.endsWith('.docx')) return Icons.description;
-  if (lower.endsWith('.xls') || lower.endsWith('.xlsx')) return Icons.table_chart;
+  if (lower.endsWith('.doc') || lower.endsWith('.docx'))
+    return Icons.description;
+  if (lower.endsWith('.xls') || lower.endsWith('.xlsx'))
+    return Icons.table_chart;
   return Icons.attach_file;
 }
 
@@ -2045,7 +2152,8 @@ String _absoluteApiUrl(String endpoint) {
   final cleanBase = ApiService.baseUrl.replaceAll(RegExp(r'/+$'), '');
   var cleanEndpoint = endpoint.trim();
 
-  if (cleanEndpoint.startsWith('http://') || cleanEndpoint.startsWith('https://')) {
+  if (cleanEndpoint.startsWith('http://') ||
+      cleanEndpoint.startsWith('https://')) {
     return cleanEndpoint;
   }
 
@@ -2068,7 +2176,8 @@ String _extractApiError(String body, String fallback) {
   try {
     final decoded = jsonDecode(body);
     if (decoded is Map) {
-      final message = decoded['message'] ?? decoded['error'] ?? decoded['sqlMessage'];
+      final message =
+          decoded['message'] ?? decoded['error'] ?? decoded['sqlMessage'];
       if (message != null && message.toString().trim().isNotEmpty) {
         return message.toString();
       }
@@ -2097,25 +2206,45 @@ String _idOf(Map<String, dynamic> m) {
 }
 
 String _classIdOf(Map<String, dynamic> m) {
-  final value = m['class_id'] ?? m['classId'] ?? m['Class_ID'] ?? m['class']?['id'] ?? m['Class']?['id'];
+  final value = m['class_id'] ??
+      m['classId'] ??
+      m['Class_ID'] ??
+      m['class']?['id'] ??
+      m['Class']?['id'];
   return value == null ? '' : '$value';
 }
 
 String _classNameOf(Map<String, dynamic> m) {
-  return (m['class_name'] ?? m['className'] ?? m['name'] ?? m['ClassName'] ?? 'Class ${_idOf(m)}').toString();
+  return (m['class_name'] ??
+          m['className'] ??
+          m['name'] ??
+          m['ClassName'] ??
+          'Class ${_idOf(m)}')
+      .toString();
 }
 
 String _sectionNameOf(Map<String, dynamic> m) {
-  return (m['section_name'] ?? m['sectionName'] ?? m['name'] ?? m['SectionName'] ?? 'Section ${_idOf(m)}').toString();
+  return (m['section_name'] ??
+          m['sectionName'] ??
+          m['name'] ??
+          m['SectionName'] ??
+          'Section ${_idOf(m)}')
+      .toString();
 }
 
 String _studentNameOf(Map<String, dynamic> m) {
-  final name = (m['name'] ?? m['student_name'] ?? m['studentName'] ?? '').toString();
-  final adm = (m['admission_number'] ?? m['admissionNumber'] ?? m['AdmissionNumber'] ?? '').toString();
+  final name =
+      (m['name'] ?? m['student_name'] ?? m['studentName'] ?? '').toString();
+  final adm = (m['admission_number'] ??
+          m['admissionNumber'] ??
+          m['AdmissionNumber'] ??
+          '')
+      .toString();
   final roll = (m['roll_number'] ?? m['rollNumber'] ?? '').toString();
 
   final prefix = roll.trim().isNotEmpty ? '$roll. ' : '';
-  if (name.trim().isNotEmpty && adm.trim().isNotEmpty) return '$prefix$name ($adm)';
+  if (name.trim().isNotEmpty && adm.trim().isNotEmpty)
+    return '$prefix$name ($adm)';
   if (name.trim().isNotEmpty) return '$prefix$name';
   if (adm.trim().isNotEmpty) return '$prefix$adm';
   return 'Student ${_idOf(m)}';

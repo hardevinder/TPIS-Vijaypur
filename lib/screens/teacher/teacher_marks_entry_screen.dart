@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../services/api_service.dart';
+import '../../services/document_scan_service.dart';
+import '../../services/marks_entry_ai_api.dart';
 
 class TeacherMarksEntryScreen extends StatefulWidget {
   const TeacherMarksEntryScreen({super.key});
@@ -13,19 +15,20 @@ class TeacherMarksEntryScreen extends StatefulWidget {
 }
 
 class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
+  static const _classLevelSection = '__class__';
+
   final _formKey = GlobalKey<FormState>();
 
   bool _initialLoading = true;
   bool _loadingMarks = false;
   bool _saving = false;
+  bool _aiImporting = false;
 
   List<Map<String, dynamic>> _sessions = [];
-  List<Map<String, dynamic>> _classExamSubjects = [];
-  List<Map<String, dynamic>> _sections = [];
-  List<Map<String, dynamic>> _exams = [];
-  List<Map<String, dynamic>> _subjects = [];
+  List<Map<String, dynamic>> _accessibleSchedules = [];
   List<Map<String, dynamic>> _students = [];
   List<Map<String, dynamic>> _components = [];
+  final Set<String> _selectedComponentIds = {};
   List<dynamic> _gradeOptions = [];
 
   String? _sessionId;
@@ -59,8 +62,7 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     setState(() => _initialLoading = true);
     await Future.wait([
       _loadSessions(),
-      _loadClassExamSubjects(),
-      _loadSections(),
+      _loadMarksScope(),
     ]);
     if (mounted) setState(() => _initialLoading = false);
   }
@@ -87,22 +89,29 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     } catch (_) {}
   }
 
-  Future<void> _loadClassExamSubjects() async {
+  Future<void> _loadMarksScope() async {
     try {
-      final response = await ApiService.rawGet('/exams/class-exam-subjects');
+      final response = await ApiService.rawGet('/marks-access/my-scope');
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        final rows = _asMapList(jsonDecode(response.body));
-        if (mounted) setState(() => _classExamSubjects = rows);
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _loadSections() async {
-    try {
-      final response = await ApiService.rawGet('/sections');
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final rows = _asMapList(jsonDecode(response.body));
-        if (mounted) setState(() => _sections = rows);
+        final decoded = jsonDecode(response.body);
+        final rows = decoded is Map
+            ? _asMapList(decoded['schedules'])
+            : <Map<String, dynamic>>[];
+        if (mounted) {
+          setState(() {
+            _accessibleSchedules = rows;
+            final selectedSessionIsAccessible = rows.any(
+              (row) => '${row['session_id']}' == '${_sessionId ?? ''}',
+            );
+            if (rows.isNotEmpty && !selectedSessionIsAccessible) {
+              _sessionId = rows.first['session_id']?.toString();
+              _classId = null;
+              _sectionId = null;
+              _examId = null;
+              _subjectId = null;
+            }
+          });
+        }
       }
     } catch (_) {}
   }
@@ -142,42 +151,82 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     return _idOf(row) ?? '-';
   }
 
-  List<Map<String, dynamic>> get _classes => _classExamSubjects;
+  List<Map<String, dynamic>> get _sessionSchedules => _accessibleSchedules
+      .where(
+          (row) => _sessionId == null || '${row['session_id']}' == _sessionId)
+      .toList();
+
+  List<Map<String, dynamic>> _uniqueBy(
+    Iterable<Map<String, dynamic>> rows,
+    String key,
+  ) {
+    final unique = <String, Map<String, dynamic>>{};
+    for (final row in rows) {
+      final value = row[key];
+      if (value != null && '$value'.isNotEmpty) unique['$value'] = row;
+    }
+    return unique.values.toList();
+  }
+
+  String _sectionIdOf(Map<String, dynamic> row) =>
+      row['section_id'] == null ? _classLevelSection : '${row['section_id']}';
+
+  bool _sectionMatches(Map<String, dynamic> row, String sectionId) =>
+      _sectionIdOf(row) == sectionId;
+
+  List<Map<String, dynamic>> get _classes =>
+      _uniqueBy(_sessionSchedules, 'class_id');
 
   List<Map<String, dynamic>> get _filteredSections {
-    if (_classId == null || _classId!.isEmpty) return _sections;
-    final exact = _sections.where((section) {
-      final value = section['class_id'] ?? section['classId'];
-      return value == null || '$value' == _classId;
-    }).toList();
-    return exact.isEmpty ? _sections : exact;
+    if (_classId == null || _classId!.isEmpty) return [];
+    final unique = <String, Map<String, dynamic>>{};
+    for (final row
+        in _sessionSchedules.where((row) => '${row['class_id']}' == _classId)) {
+      final sectionId = _sectionIdOf(row);
+      unique[sectionId] = {
+        ...row,
+        'section_id': sectionId,
+        'section_name': row['section_name'] ?? 'Class Level (No Section)',
+      };
+    }
+    return unique.values.toList();
+  }
+
+  List<Map<String, dynamic>> get _filteredExams {
+    if (_classId == null || _sectionId == null) return [];
+    return _uniqueBy(
+      _sessionSchedules.where((row) =>
+          '${row['class_id']}' == _classId &&
+          _sectionMatches(row, _sectionId!)),
+      'exam_id',
+    );
+  }
+
+  List<Map<String, dynamic>> get _filteredSubjects {
+    if (_classId == null || _sectionId == null || _examId == null) return [];
+    return _uniqueBy(
+      _sessionSchedules.where((row) =>
+          '${row['class_id']}' == _classId &&
+          _sectionMatches(row, _sectionId!) &&
+          '${row['exam_id']}' == _examId),
+      'subject_id',
+    );
   }
 
   void _selectClass(String? classId) {
-    final selectedClass = _classes.firstWhere(
-      (row) => '${row['class_id'] ?? row['id']}' == '$classId',
-      orElse: () => <String, dynamic>{},
-    );
     setState(() {
       _classId = classId;
       _sectionId = null;
       _examId = null;
       _subjectId = null;
-      _exams = _asMapList(selectedClass['exams']);
-      _subjects = [];
       _clearMarks();
     });
   }
 
   void _selectExam(String? examId) {
-    final selectedExam = _exams.firstWhere(
-      (row) => '${row['exam_id'] ?? row['id']}' == '$examId',
-      orElse: () => <String, dynamic>{},
-    );
     setState(() {
       _examId = examId;
       _subjectId = null;
-      _subjects = _asMapList(selectedExam['subjects']);
       _clearMarks();
     });
   }
@@ -192,6 +241,7 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     _gradeAttendance.clear();
     _students = [];
     _components = [];
+    _selectedComponentIds.clear();
     _gradeOptions = [];
     _examScheduleId = null;
     _evaluationMode = 'MARKS';
@@ -229,6 +279,9 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                 .toUpperCase();
         _students = _asMapList(data['students']);
         _components = _asMapList(data['components']);
+        _selectedComponentIds
+          ..clear()
+          ..addAll(_components.map(_componentId));
         _gradeOptions = data['grade_options'] is List
             ? data['grade_options'] as List
             : data['gradeOptions'] is List
@@ -263,6 +316,126 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     }
   }
 
+  Future<void> _scanMarksSheet() async {
+    if (_examScheduleId == null || _students.isEmpty) {
+      _showSnack('Load students before scanning a marks sheet.');
+      return;
+    }
+    final editable = _selectedComponents
+        .where((component) => component['is_locked'] != true)
+        .toList();
+    if (editable.isEmpty) {
+      _showSnack('Select at least one unlocked component first.');
+      return;
+    }
+
+    setState(() => _aiImporting = true);
+    try {
+      final path = await DocumentScanService.scanPdf(pageLimit: 20);
+      if (path == null || path.isEmpty) return;
+      final result = await MarksEntryAiApi.analyzeScan(
+        path: path,
+        examScheduleId: _examScheduleId,
+        selectedComponentIds: editable.map(_componentId).toList(),
+      );
+      final rows = result['rows'] is List ? result['rows'] as List : const [];
+      final selectedIds = editable.map(_componentId).toSet();
+      int valuesApplied = 0;
+
+      setState(() {
+        for (final rawRow in rows.whereType<Map>()) {
+          final row = Map<String, dynamic>.from(rawRow);
+          final studentId = '${row['student_id'] ?? ''}';
+          if (!_students.any((student) => '${student['id']}' == studentId)) {
+            continue;
+          }
+          final values = row['values'] is List ? row['values'] as List : const [];
+          for (final rawValue in values.whereType<Map>()) {
+            final value = Map<String, dynamic>.from(rawValue);
+            final componentId = '${value['component_id'] ?? ''}';
+            if (!selectedIds.contains(componentId)) continue;
+            final key = '${studentId}_$componentId';
+            final attendance = '${value['attendance'] ?? 'P'}'.toUpperCase();
+            if (_evaluationMode == 'GRADE') {
+              _gradeAttendance[key] = attendance;
+              if (attendance == 'P' && value['grade'] != null) {
+                _gradeValues[key] = '${value['grade']}';
+              } else if (attendance != 'P') {
+                _gradeValues[key] = '';
+              }
+            } else {
+              _attendance[key] = attendance;
+              final controller = _marksControllers[key];
+              if (controller != null) {
+                controller.text = attendance == 'P' && value['marks_obtained'] != null
+                    ? '${value['marks_obtained']}'
+                    : '';
+              }
+            }
+            valuesApplied++;
+          }
+        }
+      });
+
+      final matched = int.tryParse('${result['matched_students'] ?? 0}') ?? 0;
+      final review = int.tryParse('${result['review_count'] ?? 0}') ?? 0;
+      final unmatched = result['unmatched_rows'] is List
+          ? (result['unmatched_rows'] as List).length
+          : 0;
+      final warnings = result['warnings'] is List
+          ? (result['warnings'] as List).map((e) => '$e').where((e) => e.trim().isNotEmpty).toList()
+          : <String>[];
+
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.document_scanner_outlined),
+              SizedBox(width: 8),
+              Expanded(child: Text('Scan Added to Marks Entry')),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$matched student(s) matched • $valuesApplied value(s) filled.'),
+                if (review > 0) Text('$review matched row(s) need review.'),
+                if (unmatched > 0)
+                  Text('$unmatched row(s) could not be matched automatically.'),
+                if (warnings.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  const Text('Please check:',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  ...warnings.take(6).map((warning) => Text('• $warning')),
+                ],
+                const SizedBox(height: 10),
+                const Text(
+                  'Nothing has been saved yet. Review the filled values below, then tap Save.',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Review Marks'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      _showSnack(e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _aiImporting = false);
+    }
+  }
+
   Future<void> _saveMarks() async {
     if (_examScheduleId == null) {
       _showSnack('Exam schedule not found.');
@@ -274,7 +447,8 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
 
     for (final student in _students) {
       final studentId = student['id'];
-      for (final component in _components) {
+      for (final component in _selectedComponents) {
+        if (component['is_locked'] == true) continue;
         final componentId = component['component_id'] ?? component['id'];
         final key = '${studentId}_$componentId';
 
@@ -296,6 +470,12 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
           });
         }
       }
+    }
+
+    if (marksData.isEmpty) {
+      setState(() => _saving = false);
+      _showSnack('Select at least one unlocked component to save.');
+      return;
     }
 
     try {
@@ -344,7 +524,11 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
       floatingActionButton: _students.isEmpty
           ? null
           : FloatingActionButton.extended(
-              onPressed: _saving ? null : _saveMarks,
+              onPressed: _saving ||
+                      !_selectedComponents
+                          .any((component) => component['is_locked'] != true)
+                  ? null
+                  : _saveMarks,
               icon: _saving
                   ? const SizedBox(
                       width: 18,
@@ -370,8 +554,35 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                     )
                   else if (_students.isEmpty)
                     _emptyState()
-                  else
+                  else ...[
+                    _componentSelector(),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _aiImporting ? null : _scanMarksSheet,
+                        icon: _aiImporting
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.document_scanner_outlined),
+                        label: Text(_aiImporting
+                            ? 'Reading Marks Sheet…'
+                            : 'Scan Marks Sheet with AI'),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6, bottom: 12),
+                      child: Text(
+                        'Direct scan only. AI fills a draft; review every value before Save.',
+                        style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                      ),
+                    ),
                     ..._students.map(_studentMarksCard),
+                  ],
                   const SizedBox(height: 90),
                 ],
               ),
@@ -412,6 +623,10 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                   _labelOf(row, const ['session_name', 'name', 'title']),
               onChanged: (value) => setState(() {
                 _sessionId = value;
+                _classId = null;
+                _sectionId = null;
+                _examId = null;
+                _subjectId = null;
                 _clearMarks();
               }),
             ),
@@ -433,13 +648,15 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                   _labelOf(row, const ['section_name', 'name', 'section']),
               onChanged: (value) => setState(() {
                 _sectionId = value;
+                _examId = null;
+                _subjectId = null;
                 _clearMarks();
               }),
             ),
             _dropdown(
               label: 'Exam',
               value: _examId,
-              items: _exams,
+              items: _filteredExams,
               itemId: (row) => '${row['exam_id'] ?? row['id']}',
               itemLabel: (row) =>
                   _labelOf(row, const ['exam_name', 'name', 'title']),
@@ -448,7 +665,7 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
             _dropdown(
               label: 'Subject',
               value: _subjectId,
-              items: _subjects,
+              items: _filteredSubjects,
               itemId: (row) => '${row['subject_id'] ?? row['id']}',
               itemLabel: (row) =>
                   _labelOf(row, const ['subject_name', 'name', 'title']),
@@ -533,6 +750,85 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     );
   }
 
+  String _componentId(Map<String, dynamic> component) =>
+      '${component['component_id'] ?? component['id']}';
+
+  String _componentLabel(Map<String, dynamic> component) =>
+      '${component['abbreviation'] ?? component['component_name'] ?? component['name'] ?? 'Component'}';
+
+  List<Map<String, dynamic>> get _selectedComponents => _components
+      .where((component) =>
+          _selectedComponentIds.contains(_componentId(component)))
+      .toList();
+
+  Widget _componentSelector() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFBFDBFE)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Components to enter',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
+          const Text(
+            'Choose one or more. Only selected components are shown and saved.',
+            style: TextStyle(color: Color(0xFF475569)),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _components.map((component) {
+              final id = _componentId(component);
+              final selected = _selectedComponentIds.contains(id);
+              final locked = component['is_locked'] == true;
+              return FilterChip(
+                selected: selected,
+                avatar: locked ? const Icon(Icons.lock, size: 16) : null,
+                label: Text(_componentLabel(component)),
+                onSelected: (value) => setState(() {
+                  value
+                      ? _selectedComponentIds.add(id)
+                      : _selectedComponentIds.remove(id);
+                }),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              TextButton(
+                onPressed: () => setState(() {
+                  _selectedComponentIds
+                    ..clear()
+                    ..addAll(_components.map(_componentId));
+                }),
+                child: const Text('Select all'),
+              ),
+              TextButton(
+                onPressed: () => setState(_selectedComponentIds.clear),
+                child: const Text('Clear'),
+              ),
+              const Spacer(),
+              Text(
+                  '${_selectedComponents.length}/${_components.length} selected',
+                  style: const TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          if (_selectedComponentIds.isEmpty)
+            const Text('Select at least one component to continue.',
+                style:
+                    TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
   Widget _studentMarksCard(Map<String, dynamic> student) {
     final studentId = '${student['id']}';
     final name =
@@ -554,7 +850,7 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
             style: const TextStyle(fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 10),
-          ..._components.map((component) {
+          ..._selectedComponents.map((component) {
             final componentId =
                 '${component['component_id'] ?? component['id']}';
             final key = '${studentId}_$componentId';
@@ -587,22 +883,28 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                             DropdownMenuItem(value: 'A', child: Text('A')),
                             DropdownMenuItem(value: 'L', child: Text('L')),
                           ],
-                          onChanged: (value) => setState(() {
-                            if (_evaluationMode == 'GRADE') {
-                              _gradeAttendance[key] = value ?? 'P';
-                            } else {
-                              _attendance[key] = value ?? 'P';
-                            }
-                          }),
+                          onChanged: component['is_locked'] == true
+                              ? null
+                              : (value) => setState(() {
+                                    if (_evaluationMode == 'GRADE') {
+                                      _gradeAttendance[key] = value ?? 'P';
+                                    } else {
+                                      _attendance[key] = value ?? 'P';
+                                    }
+                                  }),
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _evaluationMode == 'GRADE'
-                            ? _gradeDropdown(key)
+                            ? _gradeDropdown(
+                                key,
+                                enabled: component['is_locked'] != true,
+                              )
                             : TextField(
                                 controller: _marksControllers[key],
-                                enabled: (_attendance[key] ?? 'P') == 'P',
+                                enabled: component['is_locked'] != true &&
+                                    (_attendance[key] ?? 'P') == 'P',
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
                                   decimal: true,
@@ -625,7 +927,7 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
     );
   }
 
-  Widget _gradeDropdown(String key) {
+  Widget _gradeDropdown(String key, {bool enabled = true}) {
     final labels = _gradeOptions
         .map((item) => item is Map
             ? '${item['grade'] ?? item['name'] ?? item['label'] ?? item['title'] ?? ''}'
@@ -644,7 +946,9 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
       items: labels
           .map((label) => DropdownMenuItem(value: label, child: Text(label)))
           .toList(),
-      onChanged: (value) => setState(() => _gradeValues[key] = value ?? ''),
+      onChanged: enabled
+          ? (value) => setState(() => _gradeValues[key] = value ?? '')
+          : null,
     );
   }
 }

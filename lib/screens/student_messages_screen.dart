@@ -43,12 +43,14 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
   Timer? _debounce;
 
   String? get _admissionForApi {
-    final text = (_activeAdmissionNumber ?? widget.selectedAdmissionNumber ?? '').trim();
+    final text =
+        (_activeAdmissionNumber ?? widget.selectedAdmissionNumber ?? '').trim();
     return text.isEmpty ? null : text;
   }
 
   String get _studentTitleText {
-    final name = (_activeStudentName ?? widget.selectedStudentName ?? '').trim();
+    final name =
+        (_activeStudentName ?? widget.selectedStudentName ?? '').trim();
     final adm = (_admissionForApi ?? '').trim();
 
     if (name.isNotEmpty && adm.isNotEmpty) return '$name • Adm $adm';
@@ -85,18 +87,19 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
               .trim();
 
       final selectedNameFromWidget = (widget.selectedStudentName ?? '').trim();
-      final selectedNameFromPrefs =
-          (prefs.getString('selectedStudentName') ??
-                  prefs.getString('activeStudentName') ??
-                  '')
-              .trim();
+      final selectedNameFromPrefs = (prefs.getString('selectedStudentName') ??
+              prefs.getString('activeStudentName') ??
+              '')
+          .trim();
 
       if (!mounted) return;
       setState(() {
-        _activeAdmissionNumber =
-            selectedFromWidget.isNotEmpty ? selectedFromWidget : selectedFromPrefs;
-        _activeStudentName =
-            selectedNameFromWidget.isNotEmpty ? selectedNameFromWidget : selectedNameFromPrefs;
+        _activeAdmissionNumber = selectedFromWidget.isNotEmpty
+            ? selectedFromWidget
+            : selectedFromPrefs;
+        _activeStudentName = selectedNameFromWidget.isNotEmpty
+            ? selectedNameFromWidget
+            : selectedNameFromPrefs;
       });
 
       await _load();
@@ -236,11 +239,14 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: row.isUnread ? color.withOpacity(.28) : const Color(0xFFE2E8F0),
+            color:
+                row.isUnread ? color.withOpacity(.28) : const Color(0xFFE2E8F0),
           ),
           boxShadow: [
             BoxShadow(
-              color: row.isUnread ? color.withOpacity(.12) : const Color(0x0F000000),
+              color: row.isUnread
+                  ? color.withOpacity(.12)
+                  : const Color(0x0F000000),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -283,58 +289,64 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        thread.subject,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: row.isUnread ? FontWeight.w900 : FontWeight.w700,
-                          color: const Color(0xFF0F172A),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            thread.subject,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: row.isUnread
+                                  ? FontWeight.w900
+                                  : FontWeight.w700,
+                              color: const Color(0xFF0F172A),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _formatDate(thread.lastMessageAt ?? thread.createdAt),
+                          style: const TextStyle(
+                              fontSize: 11.5, color: Color(0xFF64748B)),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 7),
                     Text(
-                      _formatDate(thread.lastMessageAt ?? thread.createdAt),
-                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  preview,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    height: 1.35,
-                    color: Color(0xFF475569),
-                    fontSize: 13.2,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    _Pill(
-                      text: _typeLabel(thread.type),
-                      color: color,
-                      icon: _typeIcon(thread.type),
-                    ),
-                    const SizedBox(width: 8),
-                    if (latest?.attachments.isNotEmpty == true)
-                      const _SoftIconLabel(
-                        icon: Icons.attach_file_rounded,
-                        text: 'Attachment',
+                      preview,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        height: 1.35,
+                        color: Color(0xFF475569),
+                        fontSize: 13.2,
                       ),
-                    const Spacer(),
-                    const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8)),
-                  ],
-                ),
-              ]),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _Pill(
+                          text: _typeLabel(thread.type),
+                          color: color,
+                          icon: _typeIcon(thread.type),
+                        ),
+                        const SizedBox(width: 8),
+                        if (latest?.attachments.isNotEmpty == true)
+                          const _SoftIconLabel(
+                            icon: Icons.attach_file_rounded,
+                            text: 'Attachment',
+                          ),
+                        const Spacer(),
+                        const Icon(Icons.chevron_right_rounded,
+                            color: Color(0xFF94A3B8)),
+                      ],
+                    ),
+                  ]),
             ),
           ],
         ),
@@ -396,48 +408,61 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                   bottomRight: Radius.circular(26),
                 ),
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        const Text(
-                          'Student Messages',
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Student Messages',
+                                  style: TextStyle(
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  _studentTitleText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: Colors.white.withOpacity(.92)),
+                                ),
+                              ]),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(.18),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                                color: Colors.white.withOpacity(.18)),
                           ),
+                          child: const Icon(Icons.mark_chat_unread_rounded,
+                              color: Colors.white),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          _studentTitleText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white.withOpacity(.92)),
-                        ),
-                      ]),
+                      ],
                     ),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.18),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.white.withOpacity(.18)),
-                      ),
-                      child: const Icon(Icons.mark_chat_unread_rounded, color: Colors.white),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        _HeroStat(
+                            label: 'Total',
+                            value: '${_messages.length}',
+                            icon: Icons.inbox_rounded),
+                        const SizedBox(width: 10),
+                        _HeroStat(
+                            label: 'Unread',
+                            value: '$unreadCount',
+                            icon: Icons.notifications_active_rounded),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _HeroStat(label: 'Total', value: '${_messages.length}', icon: Icons.inbox_rounded),
-                    const SizedBox(width: 10),
-                    _HeroStat(label: 'Unread', value: '$unreadCount', icon: Icons.notifications_active_rounded),
-                  ],
-                ),
-              ]),
+                  ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
@@ -453,7 +478,8 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                           prefixIcon: const Icon(Icons.search_rounded),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 12),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide.none,
@@ -471,7 +497,9 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                         height: 48,
                         width: 48,
                         decoration: BoxDecoration(
-                          color: _unreadOnly ? const Color(0xFFE7F0FF) : Colors.white,
+                          color: _unreadOnly
+                              ? const Color(0xFFE7F0FF)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
                             color: _unreadOnly
@@ -481,7 +509,9 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                         ),
                         child: Icon(
                           Icons.mark_email_unread_rounded,
-                          color: _unreadOnly ? const Color(0xFF1F7AE0) : const Color(0xFF64748B),
+                          color: _unreadOnly
+                              ? const Color(0xFF1F7AE0)
+                              : const Color(0xFF64748B),
                         ),
                       ),
                     )
@@ -491,15 +521,30 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
-                    _FilterChip2(label: 'All', selected: _type.isEmpty, onTap: () => _setType('')),
+                    _FilterChip2(
+                        label: 'All',
+                        selected: _type.isEmpty,
+                        onTap: () => _setType('')),
                     const SizedBox(width: 8),
-                    _FilterChip2(label: 'Fee', selected: _type == 'FEE_REMINDER', onTap: () => _setType('FEE_REMINDER')),
+                    _FilterChip2(
+                        label: 'Fee',
+                        selected: _type == 'FEE_REMINDER',
+                        onTap: () => _setType('FEE_REMINDER')),
                     const SizedBox(width: 8),
-                    _FilterChip2(label: 'Teacher', selected: _type == 'TEACHER_MESSAGE', onTap: () => _setType('TEACHER_MESSAGE')),
+                    _FilterChip2(
+                        label: 'Teacher',
+                        selected: _type == 'TEACHER_MESSAGE',
+                        onTap: () => _setType('TEACHER_MESSAGE')),
                     const SizedBox(width: 8),
-                    _FilterChip2(label: 'Accounts', selected: _type == 'ACCOUNT_MESSAGE', onTap: () => _setType('ACCOUNT_MESSAGE')),
+                    _FilterChip2(
+                        label: 'Accounts',
+                        selected: _type == 'ACCOUNT_MESSAGE',
+                        onTap: () => _setType('ACCOUNT_MESSAGE')),
                     const SizedBox(width: 8),
-                    _FilterChip2(label: 'Admin', selected: _type == 'ADMIN_MESSAGE', onTap: () => _setType('ADMIN_MESSAGE')),
+                    _FilterChip2(
+                        label: 'Admin',
+                        selected: _type == 'ADMIN_MESSAGE',
+                        onTap: () => _setType('ADMIN_MESSAGE')),
                   ]),
                 ),
               ]),
@@ -513,12 +558,15 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                         ? ListView(
                             padding: const EdgeInsets.fromLTRB(16, 45, 16, 20),
                             children: [
-                              const Icon(Icons.chat_bubble_outline_rounded, size: 62, color: Colors.black26),
+                              const Icon(Icons.chat_bubble_outline_rounded,
+                                  size: 62, color: Colors.black26),
                               const SizedBox(height: 14),
                               const Center(
                                 child: Text(
                                   'No messages found',
-                                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 16),
                                 ),
                               ),
                               const SizedBox(height: 6),
@@ -536,8 +584,10 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
                         : ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                             itemCount: _messages.length,
-                            separatorBuilder: (_, __) => const SizedBox(height: 12),
-                            itemBuilder: (_, i) => _buildMessageCard(_messages[i], i),
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (_, i) =>
+                                _buildMessageCard(_messages[i], i),
                           ),
               ),
             ),
@@ -566,10 +616,12 @@ class StudentMessageThreadScreen extends StatefulWidget {
   });
 
   @override
-  State<StudentMessageThreadScreen> createState() => _StudentMessageThreadScreenState();
+  State<StudentMessageThreadScreen> createState() =>
+      _StudentMessageThreadScreenState();
 }
 
-class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen> {
+class _StudentMessageThreadScreenState
+    extends State<StudentMessageThreadScreen> {
   StudentMessageThread? _thread;
   bool _loading = true;
   bool _sending = false;
@@ -581,12 +633,14 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
   final _scrollController = ScrollController();
 
   String? get _admissionForApi {
-    final text = (_activeAdmissionNumber ?? widget.selectedAdmissionNumber ?? '').trim();
+    final text =
+        (_activeAdmissionNumber ?? widget.selectedAdmissionNumber ?? '').trim();
     return text.isEmpty ? null : text;
   }
 
   String get _threadSubtitle {
-    final name = (_activeStudentName ?? widget.selectedStudentName ?? '').trim();
+    final name =
+        (_activeStudentName ?? widget.selectedStudentName ?? '').trim();
     final adm = (_admissionForApi ?? '').trim();
 
     if (name.isNotEmpty && adm.isNotEmpty) return '$name • Adm $adm';
@@ -626,18 +680,19 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
               .trim();
 
       final selectedNameFromWidget = (widget.selectedStudentName ?? '').trim();
-      final selectedNameFromPrefs =
-          (prefs.getString('selectedStudentName') ??
-                  prefs.getString('activeStudentName') ??
-                  '')
-              .trim();
+      final selectedNameFromPrefs = (prefs.getString('selectedStudentName') ??
+              prefs.getString('activeStudentName') ??
+              '')
+          .trim();
 
       if (!mounted) return;
       setState(() {
-        _activeAdmissionNumber =
-            selectedFromWidget.isNotEmpty ? selectedFromWidget : selectedFromPrefs;
-        _activeStudentName =
-            selectedNameFromWidget.isNotEmpty ? selectedNameFromWidget : selectedNameFromPrefs;
+        _activeAdmissionNumber = selectedFromWidget.isNotEmpty
+            ? selectedFromWidget
+            : selectedFromPrefs;
+        _activeStudentName = selectedNameFromWidget.isNotEmpty
+            ? selectedNameFromWidget
+            : selectedNameFromPrefs;
       });
     } catch (_) {}
 
@@ -754,7 +809,8 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
     final isMe = m.senderRole.toLowerCase() == 'student';
     final color = isMe ? const Color(0xFF1F7AE0) : const Color(0xFFFFFFFF);
     final textColor = isMe ? Colors.white : const Color(0xFF0F172A);
-    final borderColor = isMe ? const Color(0xFF1F7AE0) : const Color(0xFFE2E8F0);
+    final borderColor =
+        isMe ? const Color(0xFF1F7AE0) : const Color(0xFFE2E8F0);
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -776,7 +832,8 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
           ),
           border: Border.all(color: borderColor),
           boxShadow: const [
-            BoxShadow(color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
+            BoxShadow(
+                color: Color(0x0D000000), blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
         child: Column(
@@ -812,7 +869,9 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
               child: Text(
                 _formatDate(m.createdAt),
                 style: TextStyle(
-                  color: isMe ? Colors.white.withOpacity(.78) : const Color(0xFF64748B),
+                  color: isMe
+                      ? Colors.white.withOpacity(.78)
+                      : const Color(0xFF64748B),
                   fontSize: 10.5,
                 ),
               ),
@@ -826,7 +885,8 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
   @override
   Widget build(BuildContext context) {
     final thread = _thread;
-    final color = thread == null ? const Color(0xFF1F7AE0) : _typeColor(thread.type);
+    final color =
+        thread == null ? const Color(0xFF1F7AE0) : _typeColor(thread.type);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF6F9FF),
@@ -858,38 +918,41 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
                             bottomRight: Radius.circular(24),
                           ),
                         ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(
-                            thread.subject,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 18,
-                            ),
-                          ),
-                          if (_threadSubtitle.isNotEmpty) ...[
-                            const SizedBox(height: 5),
-                            Text(
-                              _threadSubtitle,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(.90),
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12.5,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _WhitePill(text: _typeLabel(thread.type)),
-                              _WhitePill(text: thread.status),
-                              if (thread.admissionNumber != null)
-                                _WhitePill(text: 'Adm ${thread.admissionNumber}'),
-                            ],
-                          ),
-                        ]),
+                              Text(
+                                thread.subject,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 18,
+                                ),
+                              ),
+                              if (_threadSubtitle.isNotEmpty) ...[
+                                const SizedBox(height: 5),
+                                Text(
+                                  _threadSubtitle,
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(.90),
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _WhitePill(text: _typeLabel(thread.type)),
+                                  _WhitePill(text: thread.status),
+                                  if (thread.admissionNumber != null)
+                                    _WhitePill(
+                                        text: 'Adm ${thread.admissionNumber}'),
+                                ],
+                              ),
+                            ]),
                       ),
                       Expanded(
                         child: RefreshIndicator(
@@ -911,7 +974,10 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
                         decoration: const BoxDecoration(
                           color: Colors.white,
                           boxShadow: [
-                            BoxShadow(color: Color(0x14000000), blurRadius: 12, offset: Offset(0, -4)),
+                            BoxShadow(
+                                color: Color(0x14000000),
+                                blurRadius: 12,
+                                offset: Offset(0, -4)),
                           ],
                         ),
                         child: Row(
@@ -930,7 +996,8 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
                                     borderRadius: BorderRadius.circular(18),
                                     borderSide: BorderSide.none,
                                   ),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 12),
                                 ),
                               ),
                             ),
@@ -939,17 +1006,22 @@ class _StudentMessageThreadScreenState extends State<StudentMessageThreadScreen>
                               height: 48,
                               width: 48,
                               child: ElevatedButton(
-                                onPressed: (_sending || !_hasReplyText) ? null : _sendReply,
+                                onPressed: (_sending || !_hasReplyText)
+                                    ? null
+                                    : _sendReply,
                                 style: ElevatedButton.styleFrom(
                                   padding: EdgeInsets.zero,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16)),
                                   backgroundColor: color,
                                 ),
                                 child: _sending
                                     ? const SizedBox(
                                         width: 18,
                                         height: 18,
-                                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white),
                                       )
                                     : const Icon(Icons.send_rounded),
                               ),
@@ -1006,12 +1078,16 @@ class _AttachmentTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isMe ? Colors.white.withOpacity(.14) : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isMe ? Colors.white.withOpacity(.18) : const Color(0xFFE2E8F0)),
+          border: Border.all(
+              color: isMe
+                  ? Colors.white.withOpacity(.18)
+                  : const Color(0xFFE2E8F0)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 18, color: isMe ? Colors.white : const Color(0xFF1F7AE0)),
+            Icon(icon,
+                size: 18, color: isMe ? Colors.white : const Color(0xFF1F7AE0)),
             const SizedBox(width: 7),
             Flexible(
               child: Text(
@@ -1057,9 +1133,13 @@ class _HeroStat extends StatelessWidget {
           children: [
             Icon(icon, color: Colors.white, size: 19),
             const SizedBox(width: 8),
-            Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+            Text(value,
+                style: const TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w900)),
             const SizedBox(width: 5),
-            Text(label, style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 12)),
+            Text(label,
+                style: TextStyle(
+                    color: Colors.white.withOpacity(.86), fontSize: 12)),
           ],
         ),
       ),
@@ -1089,7 +1169,9 @@ class _Pill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: color),
         const SizedBox(width: 5),
-        Text(text, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color)),
+        Text(text,
+            style: TextStyle(
+                fontSize: 11.5, fontWeight: FontWeight.w800, color: color)),
       ]),
     );
   }
@@ -1110,7 +1192,8 @@ class _WhitePill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+        style: const TextStyle(
+            color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
       ),
     );
   }
@@ -1130,7 +1213,11 @@ class _SoftIconLabel extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 14, color: const Color(0xFF64748B)),
       const SizedBox(width: 3),
-      Text(text, style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w700)),
+      Text(text,
+          style: const TextStyle(
+              fontSize: 11.5,
+              color: Color(0xFF64748B),
+              fontWeight: FontWeight.w700)),
     ]);
   }
 }
@@ -1156,7 +1243,9 @@ class _FilterChip2 extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF1F7AE0) : Colors.white,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? const Color(0xFF1F7AE0) : const Color(0xFFE2E8F0)),
+          border: Border.all(
+              color:
+                  selected ? const Color(0xFF1F7AE0) : const Color(0xFFE2E8F0)),
           boxShadow: selected
               ? [
                   BoxShadow(

@@ -72,9 +72,8 @@ class _CoordinatorDigitalDiaryMonitorScreenState
                 item['is_active'] == true ||
                 item['isActive'] == true ||
                 '${item['status'] ?? ''}'.toLowerCase() == 'active',
-            orElse: () => results[2].isNotEmpty
-                ? results[2].first
-                : <String, dynamic>{},
+            orElse: () =>
+                results[2].isNotEmpty ? results[2].first : <String, dynamic>{},
           );
       if (!mounted) return;
       setState(() {
@@ -262,7 +261,8 @@ class _CoordinatorDigitalDiaryMonitorScreenState
                         child: ListView.separated(
                           padding: const EdgeInsets.all(14),
                           itemCount: rows.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 8),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final ack = rows[index];
                             final student = _mapOf(ack['student']);

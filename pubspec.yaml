@@ -3,9 +3,9 @@ description: "Smart Student Management App (Flutter)"
 publish_to: "none"
 
 # UPDATED for Play Store release
-# versionName = 1.0.35
-# versionCode = 57
-version: 1.0.35+57
+# versionName = 1.0.70
+# versionCode = 70
+version: 1.0.70+70
 
 environment:
   sdk: ">=3.4.1 <4.0.0"
@@ -116,4 +116,3 @@ dependency_overrides:
   image_picker_android: 0.8.12+23
   shared_preferences_android: 2.4.10
   url_launcher_android: 6.3.16
-  

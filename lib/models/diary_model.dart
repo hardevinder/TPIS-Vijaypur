@@ -46,7 +46,9 @@ class DiaryItem {
     final attachmentsRaw = j['attachments'];
     List<DiaryAttachment> attachments = [];
     if (attachmentsRaw is List) {
-      attachments = attachmentsRaw.map((a) => DiaryAttachment.fromJson(Map<String, dynamic>.from(a))).toList();
+      attachments = attachmentsRaw
+          .map((a) => DiaryAttachment.fromJson(Map<String, dynamic>.from(a)))
+          .toList();
     }
     return DiaryItem(
       id: j['id']?.toString() ?? '',
@@ -56,11 +58,16 @@ class DiaryItem {
       type: j['type']?.toString(),
       createdAt: j['createdAt']?.toString(),
       updatedAt: j['updatedAt']?.toString(),
-      classObj: j['class'] is Map ? Map<String, dynamic>.from(j['class']) : null,
-      section: j['section'] is Map ? Map<String, dynamic>.from(j['section']) : null,
-      subject: j['subject'] is Map ? Map<String, dynamic>.from(j['subject']) : null,
+      classObj:
+          j['class'] is Map ? Map<String, dynamic>.from(j['class']) : null,
+      section:
+          j['section'] is Map ? Map<String, dynamic>.from(j['section']) : null,
+      subject:
+          j['subject'] is Map ? Map<String, dynamic>.from(j['subject']) : null,
       attachments: attachments,
-      acknowledgements: j['acknowledgements'] is List ? List<dynamic>.from(j['acknowledgements']) : null,
+      acknowledgements: j['acknowledgements'] is List
+          ? List<dynamic>.from(j['acknowledgements'])
+          : null,
     );
   }
 }

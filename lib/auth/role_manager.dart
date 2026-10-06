@@ -3,20 +3,26 @@ import 'dart:convert';
 class AppRoles {
   static const String student = 'student';
   static const String teacher = 'teacher';
+  static const String departmentHod = 'department_hod';
   static const String coordinator = 'academic_coordinator';
   static const String superadmin = 'superadmin';
   static const String accounts = 'accounts';
   static const String hr = 'hr';
   static const String transport = 'transport';
+  static const String driver = 'driver';
   static const String examination = 'examination';
+  static const String frontoffice = 'frontoffice';
 
   static const List<String> mobileRolePriority = [
     superadmin,
+    frontoffice,
     accounts,
     hr,
     transport,
+    driver,
     examination,
     coordinator,
+    departmentHod,
     teacher,
     student,
   ];
@@ -42,14 +48,25 @@ class AppRoles {
       case 'transport':
       case 'transportation':
         return transport;
+      case 'driver':
+      case 'transport_driver':
+        return driver;
       case 'examination':
       case 'exam':
       case 'exams':
         return examination;
+      case 'front office':
+      case 'front_office':
+      case 'frontoffice':
+        return frontoffice;
       case 'coordinator':
       case 'academic coordinator':
       case 'academic_coordinator':
         return coordinator;
+      case 'department hod':
+      case 'department_hod':
+      case 'hod':
+        return departmentHod;
       case 'teacher':
       case 'faculty':
         return teacher;
@@ -68,12 +85,15 @@ class AppRoles {
   static bool isStaff(String role) {
     final normalized = normalize(role);
     return normalized == teacher ||
+        normalized == departmentHod ||
         normalized == coordinator ||
         normalized == superadmin ||
         normalized == accounts ||
         normalized == hr ||
         normalized == transport ||
-        normalized == examination;
+        normalized == driver ||
+        normalized == examination ||
+        normalized == frontoffice;
   }
 
   static String label(String role) {
@@ -86,10 +106,16 @@ class AppRoles {
         return 'HR';
       case transport:
         return 'Transport';
+      case driver:
+        return 'Transport Driver';
       case examination:
         return 'Examination';
+      case frontoffice:
+        return 'Front Office';
       case coordinator:
         return 'Coordinator';
+      case departmentHod:
+        return 'Department HOD';
       case teacher:
         return 'Teacher';
       case student:
@@ -115,10 +141,16 @@ class AppRoles {
         return '/hr';
       case transport:
         return '/transport';
+      case driver:
+        return '/driver';
       case examination:
         return '/examination';
+      case frontoffice:
+        return '/frontoffice';
       case coordinator:
         return '/coordinator';
+      case departmentHod:
+        return '/department-management';
       case teacher:
         return '/teacher';
       case student:

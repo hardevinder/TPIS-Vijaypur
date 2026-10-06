@@ -15,7 +15,8 @@ class TeacherSubstitutedListing extends StatefulWidget {
   const TeacherSubstitutedListing({Key? key, this.teacherId}) : super(key: key);
 
   @override
-  State<TeacherSubstitutedListing> createState() => _TeacherSubstitutedListingState();
+  State<TeacherSubstitutedListing> createState() =>
+      _TeacherSubstitutedListingState();
 }
 
 class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
@@ -38,7 +39,8 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
 
   IO.Socket? _socket;
 
-  final PageController _todayPageController = PageController(viewportFraction: 0.88);
+  final PageController _todayPageController =
+      PageController(viewportFraction: 0.88);
 
   @override
   void initState() {
@@ -57,7 +59,8 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
   Future<void> _initSocket() async {
     try {
       final raw = ApiService.baseUrl ?? '';
-      if (raw.isNotEmpty && (raw.startsWith('http') || raw.startsWith('https'))) {
+      if (raw.isNotEmpty &&
+          (raw.startsWith('http') || raw.startsWith('https'))) {
         // Connect using the same base url (socket_io_client will convert)
         _socket = IO.io(raw, <String, dynamic>{
           'transports': ['websocket'],
@@ -116,7 +119,8 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
               list = decoded['substitutions'];
             } else if (decoded is Map) {
               // try to find the first list inside the object
-              final anyList = decoded.values.firstWhere((v) => v is List, orElse: () => <dynamic>[]);
+              final anyList = decoded.values
+                  .firstWhere((v) => v is List, orElse: () => <dynamic>[]);
               if (anyList is List) list = anyList;
             }
 
@@ -138,7 +142,8 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
             break; // success - break out of endpoint loop
           } else {
             // continue to try next endpoint
-            if (kDebugMode) debugPrint('endpoint $ep returned ${resp.statusCode}');
+            if (kDebugMode)
+              debugPrint('endpoint $ep returned ${resp.statusCode}');
           }
         } catch (e) {
           if (kDebugMode) debugPrint('error fetching $ep : $e');
@@ -173,17 +178,26 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
         // Covered by: commonly provided as `Teacher` or `CoveredBy` or similar. We try several keys.
         final covered = m['Teacher'] is Map
             ? (m['Teacher']['name']?.toString() ?? '')
-            : (m['coveredBy']?.toString() ?? m['covered_by']?.toString() ?? m['coveredByName']?.toString() ?? '');
+            : (m['coveredBy']?.toString() ??
+                m['covered_by']?.toString() ??
+                m['coveredByName']?.toString() ??
+                '');
 
         if (covered.isNotEmpty) coveredSet.add(covered);
 
-        final cls = m['Class'] is Map ? (m['Class']['class_name']?.toString() ?? '') : (m['class']?.toString() ?? m['classId']?.toString() ?? '');
+        final cls = m['Class'] is Map
+            ? (m['Class']['class_name']?.toString() ?? '')
+            : (m['class']?.toString() ?? m['classId']?.toString() ?? '');
         if (cls.isNotEmpty) clsSet.add(cls);
 
-        final p = m['Period'] is Map ? (m['Period']['period_name']?.toString() ?? '') : (m['periodName']?.toString() ?? m['periodId']?.toString() ?? '');
+        final p = m['Period'] is Map
+            ? (m['Period']['period_name']?.toString() ?? '')
+            : (m['periodName']?.toString() ?? m['periodId']?.toString() ?? '');
         if (p.isNotEmpty) perSet.add(p);
 
-        final subj = m['Subject'] is Map ? (m['Subject']['name']?.toString() ?? '') : (m['subject']?.toString() ?? '');
+        final subj = m['Subject'] is Map
+            ? (m['Subject']['name']?.toString() ?? '')
+            : (m['subject']?.toString() ?? '');
         if (subj.isNotEmpty) subSet.add(subj);
       } catch (_) {}
     }
@@ -200,18 +214,35 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
       try {
         final s = raw as Map;
         final dateStr = s['date']?.toString() ?? '';
-        final covered = s['Teacher'] is Map ? (s['Teacher']['name']?.toString() ?? '') : (s['coveredBy']?.toString() ?? s['covered_by']?.toString() ?? '');
-        final cls = s['Class'] is Map ? (s['Class']['class_name']?.toString() ?? '') : (s['class']?.toString() ?? s['classId']?.toString() ?? '');
-        final per = s['Period'] is Map ? (s['Period']['period_name']?.toString() ?? '') : (s['periodName']?.toString() ?? s['periodId']?.toString() ?? '');
-        final subj = s['Subject'] is Map ? (s['Subject']['name']?.toString() ?? '') : (s['subject']?.toString() ?? '');
+        final covered = s['Teacher'] is Map
+            ? (s['Teacher']['name']?.toString() ?? '')
+            : (s['coveredBy']?.toString() ?? s['covered_by']?.toString() ?? '');
+        final cls = s['Class'] is Map
+            ? (s['Class']['class_name']?.toString() ?? '')
+            : (s['class']?.toString() ?? s['classId']?.toString() ?? '');
+        final per = s['Period'] is Map
+            ? (s['Period']['period_name']?.toString() ?? '')
+            : (s['periodName']?.toString() ?? s['periodId']?.toString() ?? '');
+        final subj = s['Subject'] is Map
+            ? (s['Subject']['name']?.toString() ?? '')
+            : (s['subject']?.toString() ?? '');
 
-        final matchDate = (_filterDate != null) ? dateStr == DateFormat('yyyy-MM-dd').format(_filterDate!) : true;
-        final matchCovered = (_filterCoveredBy != null) ? covered == _filterCoveredBy : true;
+        final matchDate = (_filterDate != null)
+            ? dateStr == DateFormat('yyyy-MM-dd').format(_filterDate!)
+            : true;
+        final matchCovered =
+            (_filterCoveredBy != null) ? covered == _filterCoveredBy : true;
         final matchClass = (_filterClass != null) ? cls == _filterClass : true;
-        final matchPeriod = (_filterPeriod != null) ? per == _filterPeriod : true;
-        final matchSubject = (_filterSubject != null) ? subj == _filterSubject : true;
+        final matchPeriod =
+            (_filterPeriod != null) ? per == _filterPeriod : true;
+        final matchSubject =
+            (_filterSubject != null) ? subj == _filterSubject : true;
 
-        return matchDate && matchCovered && matchClass && matchPeriod && matchSubject;
+        return matchDate &&
+            matchCovered &&
+            matchClass &&
+            matchPeriod &&
+            matchSubject;
       } catch (_) {
         return false;
       }
@@ -251,15 +282,21 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
   }
 
   List<Map> _todaysForSlider() {
-    final dateToUse = _filterDate != null ? DateFormat('yyyy-MM-dd').format(_filterDate!) : _todayIso();
-    return _all.where((s) => (s['date']?.toString() ?? '') == dateToUse).map((e) => Map<String, dynamic>.from(e)).toList();
+    final dateToUse = _filterDate != null
+        ? DateFormat('yyyy-MM-dd').format(_filterDate!)
+        : _todayIso();
+    return _all
+        .where((s) => (s['date']?.toString() ?? '') == dateToUse)
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   Future<void> _exportCsvOfFiltered() async {
     final rows = _filtered;
     if (rows.isEmpty) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No rows to export')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('No rows to export')));
       return;
     }
 
@@ -272,11 +309,21 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
         final m = r as Map;
         final id = (m['id'] ?? '').toString();
         final date = (m['date'] ?? '').toString();
-        final covered = m['Teacher'] is Map ? (m['Teacher']['name']?.toString() ?? '') : (m['coveredBy']?.toString() ?? '');
-        final cls = m['Class'] is Map ? (m['Class']['class_name']?.toString() ?? '') : (m['class']?.toString() ?? m['classId']?.toString() ?? '');
-        final per = m['Period'] is Map ? (m['Period']['period_name']?.toString() ?? '') : (m['periodName']?.toString() ?? '');
-        final subj = m['Subject'] is Map ? (m['Subject']['name']?.toString() ?? '') : (m['subject']?.toString() ?? '');
-        final cells = [id, date, covered, cls, per, subj].map((c) => '"${(c ?? '').toString().replaceAll('"', '""')}"').join(',');
+        final covered = m['Teacher'] is Map
+            ? (m['Teacher']['name']?.toString() ?? '')
+            : (m['coveredBy']?.toString() ?? '');
+        final cls = m['Class'] is Map
+            ? (m['Class']['class_name']?.toString() ?? '')
+            : (m['class']?.toString() ?? m['classId']?.toString() ?? '');
+        final per = m['Period'] is Map
+            ? (m['Period']['period_name']?.toString() ?? '')
+            : (m['periodName']?.toString() ?? '');
+        final subj = m['Subject'] is Map
+            ? (m['Subject']['name']?.toString() ?? '')
+            : (m['subject']?.toString() ?? '');
+        final cells = [id, date, covered, cls, per, subj]
+            .map((c) => '"${(c ?? '').toString().replaceAll('"', '""')}"')
+            .join(',');
         csvLines.add(cells);
       } catch (_) {}
     }
@@ -284,13 +331,16 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
     final csv = csvLines.join('\n');
     try {
       final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/substituted_${DateTime.now().toIso8601String().split('T').first}.csv');
+      final file = File(
+          '${tempDir.path}/substituted_${DateTime.now().toIso8601String().split('T').first}.csv');
       await file.writeAsString(csv, encoding: utf8);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('CSV saved to ${file.path}')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('CSV saved to ${file.path}')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to save CSV')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Failed to save CSV')));
     }
   }
 
@@ -330,8 +380,10 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: color)),
-              Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+              Text(value,
+                  style: TextStyle(fontWeight: FontWeight.bold, color: color)),
+              Text(label,
+                  style: const TextStyle(fontSize: 11, color: Colors.black54)),
             ],
           ),
         ],
@@ -342,10 +394,18 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
 
   Widget _buildRow(Map s, int index) {
     final date = s['date']?.toString() ?? '';
-    final covered = s['Teacher'] is Map ? (s['Teacher']['name']?.toString() ?? '') : (s['coveredBy']?.toString() ?? '');
-    final cls = s['Class'] is Map ? (s['Class']['class_name']?.toString() ?? '') : (s['class']?.toString() ?? s['classId']?.toString() ?? '');
-    final per = s['Period'] is Map ? (s['Period']['period_name']?.toString() ?? '') : (s['periodName']?.toString() ?? s['periodId']?.toString() ?? '');
-    final subj = s['Subject'] is Map ? (s['Subject']['name']?.toString() ?? '') : (s['subject']?.toString() ?? '');
+    final covered = s['Teacher'] is Map
+        ? (s['Teacher']['name']?.toString() ?? '')
+        : (s['coveredBy']?.toString() ?? '');
+    final cls = s['Class'] is Map
+        ? (s['Class']['class_name']?.toString() ?? '')
+        : (s['class']?.toString() ?? s['classId']?.toString() ?? '');
+    final per = s['Period'] is Map
+        ? (s['Period']['period_name']?.toString() ?? '')
+        : (s['periodName']?.toString() ?? s['periodId']?.toString() ?? '');
+    final subj = s['Subject'] is Map
+        ? (s['Subject']['name']?.toString() ?? '')
+        : (s['subject']?.toString() ?? '');
 
     final isToday = date == _todayIso();
 
@@ -379,7 +439,11 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                     Text('Subject: ${subj ?? ''}'),
                   ],
                 ),
-                actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: const Text('Close'))
+                ],
               );
             },
           );
@@ -396,7 +460,9 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('I\'ve been Substituted'),
-        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: _loadAll)],
+        actions: [
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadAll)
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -411,21 +477,30 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(color: Colors.orange.shade50, borderRadius: BorderRadius.circular(8)),
+                        decoration: BoxDecoration(
+                            color: Colors.orange.shade50,
+                            borderRadius: BorderRadius.circular(8)),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _errors.map((e) => Text('• $e', style: const TextStyle(color: Colors.black87))).toList(),
+                          children: _errors
+                              .map((e) => Text('• $e',
+                                  style:
+                                      const TextStyle(color: Colors.black87)))
+                              .toList(),
                         ),
                       ),
 
                     // summary + export
                     Row(
                       children: [
-                        _statChip('Total', _all.length.toString(), Icons.list_alt, Colors.blue),
+                        _statChip('Total', _all.length.toString(),
+                            Icons.list_alt, Colors.blue),
                         const SizedBox(width: 8),
-                        _statChip('Today', _countToday().toString(), Icons.today, Colors.orange),
+                        _statChip('Today', _countToday().toString(),
+                            Icons.today, Colors.orange),
                         const SizedBox(width: 8),
-                        _statChip('This week', _countThisWeek().toString(), Icons.calendar_view_week, Colors.green),
+                        _statChip('This week', _countThisWeek().toString(),
+                            Icons.calendar_view_week, Colors.green),
                         const Spacer(),
                         ElevatedButton.icon(
                           icon: const Icon(Icons.download),
@@ -439,7 +514,8 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                     // filters card
                     Card(
                       elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(
@@ -451,8 +527,13 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   child: InkWell(
                                     onTap: _pickDate,
                                     child: InputDecorator(
-                                      decoration: const InputDecoration(labelText: 'Date', border: OutlineInputBorder()),
-                                      child: Text(_filterDate == null ? 'Any' : DateFormat.yMd().format(_filterDate!)),
+                                      decoration: const InputDecoration(
+                                          labelText: 'Date',
+                                          border: OutlineInputBorder()),
+                                      child: Text(_filterDate == null
+                                          ? 'Any'
+                                          : DateFormat.yMd()
+                                              .format(_filterDate!)),
                                     ),
                                   ),
                                 ),
@@ -462,10 +543,14 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   child: DropdownButtonFormField<String>(
                                     value: _filterCoveredBy,
                                     items: [null, ..._coveredByOptions]
-                                        .map((e) => DropdownMenuItem<String>(value: e, child: Text(e ?? 'Any')))
+                                        .map((e) => DropdownMenuItem<String>(
+                                            value: e, child: Text(e ?? 'Any')))
                                         .toList(),
-                                    onChanged: (v) => setState(() => _filterCoveredBy = v),
-                                    decoration: const InputDecoration(labelText: 'Covered by', border: OutlineInputBorder()),
+                                    onChanged: (v) =>
+                                        setState(() => _filterCoveredBy = v),
+                                    decoration: const InputDecoration(
+                                        labelText: 'Covered by',
+                                        border: OutlineInputBorder()),
                                   ),
                                 ),
                               ],
@@ -477,10 +562,14 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   child: DropdownButtonFormField<String>(
                                     value: _filterClass,
                                     items: [null, ..._classOptions]
-                                        .map((e) => DropdownMenuItem<String>(value: e, child: Text(e ?? 'Any')))
+                                        .map((e) => DropdownMenuItem<String>(
+                                            value: e, child: Text(e ?? 'Any')))
                                         .toList(),
-                                    onChanged: (v) => setState(() => _filterClass = v),
-                                    decoration: const InputDecoration(labelText: 'Class', border: OutlineInputBorder()),
+                                    onChanged: (v) =>
+                                        setState(() => _filterClass = v),
+                                    decoration: const InputDecoration(
+                                        labelText: 'Class',
+                                        border: OutlineInputBorder()),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -488,10 +577,14 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   child: DropdownButtonFormField<String>(
                                     value: _filterPeriod,
                                     items: [null, ..._periodOptions]
-                                        .map((e) => DropdownMenuItem<String>(value: e, child: Text(e ?? 'Any')))
+                                        .map((e) => DropdownMenuItem<String>(
+                                            value: e, child: Text(e ?? 'Any')))
                                         .toList(),
-                                    onChanged: (v) => setState(() => _filterPeriod = v),
-                                    decoration: const InputDecoration(labelText: 'Period', border: OutlineInputBorder()),
+                                    onChanged: (v) =>
+                                        setState(() => _filterPeriod = v),
+                                    decoration: const InputDecoration(
+                                        labelText: 'Period',
+                                        border: OutlineInputBorder()),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -499,10 +592,14 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   child: DropdownButtonFormField<String>(
                                     value: _filterSubject,
                                     items: [null, ..._subjectOptions]
-                                        .map((e) => DropdownMenuItem<String>(value: e, child: Text(e ?? 'Any')))
+                                        .map((e) => DropdownMenuItem<String>(
+                                            value: e, child: Text(e ?? 'Any')))
                                         .toList(),
-                                    onChanged: (v) => setState(() => _filterSubject = v),
-                                    decoration: const InputDecoration(labelText: 'Subject', border: OutlineInputBorder()),
+                                    onChanged: (v) =>
+                                        setState(() => _filterSubject = v),
+                                    decoration: const InputDecoration(
+                                        labelText: 'Subject',
+                                        border: OutlineInputBorder()),
                                   ),
                                 ),
                               ],
@@ -514,10 +611,14 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                                   onPressed: _clearFilters,
                                   icon: const Icon(Icons.clear),
                                   label: const Text('Clear filters'),
-                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.grey.shade200, foregroundColor: Colors.black),
+                                  style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.grey.shade200,
+                                      foregroundColor: Colors.black),
                                 ),
                                 const SizedBox(width: 8),
-                                Text('${filtered.length} result(s)', style: const TextStyle(color: Colors.black54)),
+                                Text('${filtered.length} result(s)',
+                                    style:
+                                        const TextStyle(color: Colors.black54)),
                               ],
                             ),
                           ],
@@ -533,7 +634,10 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                         children: [
                           const Icon(Icons.today, color: Colors.blue),
                           const SizedBox(width: 8),
-                          Text('Today\'s Substitutions (${DateFormat.yMMMd().format(_filterDate ?? DateTime.now())})', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                              'Today\'s Substitutions (${DateFormat.yMMMd().format(_filterDate ?? DateTime.now())})',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
@@ -548,7 +652,9 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                             children: const [
                               Icon(Icons.hourglass_empty),
                               SizedBox(width: 8),
-                              Expanded(child: Text('No substitutions for this date')),
+                              Expanded(
+                                  child:
+                                      Text('No substitutions for this date')),
                             ],
                           ),
                         ),
@@ -561,30 +667,55 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                           itemCount: todaySlider.length,
                           itemBuilder: (context, index) {
                             final m = todaySlider[index];
-                            final covered = m['Teacher'] is Map ? (m['Teacher']['name'] ?? '') : (m['coveredBy'] ?? '');
-                            final cls = m['Class'] is Map ? (m['Class']['class_name'] ?? '') : (m['class'] ?? m['classId'] ?? '');
-                            final per = m['Period'] is Map ? (m['Period']['period_name'] ?? '') : (m['periodName'] ?? m['periodId'] ?? '');
-                            final subj = m['Subject'] is Map ? (m['Subject']['name'] ?? '') : (m['subject'] ?? '');
+                            final covered = m['Teacher'] is Map
+                                ? (m['Teacher']['name'] ?? '')
+                                : (m['coveredBy'] ?? '');
+                            final cls = m['Class'] is Map
+                                ? (m['Class']['class_name'] ?? '')
+                                : (m['class'] ?? m['classId'] ?? '');
+                            final per = m['Period'] is Map
+                                ? (m['Period']['period_name'] ?? '')
+                                : (m['periodName'] ?? m['periodId'] ?? '');
+                            final subj = m['Subject'] is Map
+                                ? (m['Subject']['name'] ?? '')
+                                : (m['subject'] ?? '');
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
                               child: Material(
                                 elevation: 3,
                                 borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.white),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: Colors.white),
                                   child: Row(
                                     children: [
-                                      CircleAvatar(child: Text(per.toString().split(' ').map((p) => p.isNotEmpty ? p[0] : '').take(2).join())),
+                                      CircleAvatar(
+                                          child: Text(per
+                                              .toString()
+                                              .split(' ')
+                                              .map((p) =>
+                                                  p.isNotEmpty ? p[0] : '')
+                                              .take(2)
+                                              .join())),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
-                                            Text(covered ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                            Text(covered ?? '',
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 16)),
                                             const SizedBox(height: 4),
-                                            Text('$cls • $subj', style: const TextStyle(color: Colors.black54)),
+                                            Text('$cls • $subj',
+                                                style: const TextStyle(
+                                                    color: Colors.black54)),
                                           ],
                                         ),
                                       ),
@@ -603,14 +734,18 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
                     // list header
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('All substitutions (${filtered.length})', style: const TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text('All substitutions (${filtered.length})',
+                          style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 8),
 
                     // list
                     Expanded(
                       child: filtered.isEmpty
-                          ? Center(child: Text(_all.isEmpty ? 'No substitutions available' : 'No substitutions match filters'))
+                          ? Center(
+                              child: Text(_all.isEmpty
+                                  ? 'No substitutions available'
+                                  : 'No substitutions match filters'))
                           : ListView.builder(
                               itemCount: filtered.length,
                               itemBuilder: (context, idx) {

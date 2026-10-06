@@ -54,8 +54,8 @@ class _CoordinatorStudentsViewScreenState
       final textOk = query.isEmpty || searchable.contains(query);
       final classOk =
           _classFilter == null || '${student['class_id']}' == _classFilter;
-      final sessionOk =
-          _sessionFilter == null || '${student['session_id']}' == _sessionFilter;
+      final sessionOk = _sessionFilter == null ||
+          '${student['session_id']}' == _sessionFilter;
       final status = _safe(student['status'], 'enabled').toLowerCase();
       final statusOk = _statusFilter == 'all' || status == _statusFilter;
       final siblingOk = _siblingFilter == 'all' ||
@@ -508,7 +508,9 @@ class _CoordinatorStudentsViewScreenState
                   value: '${session['id']}',
                   child: Text(
                     _safe(
-                      session['session_name'] ?? session['name'] ?? session['year'],
+                      session['session_name'] ??
+                          session['name'] ??
+                          session['year'],
                       'Session',
                     ),
                   ),
@@ -530,7 +532,8 @@ class _CoordinatorStudentsViewScreenState
                   items: const [
                     DropdownMenuItem(value: 'all', child: Text('All')),
                     DropdownMenuItem(value: 'enabled', child: Text('Enabled')),
-                    DropdownMenuItem(value: 'disabled', child: Text('Disabled')),
+                    DropdownMenuItem(
+                        value: 'disabled', child: Text('Disabled')),
                   ],
                   onChanged: (value) =>
                       setState(() => _statusFilter = value ?? 'all'),

@@ -121,7 +121,8 @@ class LessonPlanApi {
       if (lessonPlanId != null) 'lessonPlanId': lessonPlanId,
       'classId': classId,
       'subjectId': subjectId,
-      'academicSession': academicSession.trim().isEmpty ? null : academicSession.trim(),
+      'academicSession':
+          academicSession.trim().isEmpty ? null : academicSession.trim(),
       'term': term,
       'weekStart': weekStart,
       'weekEnd': weekEnd,
@@ -136,7 +137,8 @@ class LessonPlanApi {
       'publish': publish,
     };
 
-    final response = await ApiService.rawPost('/api/ai/lesson-plan/generate', payload);
+    final response =
+        await ApiService.rawPost('/api/ai/lesson-plan/generate', payload);
     _throwIfBad(response, 'AI generation failed');
 
     final decoded = _decode(response.body);
@@ -145,11 +147,13 @@ class LessonPlanApi {
   }
 
   static Future<void> createLessonPlan(LessonPlan plan) async {
-    final response = await ApiService.rawPost('/lesson-plans', plan.toPayload());
+    final response =
+        await ApiService.rawPost('/lesson-plans', plan.toPayload());
     _throwIfBad(response, 'Failed to create lesson plan');
   }
 
-  static Future<void> updateLessonPlan(int id, Map<String, dynamic> payload) async {
+  static Future<void> updateLessonPlan(
+      int id, Map<String, dynamic> payload) async {
     final response = await ApiService.rawPut('/lesson-plans/$id', payload);
     _throwIfBad(response, 'Failed to update lesson plan');
   }
@@ -181,9 +185,8 @@ class LessonPlanApi {
     final cleanName = (fileName == null || fileName.trim().isEmpty)
         ? 'LessonPlan_$id.pdf'
         : fileName.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_\-.]+'), '_');
-    final finalName = cleanName.toLowerCase().endsWith('.pdf')
-        ? cleanName
-        : '$cleanName.pdf';
+    final finalName =
+        cleanName.toLowerCase().endsWith('.pdf') ? cleanName : '$cleanName.pdf';
     final file = File('${dir.path}/$finalName');
     await file.writeAsBytes(response.bodyBytes, flush: true);
     return file;
@@ -197,7 +200,8 @@ class LessonPlanApi {
   static String _withQuery(String path, Map<String, String> query) {
     final clean = query..removeWhere((_, v) => v.trim().isEmpty);
     final encoded = clean.entries
-        .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
+        .map((e) =>
+            '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
         .join('&');
     return encoded.isEmpty ? path : '$path?$encoded';
   }

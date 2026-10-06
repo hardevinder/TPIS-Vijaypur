@@ -149,8 +149,7 @@ class RoleSwitcherSheet extends StatelessWidget {
                           leading: Icon(_iconFor(role)),
                           title: Text(
                             AppRoles.label(role),
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                           subtitle:
                               selected ? const Text('Current role') : null,

@@ -22,7 +22,8 @@ class AcademicCalendarViewScreen extends StatefulWidget {
       _AcademicCalendarViewScreenState();
 }
 
-class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen> {
+class _AcademicCalendarViewScreenState
+    extends State<AcademicCalendarViewScreen> {
   final TextEditingController _searchController = TextEditingController();
   final TextEditingController _sessionController = TextEditingController();
 
@@ -307,7 +308,8 @@ class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen>
             decoration: InputDecoration(
               hintText: 'Search title / remarks',
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               isDense: true,
             ),
           ),
@@ -322,8 +324,8 @@ class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen>
                   decoration: InputDecoration(
                     hintText: 'Session e.g. 2026-27',
                     prefixIcon: const Icon(Icons.school_rounded),
-                    border:
-                        OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16)),
                     isDense: true,
                   ),
                 ),
@@ -400,7 +402,8 @@ class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
+                Text(label,
+                    style: const TextStyle(color: _muted, fontSize: 12)),
                 Text(
                   value,
                   style: const TextStyle(
@@ -548,7 +551,8 @@ class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen>
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: _downloading ? null : () => _downloadPdf(calendar),
+                      onPressed:
+                          _downloading ? null : () => _downloadPdf(calendar),
                       icon: _downloading
                           ? const SizedBox(
                               width: 16,
@@ -584,7 +588,8 @@ class _AcademicCalendarViewScreenState extends State<AcademicCalendarViewScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: _muted)),
+                Text(label,
+                    style: const TextStyle(fontSize: 11, color: _muted)),
                 Text(
                   value,
                   overflow: TextOverflow.ellipsis,
@@ -833,14 +838,16 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
                                     border: Border.all(color: _border),
                                   ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Container(
                                         width: 44,
                                         height: 44,
                                         decoration: BoxDecoration(
                                           color: color.withOpacity(0.12),
-                                          borderRadius: BorderRadius.circular(16),
+                                          borderRadius:
+                                              BorderRadius.circular(16),
                                         ),
                                         child: Icon(Icons.event_note_rounded,
                                             color: color),
@@ -858,24 +865,31 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
                                                     event.title,
                                                     style: const TextStyle(
                                                       color: _text,
-                                                      fontWeight: FontWeight.w900,
+                                                      fontWeight:
+                                                          FontWeight.w900,
                                                     ),
                                                   ),
                                                 ),
                                                 Container(
-                                                  padding: const EdgeInsets.symmetric(
-                                                      horizontal: 8, vertical: 4),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4),
                                                   decoration: BoxDecoration(
-                                                    color: color.withOpacity(0.12),
+                                                    color:
+                                                        color.withOpacity(0.12),
                                                     borderRadius:
-                                                        BorderRadius.circular(99),
+                                                        BorderRadius.circular(
+                                                            99),
                                                   ),
                                                   child: Text(
-                                                    event.type.replaceAll('_', ' '),
+                                                    event.type
+                                                        .replaceAll('_', ' '),
                                                     style: TextStyle(
                                                       color: color,
                                                       fontSize: 10.5,
-                                                      fontWeight: FontWeight.w900,
+                                                      fontWeight:
+                                                          FontWeight.w900,
                                                     ),
                                                   ),
                                                 ),
@@ -893,11 +907,12 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
                                               const SizedBox(height: 5),
                                               Text(
                                                 'Venue: ${event.venue}',
-                                                style:
-                                                    const TextStyle(color: _muted),
+                                                style: const TextStyle(
+                                                    color: _muted),
                                               ),
                                             ],
-                                            if (event.description.isNotEmpty) ...[
+                                            if (event
+                                                .description.isNotEmpty) ...[
                                               const SizedBox(height: 7),
                                               Text(
                                                 event.description,
