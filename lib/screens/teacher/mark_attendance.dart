@@ -40,7 +40,7 @@ class MarkAttendanceScreen extends StatefulWidget {
 }
 
 class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
-  final List<String> statuses = ['present', 'absent', 'late', 'leave'];
+  final List<String> statuses = ['present', 'absent', 'late', 'leave', 'halfday'];
   List<Student> students = [];
   Map<int, String> attendance = {};
   List<dynamic> holidays = [];
@@ -377,6 +377,10 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     }
   }
 
+  String _statusLabel(String status) =>
+      status == 'halfday' ? 'Half Day' :
+      '${status[0].toUpperCase()}${status.substring(1)}';
+
   Color _statusColorStr(String status) {
     switch (status) {
       case 'absent':
@@ -385,6 +389,8 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
         return Colors.deepOrange;
       case 'leave':
         return Colors.indigo;
+      case 'halfday':
+        return Colors.purple.shade600;
       default:
         return Colors.green.shade700;
     }
@@ -500,7 +506,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                     children: statuses.map((status) {
                       final selected = stStatus == status;
                       return ChoiceChip(
-                        label: Text(status.toUpperCase()),
+                        label: Text(status == 'halfday' ? 'HALF DAY' : status.toUpperCase()),
                         selected: selected,
                         onSelected: (_) => _onStatusChange(s.id, status),
                         selectedColor:
@@ -524,7 +530,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
-                stStatus.toUpperCase(),
+                stStatus == 'halfday' ? 'HD' : stStatus.toUpperCase(),
                 style: TextStyle(
                   color: _statusColorStr(stStatus),
                   fontWeight: FontWeight.bold,
@@ -572,7 +578,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
       ),
       for (var s in statuses)
         _buildSummaryCard(
-          '${s[0].toUpperCase()}${s.substring(1)}',
+          _statusLabel(s),
           sums[s] ?? 0,
           _statusColorStr(s),
           subtitle: '${_percentage((sums[s] ?? 0), total).toStringAsFixed(1)}%',
@@ -752,7 +758,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                             (s) => PopupMenuItem(
                               value: 'mark_$s',
                               child: Text(
-                                'Mark All ${s[0].toUpperCase()}${s.substring(1)}',
+                                'Mark All ${_statusLabel(s)}',
                               ),
                             ),
                           )
@@ -777,7 +783,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(s[0].toUpperCase() + s.substring(1)),
+                        Text(_statusLabel(s)),
                       ],
                     );
                   }).toList(),

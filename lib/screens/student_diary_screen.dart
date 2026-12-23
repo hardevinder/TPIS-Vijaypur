@@ -27,6 +27,15 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
   String? error;
   List<Map<String, dynamic>> diaryList = [];
   int? expandedIndex;
+  bool _showHistory = false;
+  bool _historyLoading = false;
+  bool _historyHasMore = true;
+  String? _historyError;
+  int _historyPage = 0;
+  static const int _historyPageSize = 20;
+  List<Map<String, dynamic>> _historyEntries = [];
+  DateTime? _historyDate;
+  String? _historyAdmission;
 
   Timer? _pollTimer;
   final Duration _pollInterval = const Duration(seconds: 60);
@@ -37,7 +46,6 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
   List<Map<String, dynamic>> students = [];
   String? activeAdmission;
   String? loggedInAdmission;
-  bool _isStudentContext = true;
   final Set<String> _acknowledgingDiaryIds = <String>{};
   bool _initialDiaryOpened = false;
 
@@ -192,24 +200,6 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     final storedActive = prefs.getString('activeStudentAdmission');
     final storedLogged = prefs.getString('username');
 
-    final activeRole =
-        (prefs.getString('activeRole') ?? prefs.getString('userRole') ?? '')
-            .trim()
-            .toLowerCase();
-    var storedRoles = <String>[];
-    try {
-      final rawRoles = prefs.getString('roles');
-      if (rawRoles != null) {
-        storedRoles = (json.decode(rawRoles) as List)
-            .map((role) => role.toString().trim().toLowerCase())
-            .toList();
-      }
-    } catch (_) {}
-
-    final isStudentContext = activeRole.isNotEmpty
-        ? activeRole == 'student'
-        : storedRoles.contains('student') && !storedRoles.contains('parent');
-
     List<Map<String, dynamic>> famList = [];
 
     if (storedFamily != null) {
@@ -235,7 +225,6 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
       students = famList;
       activeAdmission = storedActive ?? storedLogged;
       loggedInAdmission = storedLogged;
-      _isStudentContext = isStudentContext;
     });
   }
 
@@ -247,9 +236,222 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     setState(() {
       activeAdmission = admission;
       expandedIndex = null;
+      _showHistory = false;
+      _resetHistory();
     });
 
     _fetchDiaries(force: true);
+  }
+
+  void _resetHistory() {
+    _historyEntries = [];
+    _historyPage = 0;
+    _historyHasMore = true;
+    _historyError = null;
+    _historyLoading = false;
+    _historyAdmission = null;
+    expandedIndex = null;
+  }
+
+  Future<void> _loadHistory({bool reset = false}) async {
+    if (_historyLoading) return;
+    if (!reset && !_historyHasMore) return;
+    if (reset) setState(_resetHistory);
+
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('authToken');
+    final loggedIn = prefs.getString('username');
+    final active = prefs.getString('activeStudentAdmission') ?? loggedIn;
+    final admissionKey = active ?? '';
+    final requestedPage = _historyPage + 1;
+    final dateFilter = _historyDate;
+    final switchedStudent = active != null &&
+        loggedIn != null && active != loggedIn;
+    final endpoint = switchedStudent
+        ? '$baseUrl/diaries/by-admission/${Uri.encodeComponent(active)}'
+        : '$baseUrl/diaries/student/feed/list';
+    final params = <String, String>{
+      'page': '$requestedPage',
+      'pageSize': '$_historyPageSize',
+      'order': 'desc',
+      if (dateFilter != null)
+        'dateFrom': DateFormat('yyyy-MM-dd').format(dateFilter),
+      if (dateFilter != null)
+        'dateTo': DateFormat('yyyy-MM-dd').format(dateFilter),
+    };
+
+    setState(() {
+      _historyLoading = true;
+      _historyError = null;
+    });
+    try {
+      final response = await http.get(
+        Uri.parse(endpoint).replace(queryParameters: params),
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null && token.isNotEmpty)
+            'Authorization': 'Bearer $token',
+        },
+      ).timeout(const Duration(seconds: 20));
+      if (!mounted || !_showHistory) return;
+      if (response.statusCode != 200) {
+        throw Exception('Could not load history (${response.statusCode})');
+      }
+      final decoded = json.decode(response.body);
+      List<dynamic> items = [];
+      dynamic pagination;
+      if (decoded is List) {
+        items = decoded;
+      } else if (decoded is Map) {
+        final data = decoded['data'];
+        if (data is List) {
+          items = data;
+          pagination = decoded['pagination'];
+        } else if (data is Map && data['items'] is List) {
+          items = data['items'];
+          pagination = data['pagination'] ?? decoded['pagination'];
+        } else if (decoded['diaries'] is List) {
+          items = decoded['diaries'];
+          pagination = decoded['pagination'];
+        }
+      }
+
+      // Ignore a response for a student or date the user has since changed.
+      if (admissionKey !=
+              (await SharedPreferences.getInstance())
+                  .getString('activeStudentAdmission') &&
+          admissionKey !=
+              (await SharedPreferences.getInstance()).getString('username')) {
+        return;
+      }
+      if (_historyDate != dateFilter) return;
+
+      final rows = items
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+      final knownIds = _historyEntries.map((e) => '${e['id']}').toSet();
+      final fresh = rows.where((row) => knownIds.add('${row['id']}')).toList();
+      bool more = rows.length >= _historyPageSize && fresh.isNotEmpty;
+      if (pagination is Map) {
+        if (pagination['hasNextPage'] is bool) {
+          more = pagination['hasNextPage'];
+        } else if (pagination['hasMore'] is bool) {
+          more = pagination['hasMore'];
+        } else {
+          final totalPages = int.tryParse('${pagination['totalPages']}');
+          if (totalPages != null) more = requestedPage < totalPages;
+          final total = int.tryParse('${pagination['total']}');
+          if (total != null) {
+            more = _historyEntries.length + fresh.length < total;
+          }
+        }
+      }
+      setState(() {
+        _historyEntries.addAll(fresh);
+        _historyPage = requestedPage;
+        _historyHasMore = more && fresh.isNotEmpty;
+        _historyAdmission = admissionKey;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _historyError = '$e');
+    } finally {
+      if (mounted) setState(() => _historyLoading = false);
+    }
+  }
+
+  Future<void> _selectHistoryDate() async {
+    final chosen = await showDatePicker(
+      context: context,
+      initialDate: _historyDate ?? DateTime.now(),
+      firstDate: DateTime(2015),
+      lastDate: DateTime.now(),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _historyDate = chosen);
+    _loadHistory(reset: true);
+  }
+
+  Widget _buildHistory() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _selectHistoryDate,
+                  icon: const Icon(Icons.calendar_month),
+                  label: Text(_historyDate == null
+                      ? 'Filter by date'
+                      : DateFormat.yMMMd().format(_historyDate!)),
+                ),
+              ),
+              if (_historyDate != null) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Clear date filter',
+                  onPressed: () {
+                    setState(() => _historyDate = null);
+                    _loadHistory(reset: true);
+                  },
+                  icon: const Icon(Icons.clear),
+                ),
+              ],
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => _loadHistory(reset: true),
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+              itemCount: _historyEntries.length + 1,
+              itemBuilder: (context, index) {
+                if (index < _historyEntries.length) {
+                  return _buildDiaryCard(_historyEntries[index], index,
+                      history: true);
+                }
+                if (_historyLoading) {
+                  return const Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                if (_historyError != null) {
+                  return Center(
+                    child: TextButton.icon(
+                      onPressed: () => _loadHistory(),
+                      icon: const Icon(Icons.refresh),
+                      label: Text('Retry: $_historyError'),
+                    ),
+                  );
+                }
+                if (_historyHasMore) {
+                  return Center(
+                    child: OutlinedButton.icon(
+                      onPressed: () => _loadHistory(),
+                      icon: const Icon(Icons.history),
+                      label: const Text('Load older diaries'),
+                    ),
+                  );
+                }
+                return Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(
+                    child: Text(_historyEntries.isEmpty
+                        ? 'No diary entries for this selection'
+                        : 'End of diary history'),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _fetchDiaries({bool force = false}) async {
@@ -277,12 +479,8 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
       final active = prefs.getString('activeStudentAdmission') ?? loggedIn;
 
       String url = '$baseUrl/diaries/student/feed/list';
-      if (!_isStudentContext ||
-          (active != null && loggedIn != null && active != loggedIn)) {
-        if (active == null || active.trim().isEmpty) {
-          throw Exception('No active student selected.');
-        }
-        url = '$baseUrl/diaries/by-admission/${Uri.encodeComponent(active)}';
+      if (active != null && loggedIn != null && active != loggedIn) {
+        url = '$baseUrl/diaries/by-admission/$active';
       }
 
       final res = await http.get(
@@ -661,7 +859,7 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     );
   }
 
-  Widget _buildDiaryCard(Map<String, dynamic> d, int index) {
+  Widget _buildDiaryCard(Map<String, dynamic> d, int index, {bool history = false}) {
     final type = _safeStr(d['type']).isEmpty ? 'NOTE' : _safeStr(d['type']);
     final isExpanded = expandedIndex == index;
     final diaryId = _safeStr(d['id']);
@@ -908,7 +1106,24 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Student Diaries'),
+        title: Text(_showHistory ? 'Diary History' : 'Student Diaries'),
+        actions: [
+          TextButton.icon(
+            onPressed: () {
+              setState(() {
+                _showHistory = !_showHistory;
+                expandedIndex = null;
+              });
+              if (_showHistory && _historyEntries.isEmpty) {
+                _loadHistory();
+              }
+            },
+            icon: Icon(_showHistory ? Icons.today : Icons.history,
+                color: Colors.white),
+            label: Text(_showHistory ? 'Recent' : 'History',
+                style: const TextStyle(color: Colors.white)),
+          ),
+        ],
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).maybePop(),
@@ -918,8 +1133,10 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
         child: Column(
           children: [
             _buildStudentSwitcher(),
-            _buildTopSummary(),
-            Expanded(
+            if (!_showHistory) _buildTopSummary(),
+            if (_showHistory)
+              Expanded(child: _buildHistory())
+            else Expanded(
               child: loading
                   ? const Center(child: CircularProgressIndicator())
                   : (error != null)
