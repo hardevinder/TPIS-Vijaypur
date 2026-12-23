@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'dart:async';
@@ -259,7 +260,7 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     if (reset) setState(_resetHistory);
 
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('authToken');
+    final token = SessionVault.token;
     final loggedIn = prefs.getString('username');
     final active = prefs.getString('activeStudentAdmission') ?? loggedIn;
     final admissionKey = active ?? '';
@@ -474,7 +475,7 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('authToken');
+      final token = SessionVault.token;
       final loggedIn = prefs.getString('username');
       final active = prefs.getString('activeStudentAdmission') ?? loggedIn;
 
@@ -549,7 +550,7 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('authToken');
+      final token = SessionVault.token;
       final url = '$baseUrl/diaries/$id/ack';
 
       final res = await http.post(
@@ -1173,11 +1174,11 @@ class DownloadProgressDialog extends StatelessWidget {
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 40),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
+      child: const Padding(
+        padding: EdgeInsets.all(18),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
+          children: [
             CircularProgressIndicator(),
             SizedBox(width: 16),
             Expanded(child: Text('Downloading...')),

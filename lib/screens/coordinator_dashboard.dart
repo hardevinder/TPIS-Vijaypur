@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'dart:convert';
 
 import 'package:fl_chart/fl_chart.dart';
@@ -249,7 +250,7 @@ class _CoordinatorDashboardState extends State<CoordinatorDashboard> {
   }
 
   Future<void> _handleLogout() async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
     if (!mounted) return;
     Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
   }
@@ -1193,10 +1194,10 @@ class _CoordinatorDashboardState extends State<CoordinatorDashboard> {
                   ),
           ),
           const SizedBox(height: 8),
-          Wrap(
+          const Wrap(
             spacing: 8,
             runSpacing: 6,
-            children: const [
+            children: [
               _LegendDot(color: Color(0xFF22C55E), label: 'Present'),
               _LegendDot(color: Color(0xFFEF4444), label: 'Absent'),
               _LegendDot(color: Color(0xFFF59E0B), label: 'Leaves'),

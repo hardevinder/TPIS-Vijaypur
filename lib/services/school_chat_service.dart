@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -7,7 +8,6 @@ import 'package:file_selector/file_selector.dart';
 import 'package:http/http.dart' as http;
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 import 'api_service.dart';
@@ -15,7 +15,7 @@ import 'api_service.dart';
 class SchoolChatService {
   IO.Socket? socket;
   Future<String?> _token() async =>
-      (await SharedPreferences.getInstance()).getString('authToken');
+      SessionVault.token;
   String get baseUrl => ApiService.baseUrl.replaceAll(RegExp(r'/+$'), '');
 
   Future<void> connect({

@@ -803,7 +803,7 @@ class _TeacherPerformanceScreenState extends State<TeacherPerformanceScreen> {
               child: LineChart(LineChartData(
                 minY: 0,
                 maxY: 100,
-                gridData: FlGridData(show: true, horizontalInterval: 20),
+                gridData: const FlGridData(show: true, horizontalInterval: 20),
                 borderData: FlBorderData(show: false),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(

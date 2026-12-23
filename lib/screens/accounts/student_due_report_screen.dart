@@ -188,7 +188,7 @@ class _AccountsStudentDueReportScreenState
     try {
       final futures = rows.map((student) async {
         final id = _studentId(student);
-        if (id == null) return MapEntry(0, 0);
+        if (id == null) return const MapEntry(0, 0);
         try {
           final response = await ApiService.rawGet(
             '/opening-balances/outstanding?student_id=$id&session_id=$_sessionId',

@@ -1,7 +1,7 @@
 // lib/widgets/teacher_app_bar.dart
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 
-import '../services/api_service.dart';
 import 'role_switcher.dart';
 
 class TeacherAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -21,7 +21,7 @@ class TeacherAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   Future<void> _defaultLogout(BuildContext ctx) async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
 
     if (!ctx.mounted) return;
 
@@ -109,7 +109,7 @@ class TeacherAppBar extends StatelessWidget implements PreferredSizeWidget {
             BoxShadow(
                 color: Colors.black.withOpacity(0.08),
                 blurRadius: 14,
-                offset: Offset(0, 6))
+                offset: const Offset(0, 6))
           ],
         ),
       ),

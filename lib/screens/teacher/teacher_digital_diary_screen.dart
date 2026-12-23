@@ -1,5 +1,6 @@
 // File: lib/screens/teacher/teacher_digital_diary_screen.dart
 
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -91,7 +92,7 @@ class _DiaryFeedTabState extends State<_DiaryFeedTab> {
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken') ?? prefs.getString('token');
+    return SessionVault.token;
   }
 
   Future<void> _fetchDiaries({bool reset = true}) async {
@@ -965,7 +966,7 @@ class _DiaryCreateTabState extends State<_DiaryCreateTab> {
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken') ?? prefs.getString('token');
+    return SessionVault.token;
   }
 
   String _str(dynamic value) => value?.toString() ?? '';

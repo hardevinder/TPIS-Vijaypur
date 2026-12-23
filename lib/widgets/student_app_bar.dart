@@ -1,7 +1,7 @@
 // lib/widgets/student_app_bar.dart
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 
-import '../services/api_service.dart';
 import 'role_switcher.dart';
 
 class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -19,7 +19,7 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   Future<void> _defaultLogout(BuildContext ctx) async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
 
     if (!ctx.mounted) return;
 

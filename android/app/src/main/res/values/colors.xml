@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Tint of the notification small icon -->
+    <color name="tpis_notification">#3346A8</color>
+    <color name="splash_background">#F3F5FB</color>
 </resources>

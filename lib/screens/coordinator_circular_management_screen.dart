@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
@@ -985,7 +986,7 @@ class _CoordinatorCircularManagementScreenState
 
   Future<String> _token() async {
     final prefs = await SharedPreferences.getInstance();
-    return (prefs.getString('authToken') ?? prefs.getString('token') ?? '')
+    return (SessionVault.token ?? '')
         .trim();
   }
 

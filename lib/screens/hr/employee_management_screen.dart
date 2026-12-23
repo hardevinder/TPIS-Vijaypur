@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -290,7 +291,7 @@ class _HrEmployeeManagementScreenState
     setState(() => _busy = true);
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('authToken') ?? prefs.getString('token');
+      final token = SessionVault.token;
       final request = http.MultipartRequest(
         'POST',
         Uri.parse('${ApiService.baseUrl}/employees/import'),

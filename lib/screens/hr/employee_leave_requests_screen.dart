@@ -383,7 +383,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           if (latest == null)
-            _LatestCard.empty()
+            const _LatestCard.empty()
           else
             _LatestCard(request: latest!),
           const SizedBox(height: 14),

@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -79,7 +80,7 @@ class _LeavePageState extends State<LeavePage> {
 
   Future<void> loadToken() async {
     final prefs = await SharedPreferences.getInstance();
-    final storedToken = prefs.getString("authToken");
+    final storedToken = SessionVault.token;
 
     if (storedToken == null || storedToken.trim().isEmpty) {
       token = null;
@@ -104,7 +105,7 @@ class _LeavePageState extends State<LeavePage> {
           "Accept": "application/json",
           "Connection": "close",
         },
-      ).timeout(Duration(milliseconds: Constants.apiTimeoutMs));
+      ).timeout(const Duration(milliseconds: Constants.apiTimeoutMs));
 
       debugPrint("📥 GET $uri -> ${response.statusCode}");
       debugPrint("📥 BODY: ${response.body}");
@@ -179,7 +180,7 @@ class _LeavePageState extends State<LeavePage> {
             },
             body: jsonEncode(payload),
           )
-          .timeout(Duration(milliseconds: Constants.apiTimeoutMs));
+          .timeout(const Duration(milliseconds: Constants.apiTimeoutMs));
 
       debugPrint("📥 POST RESP ${response.statusCode}");
       debugPrint("📥 POST BODY: ${response.body}");

@@ -1,4 +1,3 @@
-// lib/services/notification_service.dart
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -10,373 +9,182 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../app_keys.dart';
+import '../auth/role_manager.dart';
+import '../core/network/api.dart';
+import '../core/session/session_vault.dart';
+import '../features/notifications/notification_routing.dart';
+import '../features/notifications/notification_store.dart';
+import '../features/shell/app_router.dart';
 import '../firebase_options.dart';
-import '../main.dart'; // navigatorKey
-import '../screens/student/student_bus_live_screen.dart';
-import '../screens/student/student_exam_seat_screen.dart';
-import '../screens/teacher/invigilation_duties_screen.dart';
-import '../screens/school_chat_screen.dart'; // SCHOOL_CHAT_V16_NOTIFICATION_IMPORT
-import '../screens/student_circulars_screen.dart';
-import '../screens/student_diary_screen.dart';
-import '../screens/teacher/teacher_circulars_screen.dart';
+
+/// Must be a top-level function: Android runs it in its own isolate when a
+/// message arrives while the app is in the background.
+@pragma('vm:entry-point')
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await NotificationService.record(message);
+}
 
 class NotificationService {
-  static bool _firebaseEnsured = false;
+  NotificationService._();
 
-  static final FlutterLocalNotificationsPlugin _local =
-      FlutterLocalNotificationsPlugin();
+  /// Small status-bar icon: the white TPIS shield on transparency. Android
+  /// tints it, so the coloured crest must never be used here.
+  static const smallIcon = 'ic_notification_tpis';
+  static const largeIcon = 'ic_notification_large_tpis';
+  static const _tint = Color(0xFF3346A8);
 
-  static const AndroidNotificationChannel _androidChannel =
-      AndroidNotificationChannel(
-    'high_importance_channel', // MUST match backend channelId
-    'High Importance Notifications',
-    description:
-        'Used for important notifications (Diary, Circulars, Fee Reminders)',
+  static final _local = FlutterLocalNotificationsPlugin();
+  static bool _started = false;
+
+  /// The id must stay the same: the backend sends it as `channelId`.
+  static const channel = AndroidNotificationChannel(
+    'high_importance_channel',
+    'School notifications',
+    description: 'Diary, circulars, fees, attendance and other school updates',
     importance: Importance.high,
   );
 
-  /// Ensure Firebase is initialized. Safe to call multiple times.
-  static Future<void> ensureFirebaseInitialized() async {
-    if (_firebaseEnsured) return;
-
+  /// Sets up channels and listeners. Safe before sign-in; it does not ask for
+  /// permission.
+  static Future<void> start() async {
+    if (_started) return;
+    _started = true;
     try {
-      if (Firebase.apps.isNotEmpty) {
-        _firebaseEnsured = true;
-        debugPrint('✅ Firebase already initialized (NotificationService)');
-        return;
-      }
-
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
+      await _local.initialize(
+        const InitializationSettings(
+            android: AndroidInitializationSettings(smallIcon)),
+        onDidReceiveNotificationResponse: (r) => _openPayload(r.payload),
       );
-      _firebaseEnsured = true;
-      debugPrint('✅ Firebase initialized by NotificationService');
-    } catch (e, st) {
-      debugPrint('⚠️ ensureFirebaseInitialized failed: $e\n$st');
+      if (Platform.isAndroid) {
+        await _local
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.createNotificationChannel(channel);
+      }
+      FirebaseMessaging.instance.onTokenRefresh.listen(_register);
+      FirebaseMessaging.onMessage.listen((m) async {
+        await record(m);
+        await _show(m);
+      });
+      FirebaseMessaging.onMessageOpenedApp.listen((m) => open(m.data));
+      final launched = await _local.getNotificationAppLaunchDetails();
+      if (launched?.didNotificationLaunchApp ?? false) {
+        _openPayload(launched!.notificationResponse?.payload);
+      }
+      final initial = await FirebaseMessaging.instance.getInitialMessage();
+      if (initial != null) await open(initial.data);
+    } catch (e) {
+      debugPrint('Notification setup failed: ${e.runtimeType}');
     }
   }
 
-  /// Call this once (e.g., in main after Firebase init).
-  static Future<void> initialize({
-    required Future<void> Function(String token)
-        onToken, // ✅ pass backend save function
-  }) async {
-    await ensureFirebaseInitialized();
-
+  /// Asks for permission and registers this device for the signed-in user.
+  static Future<void> enableForUser() async {
+    if (!SessionVault.isSignedIn) return;
     try {
-      final messaging = FirebaseMessaging.instance;
-
-      // Support check
-      bool supported = true;
-      try {
-        supported = await messaging.isSupported();
-      } catch (_) {
-        supported = true;
-      }
-      if (!supported) {
-        debugPrint('⚠️ Firebase Messaging not supported on this device.');
-        return;
-      }
-
-      // ✅ Request runtime permission (Android 13+, iOS)
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      debugPrint('🔐 Notification permission: ${settings.authorizationStatus}');
-
-      // ✅ Create Android channel (recommended)
-      await _initLocalNotificationsChannel();
-
-      // ✅ Get token and save it
-      final token = await getTokenSafe();
-      if (token != null) {
-        debugPrint('✅ FCM Token: $token');
-        await onToken(token); // ✅ send to backend / save
-      } else {
-        debugPrint('❌ FCM Token not available');
-      }
-
-      // ✅ Handle token refresh automatically
-      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-        debugPrint('🔄 FCM Token refreshed: $newToken');
-        await onToken(newToken);
-      });
-
-      // ✅ Foreground messages → show local notification
-      FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-        debugPrint('📩 Foreground message: ${message.notification?.title}');
-        await _showLocalNotification(message);
-      });
-
-      // ✅ When user taps notification (app in background)
-      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        debugPrint('👉 Notification tapped: ${message.data}');
-        _handleNotificationTap(message.data);
-      });
-
-      // ✅ When app launched from terminated by notification
-      final initial = await messaging.getInitialMessage();
-      if (initial != null) {
-        debugPrint('🚀 Opened from terminated notification: ${initial.data}');
-        _handleNotificationTap(initial.data);
-      }
-    } catch (e, st) {
-      debugPrint('🚨 NotificationService.initialize caught: $e\n$st');
+      await FirebaseMessaging.instance.requestPermission();
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) await _register(token);
+    } catch (e) {
+      debugPrint('Push registration failed: ${e.runtimeType}');
     }
   }
 
-  static Future<void> _initLocalNotificationsChannel() async {
-    const AndroidInitializationSettings androidInit =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    const InitializationSettings initSettings =
-        InitializationSettings(android: androidInit);
-
-    await _local.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: (resp) {
-        try {
-          final raw = resp.payload;
-          if (raw == null || raw.isEmpty) return;
-          final decoded = jsonDecode(raw);
-          if (decoded is Map<String, dynamic>) {
-            _handleNotificationTap(decoded);
-          } else if (decoded is Map) {
-            _handleNotificationTap(Map<String, dynamic>.from(decoded));
-          }
-        } catch (e) {
-          debugPrint('⚠️ Local notification payload parse failed: $e');
-        }
-      },
-    );
-
-    if (Platform.isAndroid) {
-      final androidImpl = _local.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      await androidImpl?.createNotificationChannel(_androidChannel);
-    }
+  static Future<bool> isAllowed() async {
+    final s = await FirebaseMessaging.instance.getNotificationSettings();
+    return s.authorizationStatus == AuthorizationStatus.authorized ||
+        s.authorizationStatus == AuthorizationStatus.provisional;
   }
 
-  static Future<void> _showLocalNotification(RemoteMessage message) async {
-    final title = message.notification?.title ?? 'New Message';
-    final body = message.notification?.body ?? '';
+  static Future<void> _register(String fcmToken) async {
+    if (!SessionVault.isSignedIn) return;
+    final p = await SharedPreferences.getInstance();
+    await p.setBool('fcmTokenSynced', false);
+    await Api.post('/api/notifications/register-device', {
+      'token': fcmToken,
+      'platform': Platform.isAndroid ? 'android' : 'ios',
+      'deviceName': 'TPIS ${Platform.isAndroid ? 'Android' : 'iOS'}',
+      'systemVersion': Platform.operatingSystemVersion,
+    });
+    await p.setBool('fcmTokenSynced', true);
+  }
 
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-      'high_importance_channel',
-      'High Importance Notifications',
-      importance: Importance.high,
-      priority: Priority.high,
-      playSound: true,
-    );
+  /// Adds a message to this device's notification history.
+  static Future<void> record(RemoteMessage m) async {
+    final title = m.notification?.title ?? '${m.data['title'] ?? ''}';
+    final body = m.notification?.body ?? '${m.data['body'] ?? ''}';
+    if (title.isEmpty && body.isEmpty) return;
+    await NotificationStore.instance.add(AppNotification(
+        id: m.messageId ?? '${DateTime.now().microsecondsSinceEpoch}',
+        title: title.isEmpty ? 'TPIS' : title,
+        body: body,
+        at: m.sentTime ?? DateTime.now(),
+        data: m.data));
+  }
 
-    const NotificationDetails details =
-        NotificationDetails(android: androidDetails);
-
+  static Future<void> _show(RemoteMessage m) async {
+    final title = m.notification?.title ?? '${m.data['title'] ?? 'TPIS'}';
+    final body = m.notification?.body ?? '${m.data['body'] ?? ''}';
+    if (body.isEmpty && m.notification == null) return;
     await _local.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      (m.messageId ?? '${m.sentTime}').hashCode & 0x7fffffff,
       title,
       body,
-      details,
-      payload: jsonEncode(message.data),
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channel.id,
+          channel.name,
+          channelDescription: channel.description,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: smallIcon,
+          largeIcon: const DrawableResourceAndroidBitmap(largeIcon),
+          color: _tint,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+      payload: jsonEncode(m.data),
     );
   }
 
-  static Future<void> _handleNotificationTap(
-    Map<String, dynamic> data,
-  ) async {
-    final screen = (data['screen'] ?? '').toString();
-    final diaryId = (data['diaryId'] ?? data['diary_id'] ?? '').toString();
-    final circularId =
-        (data['circularId'] ?? data['circular_id'] ?? '').toString();
-    final paymentLink = (data['paymentLink'] ?? '').toString();
+  static void _openPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    try {
+      final d = jsonDecode(payload);
+      if (d is Map) open(Map<String, dynamic>.from(d));
+    } catch (_) {}
+  }
 
-    final normalizedScreen =
-        screen.toLowerCase().replaceAll(RegExp(r'[_ -]'), '');
-    final type = (data['type'] ?? data['notification_type'] ?? '')
-        .toString()
-        .toLowerCase();
-    if (type == 'visitor_request') {
-      navigatorKey.currentState?.pushNamed('/my-visitors');
+  /// Opens the page a notification is about, or the notification centre when
+  /// the current role has no such page.
+  static Future<void> open(Map<String, dynamic> data) async {
+    final nav = await _navigator();
+    if (nav == null || !SessionVault.isSignedIn) return;
+    final link = paymentLinkFrom(data);
+    if (link != null) {
+      await launchUrl(link, mode: LaunchMode.externalApplication);
       return;
     }
-    if (normalizedScreen == 'parentconsentscreen' ||
-        type == 'parent_consent_issued' ||
-        type == 'parent_consent_reminder') {
-      navigatorKey.currentState?.pushNamed('/parent-consents');
-      return;
-    }
-    if (normalizedScreen == 'documentvaultscreen' ||
-        normalizedScreen == 'officialissueddocumentsscreen' ||
-        type == 'official_document_issued') {
-      navigatorKey.currentState?.pushNamed('/official-documents');
-      return;
-    }
-    // SCHOOL_CHAT_V16_NOTIFICATION_ROUTE
-    if (normalizedScreen == 'schoolchatscreen' || type == 'school_chat') {
-      final rawThreadId = data['threadId'] ?? data['thread_id'];
-      final threadId = rawThreadId is int
-          ? rawThreadId
-          : int.tryParse('${rawThreadId ?? ''}');
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(
-            builder: (_) => SchoolChatScreen(openThreadId: threadId)),
-      );
-      return;
-    }
-
-    if (normalizedScreen == 'studentbuslive' ||
-        normalizedScreen == 'bustracking' ||
-        normalizedScreen == 'studentbustracking' ||
-        type == 'bus_approaching' ||
-        type == 'busapproaching') {
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => const StudentBusLiveScreen()),
-      );
-      return;
-    }
-
-    if (normalizedScreen == 'examseatscreen' ||
-        type == 'exam_seat_published' ||
-        type == 'exam_attendance_updated') {
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => const StudentExamSeatScreen()),
-      );
-      return;
-    }
-
-    if (normalizedScreen == 'studentdatesheetscreen' ||
-        type == 'exam_datesheet_published') {
-      navigatorKey.currentState?.pushNamed('/student/date-sheet');
-      return;
-    }
-
-    if (normalizedScreen == 'invigilationdutiesscreen' ||
-        type == 'exam_invigilation_duty') {
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => const InvigilationDutiesScreen()),
-      );
-      return;
-    }
-
-    if (normalizedScreen == 'teachersubstitutions' ||
-        type == 'teacher_substitution') {
-      navigatorKey.currentState?.pushNamed('/teacher/substitutions');
-      return;
-    }
-
-    if (normalizedScreen == 'studentattendance' ||
-        type == 'student_attendance') {
-      navigatorKey.currentState?.pushNamed('/attendance');
-      return;
-    }
-
-    if (normalizedScreen == 'myattendancecalendar' ||
-        type == 'employee_attendance') {
-      navigatorKey.currentState?.pushNamed('/my-attendance-calendar');
-      return;
-    }
-
-    if (normalizedScreen == 'studentassignments' ||
-        type == 'student_assignment') {
-      navigatorKey.currentState?.pushNamed('/assignments');
-      return;
-    }
-
-    if (normalizedScreen == 'departmentmanagement' ||
-        type == 'department_task') {
-      navigatorKey.currentState?.pushNamed('/department-management');
-      return;
-    }
-
-    if (normalizedScreen == 'studentfees' || type == 'fee_payment_received') {
-      navigatorKey.currentState?.pushNamed('/fee-details');
-      return;
-    }
-
-    if ((normalizedScreen == 'diaryscreen' || type == 'student_diary') &&
-        diaryId.isNotEmpty) {
-      final navigator = await _waitForNavigator();
-      navigator?.push(
-        MaterialPageRoute(
-          builder: (_) => StudentDiaryScreen(initialDiaryId: diaryId),
-        ),
-      );
-      return;
-    }
-
-    if ((normalizedScreen == 'circularscreen' || type == 'circular') &&
-        circularId.isNotEmpty) {
-      final prefs = await SharedPreferences.getInstance();
-      final role = (prefs.getString('activeRole') ?? '').toLowerCase();
-      final staffRecipient = role.contains('teacher') ||
-          role.contains('coordinator') ||
-          role.contains('admin') ||
-          role.contains('principal');
-      final navigator = await _waitForNavigator();
-      navigator?.push(
-        MaterialPageRoute(
-          builder: (_) => staffRecipient
-              ? TeacherCircularsScreen(initialCircularId: circularId)
-              : StudentCircularsScreen(initialCircularId: circularId),
-        ),
-      );
-      return;
-    }
-
-    if (screen == 'payment_link' && paymentLink.isNotEmpty) {
-      try {
-        final uri = Uri.parse(paymentLink);
-        final opened = await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-        );
-        if (!opened) {
-          debugPrint('⚠️ Could not open payment link: $paymentLink');
-        }
-      } catch (e) {
-        debugPrint('⚠️ Payment link open failed: $e');
-      }
-      return;
+    final p = await SharedPreferences.getInstance();
+    final role = AppRoles.normalize(p.getString('activeRole'));
+    final target =
+        routeForNotification(data, isStudent: role == AppRoles.student);
+    if (target != null && AppRouter.canOpen(target.route, role)) {
+      nav.pushNamed(target.route, arguments: target.args);
+    } else {
+      nav.pushNamed('/notifications');
     }
   }
 
-  static Future<NavigatorState?> _waitForNavigator() async {
-    for (var attempt = 0; attempt < 50; attempt++) {
-      final navigator = navigatorKey.currentState;
-      if (navigator != null) return navigator;
+  static Future<NavigatorState?> _navigator() async {
+    for (var i = 0; i < 50; i++) {
+      final n = navigatorKey.currentState;
+      if (n != null) return n;
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
-    debugPrint('⚠️ Notification navigation skipped: navigator not ready.');
-    return null;
-  }
-
-  /// Attempts to get an FCM token with limited retries. Returns null on failure.
-  static Future<String?> getTokenSafe({
-    int maxRetries = 4,
-    Duration retryDelay = const Duration(seconds: 2),
-  }) async {
-    await ensureFirebaseInitialized();
-
-    final messaging = FirebaseMessaging.instance;
-    String? token;
-
-    for (int attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        token = await messaging.getToken();
-        if (token != null && token.isNotEmpty) {
-          debugPrint('✅ getTokenSafe success (attempt $attempt)');
-          return token;
-        }
-      } catch (e) {
-        debugPrint('⚠️ getTokenSafe attempt $attempt failed: $e');
-      }
-      await Future.delayed(retryDelay);
-    }
-
-    debugPrint('❌ getTokenSafe: failed after $maxRetries attempts');
     return null;
   }
 }

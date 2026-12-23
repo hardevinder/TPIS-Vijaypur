@@ -1,8 +1,7 @@
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../auth/role_manager.dart';
-import '../services/api_service.dart';
 import 'role_dashboard_drawer.dart';
 import 'role_switcher.dart';
 
@@ -197,7 +196,7 @@ class _AdminDashboardScaffoldState extends State<AdminDashboardScaffold> {
   }
 
   Future<void> _logout() async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
     if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
   }
@@ -482,7 +481,7 @@ class _AdminFeatureScreenState extends State<AdminFeatureScreen> {
   }
 
   Future<void> _logout() async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
     if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
   }

@@ -1504,7 +1504,7 @@ class _MonthGrid extends StatelessWidget {
                       child: Center(
                         child: Text(
                           day,
-                          style: TextStyle(
+                          style: const TextStyle(
                               fontWeight: FontWeight.w900,
                               color: Color(0xFF64748B),
                               fontSize: 11),

@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
@@ -29,7 +30,7 @@ class LostFoundApi {
 
   static Future<String> _token() async {
     final p = await SharedPreferences.getInstance();
-    final t = p.getString('authToken') ?? p.getString('token');
+    final t = SessionVault.token;
     if (t == null || t.trim().isEmpty)
       throw const LostFoundApiException('Your login session has expired.');
     return t.trim();

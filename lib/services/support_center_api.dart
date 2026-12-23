@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,7 +23,7 @@ class SupportCenterApi {
   static Future<String> _token() async {
     final preferences = await SharedPreferences.getInstance();
     final token =
-        preferences.getString('authToken') ?? preferences.getString('token');
+        SessionVault.token;
     if (token == null || token.trim().isEmpty) {
       throw const SupportCenterApiException(
         'Your login session has expired.',

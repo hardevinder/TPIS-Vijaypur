@@ -9,7 +9,7 @@ class SuperadminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminDashboardScaffold(
+    return const AdminDashboardScaffold(
       activeRole: AppRoles.superadmin,
       title: 'Super Admin Dashboard',
       fallbackName: 'Super Admin',
@@ -17,9 +17,9 @@ class SuperadminDashboardScreen extends StatelessWidget {
       heroSubtitle:
           'Run setup, users, reports, fee transactions, permissions and academic structure from one mobile control surface.',
       heroIcon: Icons.admin_panel_settings_rounded,
-      accent: const Color(0xFF4F46E5),
+      accent: Color(0xFF4F46E5),
       dataLoader: RoleDashboardApi.superadmin,
-      metrics: const [
+      metrics: [
         AdminMetric(
           label: 'Session',
           value: '2026-27',
@@ -49,8 +49,8 @@ class SuperadminDashboardScreen extends StatelessWidget {
           color: Color(0xFF7C3AED),
         ),
       ],
-      primaryActions: const [],
-      actionSections: const [
+      primaryActions: [],
+      actionSections: [
         AdminActionSection(
           title: 'Fee Section',
           actions: [
@@ -264,7 +264,7 @@ class SuperadminDashboardScreen extends StatelessWidget {
           ],
         ),
       ],
-      highlights: const [
+      highlights: [
         AdminFeedItem(
           title: 'Transaction control added',
           subtitle:
@@ -298,8 +298,8 @@ class SuperadminDashboardScreen extends StatelessWidget {
           color: Color(0xFFD97706),
         ),
       ],
-      secondaryActions: const [],
-      timeline: const [
+      secondaryActions: [],
+      timeline: [
         AdminFeedItem(
           title: 'Review permissions before rollout',
           subtitle:

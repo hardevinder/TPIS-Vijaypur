@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -121,10 +122,7 @@ class _TeacherMyLeaveRequestsScreenState
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken') ??
-        prefs.getString('token') ??
-        prefs.getString('accessToken') ??
-        prefs.getString('jwt');
+    return SessionVault.token;
   }
 
   Uri _buildUri(String path) {

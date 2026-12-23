@@ -1,17 +1,17 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_service.dart';
 
 class VisitorApi {
   static Future<String> _token() async {
     final value =
-        (await SharedPreferences.getInstance()).getString('authToken');
+        SessionVault.token;
     if (value == null || value.trim().isEmpty)
       throw Exception('Please sign in again.');
     return value.trim();

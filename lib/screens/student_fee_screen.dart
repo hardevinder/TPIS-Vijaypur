@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -163,7 +164,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         prefs.getString('username') ?? prefs.getString('admissionNumber');
     if (stored != null) return normalizeAdmissionRaw(stored);
 
-    final token = prefs.getString('authToken') ?? prefs.getString('token');
+    final token = SessionVault.token;
     if (token != null) {
       final payload = parseJwt(token);
       final adm = payload?['admission_number'] ?? payload?['username'];
@@ -174,7 +175,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken') ?? prefs.getString('token');
+    return SessionVault.token;
   }
 
   Future<String> _getLoggedInAdmission() async {
@@ -186,7 +187,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       return normalizeAdmissionRaw(stored);
     }
 
-    final token = prefs.getString('authToken') ?? prefs.getString('token');
+    final token = SessionVault.token;
     if (token != null && token.trim().isNotEmpty) {
       final payload = parseJwt(token);
       final adm = payload?['admission_number'] ??
@@ -274,7 +275,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     }
 
     if (_roles.isEmpty) {
-      final tokenStr = prefs.getString('authToken') ?? prefs.getString('token');
+      final tokenStr = SessionVault.token;
       if (tokenStr != null) {
         final payload = parseJwt(tokenStr);
         if (payload != null) {
@@ -3165,8 +3166,8 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Icon(Icons.history, size: 18),
                 SizedBox(width: 8),
                 Text('History',

@@ -13,6 +13,14 @@
     <!-- Notifications for Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Fingerprint / face / device PIN for the optional app lock -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- QR and barcode scanning; asked only when a scanner is opened -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <!-- Location permissions for Google Maps and bus tracking -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -80,8 +88,26 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:largeHeap="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:usesCleartextTraffic="false"
+        android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
         tools:ignore="GoogleAppIndexingWarning">
+
+        <!-- Notification branding for messages Android displays itself
+             (app in background or terminated). -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification_tpis" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/tpis_notification"
+            tools:replace="android:resource" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="high_importance_channel"
+            tools:replace="android:value" />
 
         <!-- ✅ HDFC / Juspay HyperSDK Client ID -->
         <meta-data
@@ -114,7 +140,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="pathseekers" android:host="online-classes" />
+                <data android:scheme="pathseekers" />
             </intent-filter>
 
         </activity>

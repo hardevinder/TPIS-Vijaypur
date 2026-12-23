@@ -1,4 +1,11 @@
 // lib/services/api_service.dart
+import 'package:studentapp_new/core/session/branch_store.dart';
+import 'package:studentapp_new/core/session/permission_store.dart';
+import 'package:studentapp_new/core/session/session_vault.dart';
+import 'package:studentapp_new/core/network/offline_cache.dart';
+import 'package:studentapp_new/core/widgets/document_viewer.dart';
+import 'package:studentapp_new/features/notifications/notification_store.dart';
+import 'package:studentapp_new/features/resources/resource_form.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -12,49 +19,10 @@ import '../models/student_message.dart';
 
 class ApiService {
   static const Duration _timeout = Duration(seconds: 15);
-  static const String _authKey = 'authToken';
 
   /// Default base URL is read from lib/constants/constants.dart via alias.
   /// You can override at runtime with setBaseUrl.
   static String baseUrl = AppConstants.baseUrl;
-
-  /// All user/session-specific keys that should be removed on logout.
-  static const List<String> _sessionKeysToClear = [
-    // Auth/session
-    _authKey,
-    'roles',
-    'activeRole',
-    'selectedRole',
-    'role',
-    'userRole',
-    'currentUser',
-
-    // Basic user identity
-    'username',
-    'userId',
-    'user_id',
-    'name',
-    'email',
-
-    // Student/family/sibling values
-    'family',
-    'selectedStudentAdmissionNumber',
-    'activeStudentAdmission',
-    'admissionNumber',
-    'admission_number',
-    'studentId',
-    'student_id',
-
-    // Teacher/staff values
-    'employeeId',
-    'employee_id',
-    'teacherId',
-    'teacher_id',
-
-    // Cached user-specific data
-    'notifications',
-    'pits_notifications',
-  ];
 
   /// Override default baseUrl at runtime.
   static void setBaseUrl(String url) {
@@ -67,7 +35,7 @@ class ApiService {
   /// Save auth token after login.
   static Future<void> setAuthToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_authKey, token);
+    await SessionVault.save(token);
   }
 
   /// Clear saved token only.
@@ -75,8 +43,7 @@ class ApiService {
   /// Note:
   /// For full logout/session cleanup, use clearLocalSession().
   static Future<void> clearAuthToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_authKey);
+    await SessionVault.clear();
   }
 
   /// Clear full local session/cache for logout.
@@ -85,17 +52,24 @@ class ApiService {
   /// This prevents old student/teacher/role/sibling data from mixing
   /// with the next login on the same Android device.
   static Future<void> clearLocalSession() async {
+    await SessionVault.clear();
+    await BranchStore.instance.clear();
+    await PermissionStore.instance.clear();
+    await OfflineCache.clear();
+    await clearDocumentCache();
+    ResourceFormPage.clearDrafts();
+    NotificationStore.instance.forget();
+    // Everything except device-level settings belongs to the signed-in user.
     final prefs = await SharedPreferences.getInstance();
-
-    for (final key in _sessionKeysToClear) {
-      await prefs.remove(key);
+    for (final key in prefs.getKeys().toList()) {
+      if (!key.startsWith('tpis.app.')) await prefs.remove(key);
     }
   }
 
   /// Read saved token.
   static Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString(_authKey);
+    final token = SessionVault.token;
 
     if (token == null || token.trim().isEmpty) {
       return null;
@@ -133,9 +107,6 @@ class ApiService {
 
     final resp = await http.get(uri, headers: headers).timeout(_timeout);
 
-    // ignore: avoid_print
-    print('[ApiService] GET $uri → ${resp.statusCode}');
-
     return resp;
   }
 
@@ -158,9 +129,6 @@ class ApiService {
           body: jsonEncode(body),
         )
         .timeout(_timeout);
-
-    // ignore: avoid_print
-    print('[ApiService] POST $uri → ${resp.statusCode}');
 
     return resp;
   }
@@ -185,9 +153,6 @@ class ApiService {
         )
         .timeout(_timeout);
 
-    // ignore: avoid_print
-    print('[ApiService] PUT $uri → ${resp.statusCode}');
-
     return resp;
   }
 
@@ -211,9 +176,6 @@ class ApiService {
         )
         .timeout(_timeout);
 
-    // ignore: avoid_print
-    print('[ApiService] PATCH $uri → ${resp.statusCode}');
-
     return resp;
   }
 
@@ -225,9 +187,6 @@ class ApiService {
     final headers = await _buildHeaders(extraHeaders);
 
     final resp = await http.delete(uri, headers: headers).timeout(_timeout);
-
-    // ignore: avoid_print
-    print('[ApiService] DELETE $uri → ${resp.statusCode}');
 
     return resp;
   }

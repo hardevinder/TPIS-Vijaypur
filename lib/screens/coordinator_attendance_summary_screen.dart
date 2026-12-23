@@ -494,10 +494,10 @@ class _CoordinatorAttendanceSummaryScreenState
                   ),
           ),
           const SizedBox(height: 8),
-          Wrap(
+          const Wrap(
             spacing: 8,
             runSpacing: 6,
-            children: const [
+            children: [
               _LegendDot(color: Color(0xFF22C55E), label: 'Present'),
               _LegendDot(color: Color(0xFFEF4444), label: 'Absent'),
               _LegendDot(color: Color(0xFFF59E0B), label: 'Leaves'),

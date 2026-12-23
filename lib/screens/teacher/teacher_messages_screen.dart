@@ -17,6 +17,7 @@
 //   rawGet()
 //   rawPost()
 
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -2095,10 +2096,7 @@ class _ModeChip extends StatelessWidget {
 
 Future<String?> _getToken() async {
   final prefs = await SharedPreferences.getInstance();
-  return prefs.getString('authToken') ??
-      prefs.getString('token') ??
-      prefs.getString('jwt') ??
-      prefs.getString('accessToken');
+  return SessionVault.token;
 }
 
 String _str(dynamic value) => value?.toString() ?? '';

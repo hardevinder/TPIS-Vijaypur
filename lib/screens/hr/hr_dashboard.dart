@@ -9,7 +9,7 @@ class HrDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminDashboardScaffold(
+    return const AdminDashboardScaffold(
       activeRole: AppRoles.hr,
       title: 'HR Dashboard',
       fallbackName: 'HR',
@@ -17,9 +17,9 @@ class HrDashboardScreen extends StatelessWidget {
       heroSubtitle:
           'Track staff attendance, pending leaves, employee accounts and HR communication with a mobile-first layout.',
       heroIcon: Icons.badge_rounded,
-      accent: const Color(0xFF16A34A),
+      accent: Color(0xFF16A34A),
       dataLoader: RoleDashboardApi.hr,
-      metrics: const [
+      metrics: [
         AdminMetric(
           label: 'Attendance',
           value: 'Today',
@@ -50,7 +50,7 @@ class HrDashboardScreen extends StatelessWidget {
         ),
       ],
       primaryActionTitle: 'HR Actions',
-      primaryActions: const [
+      primaryActions: [
         AdminAction(
           title: 'Employee Directory',
           subtitle: 'Profiles, departments and contact details',
@@ -101,7 +101,7 @@ class HrDashboardScreen extends StatelessWidget {
           routeName: '/hr/onboarding',
         ),
       ],
-      highlights: const [
+      highlights: [
         AdminFeedItem(
           title: 'Latest leave spotlight',
           subtitle:
@@ -120,7 +120,7 @@ class HrDashboardScreen extends StatelessWidget {
         ),
       ],
       secondaryActionTitle: 'People Setup',
-      secondaryActions: const [
+      secondaryActions: [
         AdminAction(
           title: 'Departments',
           subtitle: 'Department master',
@@ -136,7 +136,7 @@ class HrDashboardScreen extends StatelessWidget {
           routeName: '/hr/employee-accounts',
         ),
       ],
-      timeline: const [
+      timeline: [
         AdminFeedItem(
           title: 'Daily cleanup',
           subtitle:

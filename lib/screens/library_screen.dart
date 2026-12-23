@@ -436,8 +436,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: _line),
         ),
-        child: Column(
-          children: const [
+        child: const Column(
+          children: [
             Icon(Icons.local_library_outlined, size: 44, color: _muted),
             SizedBox(height: 10),
             Text(

@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,7 +21,6 @@ class StudentBusLiveScreen extends StatefulWidget {
 
 class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
   static const Duration _pollInterval = Duration(seconds: 20);
-  static const String _authTokenKey = 'authToken';
 
   bool _loading = true;
   bool _refreshing = false;
@@ -78,7 +78,7 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
 
   Future<String?> _getAuthToken() async {
     final preferences = await SharedPreferences.getInstance();
-    final token = preferences.getString(_authTokenKey)?.trim();
+    final token = SessionVault.token?.trim();
 
     if (token == null || token.isEmpty) {
       return null;

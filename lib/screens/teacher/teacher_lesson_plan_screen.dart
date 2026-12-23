@@ -2387,10 +2387,10 @@ class _TeacherLessonPlanScreenState extends State<TeacherLessonPlanScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Wrap(
+                    const Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: const [
+                      children: [
                         _HeroChip(
                           icon: Icons.auto_awesome_rounded,
                           label: 'AI Generate',

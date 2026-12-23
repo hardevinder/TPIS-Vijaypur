@@ -1,7 +1,7 @@
 // lib/widgets/student_drawer_menu.dart
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 
-import '../services/api_service.dart';
 
 class StudentDrawerMenu extends StatefulWidget {
   const StudentDrawerMenu({super.key});
@@ -21,7 +21,7 @@ class _StudentDrawerMenuState extends State<StudentDrawerMenu> {
   }
 
   Future<void> _logout(BuildContext ctx) async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
 
     if (!ctx.mounted) return;
 
@@ -127,20 +127,20 @@ class _StudentDrawerMenuState extends State<StudentDrawerMenu> {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: SafeArea(
+            child: const SafeArea(
               bottom: false,
               child: Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 32,
                     backgroundColor: Colors.white24,
                     child: Icon(Icons.person, color: Colors.white, size: 36),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
+                      children: [
                         Text(studentName,
                             style: TextStyle(
                                 color: Colors.white,

@@ -1,8 +1,8 @@
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/role_manager.dart';
-import '../services/api_service.dart';
 import 'role_switcher.dart';
 
 class RoleDashboardDrawer extends StatelessWidget {
@@ -28,7 +28,7 @@ class RoleDashboardDrawer extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext ctx) async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
     if (!ctx.mounted) return;
     Navigator.of(ctx).pop();
     Navigator.of(ctx).pushNamedAndRemoveUntil('/login', (route) => false);

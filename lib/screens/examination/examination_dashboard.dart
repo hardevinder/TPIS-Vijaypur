@@ -9,7 +9,7 @@ class ExaminationDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminDashboardScaffold(
+    return const AdminDashboardScaffold(
       activeRole: AppRoles.examination,
       title: 'Examination Dashboard',
       fallbackName: 'Examination',
@@ -17,9 +17,9 @@ class ExaminationDashboardScreen extends StatelessWidget {
       heroSubtitle:
           'Manage exams, schemes, marks, co-scholastic entries, report cards and final result analytics.',
       heroIcon: Icons.fact_check_rounded,
-      accent: const Color(0xFF7C3AED),
+      accent: Color(0xFF7C3AED),
       dataLoader: RoleDashboardApi.examination,
-      metrics: const [
+      metrics: [
         AdminMetric(
           label: 'Exams',
           value: 'Manage',
@@ -50,7 +50,7 @@ class ExaminationDashboardScreen extends StatelessWidget {
         ),
       ],
       primaryActionTitle: 'Manage',
-      primaryActions: const [
+      primaryActions: [
         AdminAction(
           title: 'Manage Exams',
           subtitle: 'Create, edit and lock exams',
@@ -97,7 +97,7 @@ class ExaminationDashboardScreen extends StatelessWidget {
           routeName: '/examination/final-result',
         ),
       ],
-      highlights: const [
+      highlights: [
         AdminFeedItem(
           title: 'PITS-style quick entries',
           subtitle:
@@ -116,7 +116,7 @@ class ExaminationDashboardScreen extends StatelessWidget {
         ),
       ],
       secondaryActionTitle: 'Entries & Reports',
-      secondaryActions: const [
+      secondaryActions: [
         AdminAction(
           title: 'Remarks',
           subtitle: 'Student report comments',
@@ -153,7 +153,7 @@ class ExaminationDashboardScreen extends StatelessWidget {
           routeName: '/examination/reports',
         ),
       ],
-      timeline: const [
+      timeline: [
         AdminFeedItem(
           title: 'Before report cards',
           subtitle:

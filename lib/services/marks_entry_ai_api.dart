@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -10,7 +11,7 @@ class MarksEntryAiApi {
 
   static Future<Map<String, String>> _headers() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('authToken')?.trim();
+    final token = SessionVault.token?.trim();
     return {
       'Accept': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',

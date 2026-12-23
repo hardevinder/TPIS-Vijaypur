@@ -85,6 +85,12 @@ dependencies:
   # 💳 HDFC SmartGateway - Hypercheckout Mobile SDK (Flutter)
   # -------------------------
   hypersdkflutter: ^4.0.35
+  flutter_secure_storage: ^9.2.2
+  local_auth: ^2.3.0
+  mobile_scanner: ^5.2.3
+  qr_flutter: ^4.1.0
+  quick_actions: ^1.0.8
+  flutter_pdfview: ^1.3.2
 
 dev_dependencies:
   flutter_test:

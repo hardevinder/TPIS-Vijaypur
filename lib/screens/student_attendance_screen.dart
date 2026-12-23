@@ -1,4 +1,5 @@
 // File: lib/screens/student_attendance_screen.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -94,7 +95,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken') ?? prefs.getString('token');
+    return SessionVault.token;
   }
 
   // ---- STUDENT SWITCHER ----

@@ -1,4 +1,5 @@
 // File: lib/screens/teacher/my_attendance_calendar_screen.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -91,7 +92,7 @@ class _MyAttendanceCalendarScreenState
   // =========================
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken');
+    return SessionVault.token;
   }
 
   Uri _buildUri(String pathWithQuery) {

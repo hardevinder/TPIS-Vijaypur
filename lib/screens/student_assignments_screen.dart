@@ -1,4 +1,5 @@
 // File: lib/screens/student_assignments_screen.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class _StudentAssignmentsScreenState extends State<StudentAssignmentsScreen> {
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken');
+    return SessionVault.token;
   }
 
   Future<void> _fetchAssignments({bool keepLoading = false}) async {

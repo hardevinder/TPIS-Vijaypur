@@ -288,8 +288,8 @@ class _StudentLessonPlansScreenState extends State<StudentLessonPlansScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.tune_rounded, color: _primary, size: 20),
               SizedBox(width: 8),
               Text(

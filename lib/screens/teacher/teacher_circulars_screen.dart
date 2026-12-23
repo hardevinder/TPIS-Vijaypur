@@ -576,10 +576,10 @@ class _CircularDetailSheet extends StatelessWidget {
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(12),
                               color: const Color(0xFFF8FAFC)),
-                          child: Center(
+                          child: const Center(
                               child: Column(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: const [
+                                  children: [
                                 Icon(Icons.picture_as_pdf,
                                     size: 44, color: Colors.black26),
                                 SizedBox(height: 6),

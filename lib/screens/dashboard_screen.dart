@@ -1,4 +1,5 @@
 // lib/screens/dashboard_screen.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -151,7 +152,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('authToken');
+    return SessionVault.token;
   }
 
   Future<void> _loadInitial() async {
@@ -770,7 +771,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         scaffoldKey: _scaffoldKey,
         title: 'Pathseekers',
       ),
-      drawer: StudentDrawerMenu(),
+      drawer: const StudentDrawerMenu(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -2836,12 +2837,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: kSoftBorder),
             ),
-            child: Row(
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.insights_rounded, color: kAccent, size: 15),
-                const SizedBox(width: 5),
-                const Text(
+                SizedBox(width: 5),
+                Text(
                   'Live data',
                   style: TextStyle(
                     color: kText,

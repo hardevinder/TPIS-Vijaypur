@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -21,7 +22,7 @@ class PtmApi {
 
   static Future<String> _token() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('authToken') ?? prefs.getString('token');
+    final token = SessionVault.token;
     if (token == null || token.trim().isEmpty) {
       throw const PtmApiException('Your login session has expired.');
     }

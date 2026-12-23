@@ -167,12 +167,12 @@ class _AnecdotalRecordsScreenState extends State<AnecdotalRecordsScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
+          const Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(14),
               child: Row(children: [
-                const Icon(Icons.privacy_tip_outlined),
-                const SizedBox(width: 10),
+                Icon(Icons.privacy_tip_outlined),
+                SizedBox(width: 10),
                 Expanded(
                     child: Text(
                         'Only observations shared by the school are visible here. Internal notes remain restricted.')),

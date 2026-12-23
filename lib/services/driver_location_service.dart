@@ -71,6 +71,8 @@ class DriverLocationService {
         distanceFilter: 10,
         intervalDuration: const Duration(seconds: 12),
         foregroundNotificationConfig: const ForegroundNotificationConfig(
+          notificationIcon: AndroidResource(
+              name: 'ic_notification_tpis', defType: 'drawable'),
           notificationTitle: 'Bus trip in progress',
           notificationText: 'Sharing the bus location with the school',
           enableWakeLock: true,

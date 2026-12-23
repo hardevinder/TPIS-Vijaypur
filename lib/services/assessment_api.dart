@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -39,7 +40,7 @@ class AssessmentApi {
 
   static Future<Map<String, String>> _headers({bool json = true}) async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('authToken')?.trim();
+    final token = SessionVault.token?.trim();
     return {
       'Accept': 'application/json',
       if (json) 'Content-Type': 'application/json',

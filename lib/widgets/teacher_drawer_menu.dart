@@ -1,9 +1,9 @@
 // lib/widgets/teacher_drawer_menu.dart
+import 'package:studentapp_new/core/session/session_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/role_manager.dart';
-import '../services/api_service.dart';
 import 'role_switcher.dart';
 
 class TeacherDrawerMenu extends StatefulWidget {
@@ -28,7 +28,7 @@ class _TeacherDrawerMenuState extends State<TeacherDrawerMenu> {
   }
 
   Future<void> _logout(BuildContext ctx) async {
-    await ApiService.clearLocalSession();
+    await SessionController.instance.signOut();
 
     if (!ctx.mounted) return;
 

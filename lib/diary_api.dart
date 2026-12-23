@@ -1,4 +1,5 @@
 // lib/services/diary_api.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -10,11 +11,10 @@ import '../constants/constants.dart';
 
 class DiaryApi {
   static const Duration _timeout = Duration(seconds: 15);
-  static const String _authKey = 'authToken';
 
   static Future<Map<String, String>> _headers() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString(_authKey);
+    final token = SessionVault.token;
     final headers = <String, String>{
       'Accept': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',

@@ -1,5 +1,4 @@
 // lib/models/timetable_models.dart
-import 'package:flutter/foundation.dart';
 
 class Period {
   final String id;

@@ -9,7 +9,7 @@ class TransportDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AdminDashboardScaffold(
+    return const AdminDashboardScaffold(
       activeRole: AppRoles.transport,
       title: 'Transport Dashboard',
       fallbackName: 'Transport',
@@ -17,9 +17,9 @@ class TransportDashboardScreen extends StatelessWidget {
       heroSubtitle:
           'Manage routes, buses, student assignments, staff and pickup attendance like the PITS transport portal.',
       heroIcon: Icons.directions_bus_rounded,
-      accent: const Color(0xFF0891B2),
+      accent: Color(0xFF0891B2),
       dataLoader: RoleDashboardApi.transport,
-      metrics: const [
+      metrics: [
         AdminMetric(
           label: 'Routes',
           value: 'Session',
@@ -50,7 +50,7 @@ class TransportDashboardScreen extends StatelessWidget {
         ),
       ],
       primaryActionTitle: 'Transport Actions',
-      primaryActions: const [
+      primaryActions: [
         AdminAction(
           title: 'Routes',
           subtitle: 'Villages, cost and fine rules',
@@ -94,7 +94,7 @@ class TransportDashboardScreen extends StatelessWidget {
           routeName: '/transport/attendance-report',
         ),
       ],
-      highlights: const [
+      highlights: [
         AdminFeedItem(
           title: 'Driver and conductor ready',
           subtitle:
@@ -113,7 +113,7 @@ class TransportDashboardScreen extends StatelessWidget {
         ),
       ],
       secondaryActionTitle: 'Transport Tools',
-      secondaryActions: const [
+      secondaryActions: [
         AdminAction(
           title: 'Pickup Tracking',
           subtitle: 'Student boarding monitor',
@@ -136,7 +136,7 @@ class TransportDashboardScreen extends StatelessWidget {
           routeName: '/transport/fee-overrides',
         ),
       ],
-      timeline: const [
+      timeline: [
         AdminFeedItem(
           title: 'Before marking attendance',
           subtitle:

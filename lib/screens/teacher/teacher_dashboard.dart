@@ -1355,7 +1355,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       case '/teacher/my-leaves': // ✅ ADD THIS
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => TeacherMyLeaveRequestsScreen()),
+          MaterialPageRoute(builder: (_) => const TeacherMyLeaveRequestsScreen()),
         );
         break;
       case '/teacher/assignments-hub':
@@ -1750,10 +1750,10 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       ),
       child: Column(
         children: [
-          ListTile(
-            title: const Text('Recent Digital Diaries',
+          const ListTile(
+            title: Text('Recent Digital Diaries',
                 style: TextStyle(fontWeight: FontWeight.bold)),
-            trailing: const SizedBox(width: 116), // Placeholder
+            trailing: SizedBox(width: 116), // Placeholder
           ),
           _buildDiariesContent(),
         ],

@@ -17,9 +17,9 @@ class AccountsDashboardScreen extends StatelessWidget {
       heroSubtitle:
           'Review collections, dues, receipts, concessions, opening balances and fee setup from one mobile workspace.',
       heroIcon: Icons.account_balance_wallet_rounded,
-      accent: const Color(0xFF0F766E),
+      accent: Color(0xFF0F766E),
       dataLoader: RoleDashboardApi.accounts,
-      metrics: const [
+      metrics: [
         AdminMetric(
           label: 'Collection',
           value: 'Today',
@@ -50,7 +50,7 @@ class AccountsDashboardScreen extends StatelessWidget {
         ),
       ],
       primaryActionTitle: 'Fee Work',
-      primaryActions: const [
+      primaryActions: [
         AdminAction(
           title: 'Collect Fee',
           subtitle: 'Receipts, students and payment modes',
@@ -95,7 +95,7 @@ class AccountsDashboardScreen extends StatelessWidget {
         ),
       ],
       highlightsTitle: 'Collection Snapshot',
-      highlights: const [
+      highlights: [
         AdminFeedItem(
           title: 'Daily close focus',
           subtitle:
@@ -114,7 +114,7 @@ class AccountsDashboardScreen extends StatelessWidget {
         ),
       ],
       secondaryActionTitle: 'Reports & Setup',
-      secondaryActions: const [
+      secondaryActions: [
         AdminAction(
           title: 'Cancelled Receipts',
           subtitle: 'Cancelled and restored receipts',
@@ -180,7 +180,7 @@ class AccountsDashboardScreen extends StatelessWidget {
         ),
       ],
       timelineTitle: 'Close The Day',
-      timeline: const [
+      timeline: [
         AdminFeedItem(
           title: 'Before day closing',
           subtitle:

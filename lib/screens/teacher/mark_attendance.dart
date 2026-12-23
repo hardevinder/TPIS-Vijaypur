@@ -6,6 +6,7 @@
 // 3) Safer date navigation / picker handling
 // 4) Better API failure error message
 
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -113,10 +114,9 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
 
   Future<Map<String, String>> _authHeaders() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token') ??
+    final token = SessionVault.token ??
         prefs.getString('access_token') ??
-        prefs.getString('authToken') ??
-        prefs.getString('jwt');
+        SessionVault.token;
 
     final headers = <String, String>{
       'Content-Type': 'application/json',
@@ -800,10 +800,10 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                   },
                 ),
                 const SizedBox(height: 80),
-                Center(
+                const Center(
                   child: Text(
                     'Powered by $appName',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ),
               ],

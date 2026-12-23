@@ -1,3 +1,4 @@
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -182,7 +183,7 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
 
   Future<void> _loadRolesAndFamily() async {
     final prefs = await SharedPreferences.getInstance();
-    token = prefs.getString('authToken');
+    token = SessionVault.token;
 
     try {
       final stored = prefs.getString('roles');
@@ -235,7 +236,7 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      token = prefs.getString('authToken');
+      token = SessionVault.token;
 
       activeStudentAdmission = _normalizeAdmission(
         prefs.getString('activeStudentAdmission') ??
@@ -494,11 +495,11 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          const Row(
             children: [
               Icon(Icons.switch_account_rounded, color: kBrand, size: 20),
-              const SizedBox(width: 8),
-              const Text(
+              SizedBox(width: 8),
+              Text(
                 'Student Switcher',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
               ),
@@ -1035,9 +1036,9 @@ class _StudentTimetableScreenState extends State<StudentTimetableScreen> {
 
               if (holiday != null) {
                 bg = const Color(0xFFFFF7ED);
-                child = Column(
+                child = const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Icon(Icons.celebration_rounded,
                         color: Color(0xFFF79009), size: 18),
                     SizedBox(height: 6),

@@ -1,11 +1,21 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+
 class AppRoles {
   static const String student = 'student';
   static const String teacher = 'teacher';
   static const String departmentHod = 'department_hod';
   static const String coordinator = 'academic_coordinator';
   static const String superadmin = 'superadmin';
+  static const String admin = 'admin';
+  static const String principal = 'principal';
+  static const String admission = 'admission';
+  static const String healthStaff = 'health_staff';
+  static const String librarian = 'librarian';
+  static const String inventoryAdmin = 'inventoryadmin';
+  static const String storeIncharge = 'storeincharge';
+  static const String labIncharge = 'labincharge';
   static const String accounts = 'accounts';
   static const String hr = 'hr';
   static const String transport = 'transport';
@@ -13,9 +23,19 @@ class AppRoles {
   static const String examination = 'examination';
   static const String frontoffice = 'frontoffice';
 
+  /// The 19 workspaces, in the order used to pick a default. Identical to the
+  /// Apple app's RoleManager.
   static const List<String> mobileRolePriority = [
     superadmin,
+    admin,
+    principal,
     frontoffice,
+    admission,
+    healthStaff,
+    librarian,
+    inventoryAdmin,
+    storeIncharge,
+    labIncharge,
     accounts,
     hr,
     transport,
@@ -35,6 +55,46 @@ class AppRoles {
       case 'super_admin':
       case 'superadmin':
         return superadmin;
+      case 'admin':
+      case 'administrator':
+        return admin;
+      case 'principal':
+      case 'school principal':
+      case 'headmaster':
+      case 'head master':
+        return principal;
+      case 'admission':
+      case 'admissions':
+      case 'admission officer':
+        return admission;
+      case 'health_staff':
+      case 'health staff':
+      case 'healthstaff':
+      case 'doctor':
+      case 'nurse':
+      case 'medical_officer':
+      case 'medical officer':
+        return healthStaff;
+      case 'librarian':
+      case 'library':
+      case 'libraryadmin':
+      case 'library_admin':
+      case 'library admin':
+        return librarian;
+      case 'inventoryadmin':
+      case 'inventory_admin':
+      case 'inventory admin':
+        return inventoryAdmin;
+      case 'storeincharge':
+      case 'store_incharge':
+      case 'store incharge':
+      case 'store in_charge':
+        return storeIncharge;
+      case 'labincharge':
+      case 'lab_incharge':
+      case 'lab incharge':
+      case 'lab in_charge':
+        return labIncharge;
       case 'account':
       case 'accounts':
       case 'accountant':
@@ -47,6 +107,8 @@ class AppRoles {
         return hr;
       case 'transport':
       case 'transportation':
+      case 'transport_admin':
+      case 'transporter':
         return transport;
       case 'driver':
       case 'transport_driver':
@@ -84,22 +146,60 @@ class AppRoles {
 
   static bool isStaff(String role) {
     final normalized = normalize(role);
-    return normalized == teacher ||
-        normalized == departmentHod ||
-        normalized == coordinator ||
-        normalized == superadmin ||
-        normalized == accounts ||
-        normalized == hr ||
-        normalized == transport ||
-        normalized == driver ||
-        normalized == examination ||
-        normalized == frontoffice;
+    return normalized != student && mobileRolePriority.contains(normalized);
+  }
+
+  /// Web routes whose guard admits superadmin but not admin.
+  static const Set<String> superadminOnlyRoutes = {
+    '/portal-theme',
+    '/users',
+    '/class-co-scholastic-mapping',
+    '/website-manager',
+    '/access-control',
+    '/role-permissions',
+  };
+
+  /// Role used to decide page access. Catalog role sets name `superadmin`
+  /// where the web says "admin or superadmin", so a plain admin is treated as
+  /// superadmin there, except on superadmin-only routes.
+  static String accessRole(String raw, [String? route]) {
+    final role = normalize(raw);
+    if (role != admin) return role;
+    if (route != null &&
+        superadminOnlyRoutes.contains(route.split('?').first.toLowerCase())) {
+      return admin;
+    }
+    return superadmin;
+  }
+
+  /// In-page actions. A set that is exactly {superadmin} mirrors a
+  /// superadmin-only rule on the server, so plain admin is refused there.
+  static bool actionAllows(Set<String> allowed, String role) {
+    final r = normalize(role);
+    if (allowed.contains(r)) return true;
+    return r == admin && allowed.contains(superadmin) && allowed.length > 1;
   }
 
   static String label(String role) {
     switch (normalize(role)) {
       case superadmin:
         return 'Super Admin';
+      case admin:
+        return 'Admin';
+      case principal:
+        return 'Principal';
+      case admission:
+        return 'Admissions';
+      case healthStaff:
+        return 'Health Staff';
+      case librarian:
+        return 'Librarian';
+      case inventoryAdmin:
+        return 'Inventory Admin';
+      case storeIncharge:
+        return 'Store In-charge';
+      case labIncharge:
+        return 'Lab In-charge';
       case accounts:
         return 'Accounts';
       case hr:
@@ -131,31 +231,48 @@ class AppRoles {
     }
   }
 
-  static String dashboardRoute(String role) {
+  /// Every workspace lives in the same shell; the active role decides content.
+  static String dashboardRoute(String role) => '/home';
+
+  static IconData icon(String role) {
     switch (normalize(role)) {
       case superadmin:
-        return '/superadmin';
-      case accounts:
-        return '/accounts';
-      case hr:
-        return '/hr';
-      case transport:
-        return '/transport';
-      case driver:
-        return '/driver';
-      case examination:
-        return '/examination';
+        return Icons.shield_rounded;
+      case admin:
+        return Icons.admin_panel_settings_rounded;
+      case principal:
+        return Icons.account_balance_rounded;
       case frontoffice:
-        return '/frontoffice';
+        return Icons.meeting_room_rounded;
+      case admission:
+        return Icons.person_add_alt_1_rounded;
+      case healthStaff:
+        return Icons.medical_services_rounded;
+      case librarian:
+        return Icons.local_library_rounded;
+      case inventoryAdmin:
+      case storeIncharge:
+        return Icons.inventory_2_rounded;
+      case labIncharge:
+        return Icons.science_rounded;
+      case accounts:
+        return Icons.currency_rupee_rounded;
+      case hr:
+        return Icons.groups_rounded;
+      case transport:
+        return Icons.directions_bus_rounded;
+      case driver:
+        return Icons.drive_eta_rounded;
+      case examination:
+        return Icons.fact_check_rounded;
       case coordinator:
-        return '/coordinator';
+        return Icons.hub_rounded;
       case departmentHod:
-        return '/department-management';
+        return Icons.supervisor_account_rounded;
       case teacher:
-        return '/teacher';
-      case student:
+        return Icons.school_rounded;
       default:
-        return '/dashboard';
+        return Icons.person_rounded;
     }
   }
 

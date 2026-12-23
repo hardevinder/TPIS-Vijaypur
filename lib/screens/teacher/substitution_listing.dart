@@ -434,7 +434,7 @@ class _TeacherSubstitutionListingState
             context: context,
             builder: (_) {
               return AlertDialog(
-                title: Text('Substitution'),
+                title: const Text('Substitution'),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -642,11 +642,11 @@ class _TeacherSubstitutionListingState
 
                     // slider
                     if (todaySlider.isEmpty)
-                      Card(
+                      const Card(
                         child: Padding(
-                          padding: const EdgeInsets.all(12),
+                          padding: EdgeInsets.all(12),
                           child: Row(
-                            children: const [
+                            children: [
                               Icon(Icons.hourglass_empty),
                               SizedBox(width: 8),
                               Expanded(

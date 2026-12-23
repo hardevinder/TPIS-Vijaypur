@@ -1,4 +1,5 @@
 // lib/services/timetable_api.dart
+import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:http/http.dart' as http;
@@ -9,11 +10,10 @@ import '../constants/constants.dart';
 
 class TimetableApi {
   static const Duration _timeout = Duration(seconds: 15);
-  static const _authKey = 'authToken';
 
   static Future<Map<String, String>> _headers() async {
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString(_authKey);
+    final token = SessionVault.token;
     final h = <String, String>{'Accept': 'application/json'};
     if (token != null && token.isNotEmpty) h['Authorization'] = 'Bearer $token';
     return h;
