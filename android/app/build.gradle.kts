@@ -35,8 +35,9 @@ android {
 
         targetSdk = 37
 
-        versionCode = 72
-        versionName = "1.1.0"
+        // Both come from "version:" in pubspec.yaml.
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
 
         multiDexEnabled = true
 

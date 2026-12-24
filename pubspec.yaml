@@ -5,7 +5,7 @@ publish_to: "none"
 # UPDATED for Play Store release
 # versionName = 1.0.70
 # versionCode = 70
-version: 1.1.0+72
+version: 1.1.0+73
 
 environment:
   sdk: ">=3.4.1 <4.0.0"
@@ -63,7 +63,6 @@ dependencies:
   cached_network_image: ^3.2.4
   socket_io_client: ^2.0.0
   geolocator: ^12.0.0
-  google_maps_flutter: 2.10.0
   flutter_map: ^8.2.2
   latlong2: ^0.9.1
 
@@ -118,7 +117,6 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icon/icon.png"
 
 dependency_overrides:
-  google_maps_flutter_android: 2.14.7
   image_picker_android: 0.8.12+23
   shared_preferences_android: 2.4.10
   url_launcher_android: 6.3.16

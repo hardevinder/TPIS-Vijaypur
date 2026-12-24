@@ -18,4 +18,4 @@
 - When a request is refused (403/404), some older screens show an empty page without saying why. Server and connection failures are always announced.
 - Older screens still have their own look inside the new shell, and account for most of the 71 analyzer warnings.
 - Changes cannot be made offline.
-- The version is set in `android/app/build.gradle.kts` and repeated in `pubspec.yaml` (both 1.1.0, code 72). Change both together.
+- The version is set only in `pubspec.yaml` (`version: 1.1.0+73`); the Android build reads it from there.
