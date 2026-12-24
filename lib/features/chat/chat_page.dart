@@ -33,11 +33,10 @@ void mergeMessage(List<Json> list, Json m) {
     list[i] = {...m, 'own': m['own'] == true || list[i]['own'] == true};
   } else {
     list.add(m);
-    list.sort((a, b) => J.integer(a, 'id') == 0
-        ? 1
-        : J.integer(b, 'id') == 0
-            ? -1
-            : J.integer(a, 'id').compareTo(J.integer(b, 'id')));
+    // Unsent messages have no id yet and stay at the end.
+    int rank(Json x) =>
+        switch (J.integer(x, 'id')) { 0 => 1 << 52, final n => n };
+    list.sort((a, b) => rank(a).compareTo(rank(b)));
   }
 }
 

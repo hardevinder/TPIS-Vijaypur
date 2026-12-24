@@ -475,13 +475,15 @@ class _CoordinatorDashboardState extends State<CoordinatorDashboard> {
           builder: (context, constraints) {
             final isWide = constraints.maxWidth > 700;
             final count = isWide ? 3 : 1;
-            return GridView.count(
+            return GridView(
               physics: const NeverScrollableScrollPhysics(),
               shrinkWrap: true,
-              crossAxisCount: count,
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: isWide ? 1.42 : 1.65,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: count,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                  mainAxisExtent:
+                      150 + MediaQuery.textScalerOf(context).scale(130)),
               children: [
                 _quickCard(
                   icon: Icons.fact_check_rounded,

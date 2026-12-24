@@ -184,7 +184,7 @@ class _AnecdotalRecordsScreenState extends State<AnecdotalRecordsScreen> {
             Text('Recognition', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             ...recognitions.map((raw) {
-              final r = Map<String, dynamic>.from(raw as Map);
+              final r = Map<String, dynamic>.from(raw);
               final title = (r['recognition_type']?.toString() ?? 'recognition')
                   .replaceAll('_', ' ');
               return Card(
@@ -254,7 +254,11 @@ class _AnecdotalRecordsScreenState extends State<AnecdotalRecordsScreen> {
                 : '${_pair!['class_id']}:${_pair!['section_id']}',
             decoration: const InputDecoration(
                 labelText: 'Class / Section', border: OutlineInputBorder()),
-            items: _classes.map((raw) {
+            // The same class can be listed as incharge and as subject teacher.
+            items: {
+              for (final c in _classes.cast<Map>())
+                '${c['class_id']}:${c['section_id']}': c
+            }.values.map((raw) {
               final p = Map<String, dynamic>.from(raw as Map);
               return DropdownMenuItem(
                   value: '${p['class_id']}:${p['section_id']}',

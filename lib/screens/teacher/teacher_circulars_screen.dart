@@ -234,9 +234,11 @@ class _TeacherCircularsScreenState extends State<TeacherCircularsScreen> {
                 const SizedBox(width: 8),
                 const Icon(Icons.circle, size: 6, color: Color(0xFFC9D6EA)),
                 const SizedBox(width: 8),
-                Text(_formatDT(c.createdAt),
-                    style:
-                        const TextStyle(fontSize: 12, color: Colors.black54)),
+                Flexible(
+                    child: Text(_formatDT(c.createdAt),
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.black54))),
               ])
             ]),
           )

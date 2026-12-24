@@ -84,7 +84,7 @@ class _DailyReadinessScreenState extends State<DailyReadinessScreen> {
         ? List<dynamic>.from(data['students'])
         : <dynamic>[];
     _rows = list.map((raw) {
-      final x = Map<String, dynamic>.from(raw as Map);
+      final x = Map<String, dynamic>.from(raw);
       final student = Map<String, dynamic>.from(x['student'] as Map);
       final record = <String, dynamic>{
         ..._blank(student['id']),
@@ -305,7 +305,11 @@ class _DailyReadinessScreenState extends State<DailyReadinessScreen> {
                 : '${_pair!['class_id']}:${_pair!['section_id']}',
             decoration: const InputDecoration(
                 labelText: 'Class / Section', border: OutlineInputBorder()),
-            items: _classes.map((raw) {
+            // The same class can be listed as incharge and as subject teacher.
+            items: {
+              for (final c in _classes.cast<Map>())
+                '${c['class_id']}:${c['section_id']}': c
+            }.values.map((raw) {
               final p = Map<String, dynamic>.from(raw as Map);
               return DropdownMenuItem(
                   value: '${p['class_id']}:${p['section_id']}',

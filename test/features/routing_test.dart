@@ -76,8 +76,8 @@ void main() {
   });
 
   test('withdrawn view permission hides the page', () {
-    expect(AppRouter.canOpen('/student-fee-structure', AppRoles.accounts),
-        isTrue);
+    expect(
+        AppRouter.canOpen('/student-fee-structure', AppRoles.accounts), isTrue);
     final module = PermissionStore.moduleFor('/student-fee-structure')!;
     PermissionStore.instance.apply({
       'ready': true,
@@ -92,8 +92,8 @@ void main() {
   });
 
   test('routes and deep links are normalised', () {
-    expect(AppRouter.parse('pathseekers://online-classes').$1,
-        '/online-classes');
+    expect(
+        AppRouter.parse('pathseekers://online-classes').$1, '/online-classes');
     expect(AppRouter.parse('/School-Chat/?threadId=5').$1, '/school-chat');
     expect(AppRouter.parse('/school-chat?threadId=5').$2, {'threadId': '5'});
     expect(AppRouter.parse('').$1, '/');

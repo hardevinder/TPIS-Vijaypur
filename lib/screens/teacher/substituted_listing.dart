@@ -468,294 +468,285 @@ class _TeacherSubstitutedListingState extends State<TeacherSubstitutedListing> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _loadAll,
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Column(
-                  children: [
-                    if (_errors.isNotEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(10),
-                        margin: const EdgeInsets.only(bottom: 8),
-                        decoration: BoxDecoration(
-                            color: Colors.orange.shade50,
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: _errors
-                              .map((e) => Text('• $e',
-                                  style:
-                                      const TextStyle(color: Colors.black87)))
-                              .toList(),
-                        ),
-                      ),
-
-                    // summary + export
-                    Row(
-                      children: [
-                        _statChip('Total', _all.length.toString(),
-                            Icons.list_alt, Colors.blue),
-                        const SizedBox(width: 8),
-                        _statChip('Today', _countToday().toString(),
-                            Icons.today, Colors.orange),
-                        const SizedBox(width: 8),
-                        _statChip('This week', _countThisWeek().toString(),
-                            Icons.calendar_view_week, Colors.green),
-                        const Spacer(),
-                        ElevatedButton.icon(
-                          icon: const Icon(Icons.download),
-                          label: const Text('Export CSV'),
-                          onPressed: _exportCsvOfFiltered,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // filters card
-                    Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: InkWell(
-                                    onTap: _pickDate,
-                                    child: InputDecorator(
-                                      decoration: const InputDecoration(
-                                          labelText: 'Date',
-                                          border: OutlineInputBorder()),
-                                      child: Text(_filterDate == null
-                                          ? 'Any'
-                                          : DateFormat.yMd()
-                                              .format(_filterDate!)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  flex: 3,
-                                  child: DropdownButtonFormField<String>(
-                                    value: _filterCoveredBy,
-                                    items: [null, ..._coveredByOptions]
-                                        .map((e) => DropdownMenuItem<String>(
-                                            value: e, child: Text(e ?? 'Any')))
-                                        .toList(),
-                                    onChanged: (v) =>
-                                        setState(() => _filterCoveredBy = v),
-                                    decoration: const InputDecoration(
-                                        labelText: 'Covered by',
-                                        border: OutlineInputBorder()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value: _filterClass,
-                                    items: [null, ..._classOptions]
-                                        .map((e) => DropdownMenuItem<String>(
-                                            value: e, child: Text(e ?? 'Any')))
-                                        .toList(),
-                                    onChanged: (v) =>
-                                        setState(() => _filterClass = v),
-                                    decoration: const InputDecoration(
-                                        labelText: 'Class',
-                                        border: OutlineInputBorder()),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value: _filterPeriod,
-                                    items: [null, ..._periodOptions]
-                                        .map((e) => DropdownMenuItem<String>(
-                                            value: e, child: Text(e ?? 'Any')))
-                                        .toList(),
-                                    onChanged: (v) =>
-                                        setState(() => _filterPeriod = v),
-                                    decoration: const InputDecoration(
-                                        labelText: 'Period',
-                                        border: OutlineInputBorder()),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    value: _filterSubject,
-                                    items: [null, ..._subjectOptions]
-                                        .map((e) => DropdownMenuItem<String>(
-                                            value: e, child: Text(e ?? 'Any')))
-                                        .toList(),
-                                    onChanged: (v) =>
-                                        setState(() => _filterSubject = v),
-                                    decoration: const InputDecoration(
-                                        labelText: 'Subject',
-                                        border: OutlineInputBorder()),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                ElevatedButton.icon(
-                                  onPressed: _clearFilters,
-                                  icon: const Icon(Icons.clear),
-                                  label: const Text('Clear filters'),
-                                  style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.grey.shade200,
-                                      foregroundColor: Colors.black),
-                                ),
-                                const SizedBox(width: 8),
-                                Text('${filtered.length} result(s)',
-                                    style:
-                                        const TextStyle(color: Colors.black54)),
-                              ],
-                            ),
-                          ],
-                        ),
+              child: ListView(
+                padding: const EdgeInsets.all(12),
+                children: [
+                  if (_errors.isNotEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          borderRadius: BorderRadius.circular(8)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _errors
+                            .map((e) => Text('• $e',
+                                style: const TextStyle(color: Colors.black87)))
+                            .toList(),
                       ),
                     ),
-                    const SizedBox(height: 12),
 
-                    // today's slider header
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Row(
+                  // summary + export
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      _statChip('Total', _all.length.toString(), Icons.list_alt,
+                          Colors.blue),
+                      _statChip('Today', _countToday().toString(), Icons.today,
+                          Colors.orange),
+                      _statChip('This week', _countThisWeek().toString(),
+                          Icons.calendar_view_week, Colors.green),
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.download),
+                        label: const Text('Export CSV'),
+                        onPressed: _exportCsvOfFiltered,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // filters card
+                  Card(
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
                         children: [
-                          const Icon(Icons.today, color: Colors.blue),
-                          const SizedBox(width: 8),
-                          Text(
-                              'Today\'s Substitutions (${DateFormat.yMMMd().format(_filterDate ?? DateTime.now())})',
-                              style:
-                                  const TextStyle(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // slider
-                    if (todaySlider.isEmpty)
-                      const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Row(
+                          Row(
                             children: [
-                              Icon(Icons.hourglass_empty),
-                              SizedBox(width: 8),
                               Expanded(
-                                  child:
-                                      Text('No substitutions for this date')),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      SizedBox(
-                        height: 140,
-                        child: PageView.builder(
-                          controller: _todayPageController,
-                          itemCount: todaySlider.length,
-                          itemBuilder: (context, index) {
-                            final m = todaySlider[index];
-                            final covered = m['Teacher'] is Map
-                                ? (m['Teacher']['name'] ?? '')
-                                : (m['coveredBy'] ?? '');
-                            final cls = m['Class'] is Map
-                                ? (m['Class']['class_name'] ?? '')
-                                : (m['class'] ?? m['classId'] ?? '');
-                            final per = m['Period'] is Map
-                                ? (m['Period']['period_name'] ?? '')
-                                : (m['periodName'] ?? m['periodId'] ?? '');
-                            final subj = m['Subject'] is Map
-                                ? (m['Subject']['name'] ?? '')
-                                : (m['subject'] ?? '');
-                            return Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 8),
-                              child: Material(
-                                elevation: 3,
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(12),
-                                      color: Colors.white),
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                          child: Text(per
-                                              .toString()
-                                              .split(' ')
-                                              .map((p) =>
-                                                  p.isNotEmpty ? p[0] : '')
-                                              .take(2)
-                                              .join())),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(covered ?? '',
-                                                style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 16)),
-                                            const SizedBox(height: 4),
-                                            Text('$cls • $subj',
-                                                style: const TextStyle(
-                                                    color: Colors.black54)),
-                                          ],
-                                        ),
-                                      ),
-                                      Chip(label: Text(per ?? '')),
-                                    ],
+                                flex: 3,
+                                child: InkWell(
+                                  onTap: _pickDate,
+                                  child: InputDecorator(
+                                    decoration: const InputDecoration(
+                                        labelText: 'Date',
+                                        border: OutlineInputBorder()),
+                                    child: Text(_filterDate == null
+                                        ? 'Any'
+                                        : DateFormat.yMd()
+                                            .format(_filterDate!)),
                                   ),
                                 ),
                               ),
-                            );
-                          },
+                              const SizedBox(width: 8),
+                              Expanded(
+                                flex: 3,
+                                child: DropdownButtonFormField<String>(
+                                  value: _filterCoveredBy,
+                                  items: [null, ..._coveredByOptions]
+                                      .map((e) => DropdownMenuItem<String>(
+                                          value: e, child: Text(e ?? 'Any')))
+                                      .toList(),
+                                  onChanged: (v) =>
+                                      setState(() => _filterCoveredBy = v),
+                                  decoration: const InputDecoration(
+                                      labelText: 'Covered by',
+                                      border: OutlineInputBorder()),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _filterClass,
+                                  items: [null, ..._classOptions]
+                                      .map((e) => DropdownMenuItem<String>(
+                                          value: e, child: Text(e ?? 'Any')))
+                                      .toList(),
+                                  onChanged: (v) =>
+                                      setState(() => _filterClass = v),
+                                  decoration: const InputDecoration(
+                                      labelText: 'Class',
+                                      border: OutlineInputBorder()),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _filterPeriod,
+                                  items: [null, ..._periodOptions]
+                                      .map((e) => DropdownMenuItem<String>(
+                                          value: e, child: Text(e ?? 'Any')))
+                                      .toList(),
+                                  onChanged: (v) =>
+                                      setState(() => _filterPeriod = v),
+                                  decoration: const InputDecoration(
+                                      labelText: 'Period',
+                                      border: OutlineInputBorder()),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  value: _filterSubject,
+                                  items: [null, ..._subjectOptions]
+                                      .map((e) => DropdownMenuItem<String>(
+                                          value: e, child: Text(e ?? 'Any')))
+                                      .toList(),
+                                  onChanged: (v) =>
+                                      setState(() => _filterSubject = v),
+                                  decoration: const InputDecoration(
+                                      labelText: 'Subject',
+                                      border: OutlineInputBorder()),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              ElevatedButton.icon(
+                                onPressed: _clearFilters,
+                                icon: const Icon(Icons.clear),
+                                label: const Text('Clear filters'),
+                                style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.grey.shade200,
+                                    foregroundColor: Colors.black),
+                              ),
+                              const SizedBox(width: 8),
+                              Text('${filtered.length} result(s)',
+                                  style:
+                                      const TextStyle(color: Colors.black54)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // today's slider header
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.today, color: Colors.blue),
+                        const SizedBox(width: 8),
+                        Text(
+                            'Today\'s Substitutions (${DateFormat.yMMMd().format(_filterDate ?? DateTime.now())})',
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // slider
+                  if (todaySlider.isEmpty)
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Icon(Icons.hourglass_empty),
+                            SizedBox(width: 8),
+                            Expanded(
+                                child: Text('No substitutions for this date')),
+                          ],
                         ),
                       ),
-
-                    const SizedBox(height: 12),
-
-                    // list header
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text('All substitutions (${filtered.length})',
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // list
-                    Expanded(
-                      child: filtered.isEmpty
-                          ? Center(
-                              child: Text(_all.isEmpty
-                                  ? 'No substitutions available'
-                                  : 'No substitutions match filters'))
-                          : ListView.builder(
-                              itemCount: filtered.length,
-                              itemBuilder: (context, idx) {
-                                final m = filtered[idx] as Map;
-                                return _buildRow(m, idx);
-                              },
+                    )
+                  else
+                    SizedBox(
+                      height: 140,
+                      child: PageView.builder(
+                        controller: _todayPageController,
+                        itemCount: todaySlider.length,
+                        itemBuilder: (context, index) {
+                          final m = todaySlider[index];
+                          final covered = m['Teacher'] is Map
+                              ? (m['Teacher']['name'] ?? '')
+                              : (m['coveredBy'] ?? '');
+                          final cls = m['Class'] is Map
+                              ? (m['Class']['class_name'] ?? '')
+                              : (m['class'] ?? m['classId'] ?? '');
+                          final per = m['Period'] is Map
+                              ? (m['Period']['period_name'] ?? '')
+                              : (m['periodName'] ?? m['periodId'] ?? '');
+                          final subj = m['Subject'] is Map
+                              ? (m['Subject']['name'] ?? '')
+                              : (m['subject'] ?? '');
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Material(
+                              elevation: 3,
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    color: Colors.white),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                        child: Text(per
+                                            .toString()
+                                            .split(' ')
+                                            .map(
+                                                (p) => p.isNotEmpty ? p[0] : '')
+                                            .take(2)
+                                            .join())),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(covered ?? '',
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 16)),
+                                          const SizedBox(height: 4),
+                                          Text('$cls • $subj',
+                                              style: const TextStyle(
+                                                  color: Colors.black54)),
+                                        ],
+                                      ),
+                                    ),
+                                    Chip(label: Text(per ?? '')),
+                                  ],
+                                ),
+                              ),
                             ),
+                          );
+                        },
+                      ),
                     ),
-                  ],
-                ),
+
+                  const SizedBox(height: 12),
+
+                  // list header
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('All substitutions (${filtered.length})',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 8),
+
+                  // list
+                  if (filtered.isEmpty)
+                    Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                            child: Text(_all.isEmpty
+                                ? 'No substitutions available'
+                                : 'No substitutions match filters')))
+                  else
+                    for (var i = 0; i < filtered.length; i++)
+                      _buildRow(filtered[i] as Map, i),
+                ],
               ),
             ),
     );

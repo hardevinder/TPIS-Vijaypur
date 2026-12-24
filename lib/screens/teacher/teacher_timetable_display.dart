@@ -693,19 +693,22 @@ class _TeacherTimetableDisplayScreenState
             const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         leading: Container(
           width: 64,
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
               color: isToday ? Colors.blue.shade100 : Colors.blue.shade50,
               borderRadius: BorderRadius.circular(8)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(day, style: const TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text('Day ${DAYS.indexOf(day) + 1}',
-                  style: const TextStyle(fontSize: 11)),
-            ],
-          ),
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(day,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text('Day ${DAYS.indexOf(day) + 1}',
+                      style: const TextStyle(fontSize: 11)),
+                ],
+              )),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

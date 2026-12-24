@@ -1706,9 +1706,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 600;
         final crossAxisCount = isWide ? 4 : 2;
-        // Give two-column cards enough vertical room for the icon and all
-        // three text rows on compact devices and with scaled system fonts.
-        final aspect = isWide ? 1.35 : 1.20;
 
         return GridView.builder(
           shrinkWrap: true,
@@ -1718,7 +1715,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: aspect,
+            mainAxisExtent:
+                72 + MediaQuery.textScalerOf(context).scale(60),
           ),
           itemBuilder: (context, index) => _statCard(items[index]),
         );

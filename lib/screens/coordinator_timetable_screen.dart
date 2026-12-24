@@ -443,11 +443,13 @@ class _CoordinatorTimetableScreenState
     return LayoutBuilder(
       builder: (context, constraints) {
         final count = constraints.maxWidth > 640 ? children.length : 1;
-        return GridView.count(
-          crossAxisCount: count,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: count == 1 ? 4.2 : 2.3,
+        return GridView(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: count,
+              crossAxisSpacing: 8,
+              mainAxisSpacing: 8,
+              mainAxisExtent:
+                  30 + MediaQuery.textScalerOf(context).scale(48)),
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           children: children,

@@ -686,7 +686,8 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: 140,
+                  height:
+                      70 + MediaQuery.textScalerOf(context).scale(74),
                   child: _pageController == null
                       ? const Center(child: CircularProgressIndicator())
                       : PageView.builder(

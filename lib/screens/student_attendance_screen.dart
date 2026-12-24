@@ -955,11 +955,12 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemCount: cells.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             crossAxisSpacing: 6,
             mainAxisSpacing: 6,
-            childAspectRatio: 0.95,
+            // Rows grow with the user's text size.
+            mainAxisExtent: 32 + MediaQuery.textScalerOf(context).scale(20),
           ),
           itemBuilder: (c, i) {
             final cell = cells[i];
@@ -1035,35 +1036,27 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // date number top-left + today tiny pill
-                      Row(
-                        children: [
-                          Text(
-                            '${cell.day}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: isSelected ? kBrand : Colors.black87,
-                            ),
-                          ),
-                          const Spacer(),
-                          if (isToday)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: kBrand.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(999),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          spacing: 4,
+                          children: [
+                            Text(
+                              '${cell.day}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: isSelected ? kBrand : Colors.black87,
                               ),
-                              child: const Text(
-                                'Today',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
+                            ),
+                            if (isToday)
+                              const Icon(Icons.circle,
+                                  size: 8,
                                   color: kBrand,
-                                ),
-                              ),
-                            ),
-                        ],
+                                  semanticLabel: 'Today'),
+                          ],
+                        ),
                       ),
                       const Spacer(),
 

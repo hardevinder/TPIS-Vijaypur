@@ -8,8 +8,10 @@
 
 /// Primary constants container (preferred).
 class Constants {
-  /// Base URL for your backend API (no trailing slash)
-  static const String apiBase = "https://api-pits.edubridgeerp.in";
+  /// Backend API, no trailing slash. Tests point it at a mock server with
+  /// `--dart-define=API_BASE=...`; plain HTTP works in debug builds only.
+  static const String apiBase = String.fromEnvironment('API_BASE',
+      defaultValue: 'https://api-pits.edubridgeerp.in');
 
   /// App display name
   static const String appName = "TPIS";

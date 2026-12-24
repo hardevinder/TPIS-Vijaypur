@@ -39,7 +39,7 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
   bool _isRecentDiariesLoading = true;
 
   // User Profile Data
-  late String _username;
+  String _username = '';
   String _activeRole = AppRoles.teacher;
   String? _teacherName;
   String? _email;

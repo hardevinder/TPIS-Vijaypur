@@ -274,7 +274,10 @@ final Map<String, AppPage> nativePages = {
       _p(_academicStaff, () => const StaffLeadershipScreen()),
   '/staff-leadership':
       _p({..._academicLeads, ..._hr}, () => const StaffLeadershipScreen()),
-  '/teacher/bus-live': _p(_academicStaff, () => const StudentBusLiveScreen()),
+  // Roles from the server's passenger guard.
+  '/teacher/bus-live': _p(
+      {AppRoles.teacher, AppRoles.coordinator, AppRoles.hr},
+      () => const StudentBusLiveScreen()),
 
   // Shared
   '/online-classes': _p(

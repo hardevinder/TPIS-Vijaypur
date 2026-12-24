@@ -2054,7 +2054,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
           _payableHighlightCard(totalPayable, payable),
           const SizedBox(height: 14),
           SizedBox(
-            height: 56,
+            height: 36 + MediaQuery.textScalerOf(context).scale(22),
             child: ListView(
               controller: _chipScrollController,
               scrollDirection: Axis.horizontal,
@@ -2121,7 +2121,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
           ],
           const SizedBox(height: 14),
           SizedBox(
-            height: 108,
+            height: 60 + MediaQuery.textScalerOf(context).scale(54),
             child: Column(
               children: [
                 Expanded(
@@ -2336,27 +2336,22 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         border: Border.all(color: Colors.white.withOpacity(0.18)),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 16, color: Colors.white),
           const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.white,
-              ),
-              overflow: TextOverflow.ellipsis,
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
           const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              style: TextStyle(fontWeight: FontWeight.w900, color: valueColor),
-              overflow: TextOverflow.ellipsis,
-            ),
+          Text(
+            value,
+            style: TextStyle(fontWeight: FontWeight.w900, color: valueColor),
           ),
         ],
       ),

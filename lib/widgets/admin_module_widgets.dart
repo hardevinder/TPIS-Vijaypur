@@ -690,7 +690,8 @@ class _MetricGrid extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: width < 360 ? 1.12 : 1.28,
+            mainAxisExtent:
+                56 + MediaQuery.textScalerOf(context).scale(84),
           ),
           itemBuilder: (context, index) => _MetricCard(metric: metrics[index]),
         );
