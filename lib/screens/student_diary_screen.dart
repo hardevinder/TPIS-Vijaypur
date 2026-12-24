@@ -266,8 +266,8 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     final admissionKey = active ?? '';
     final requestedPage = _historyPage + 1;
     final dateFilter = _historyDate;
-    final switchedStudent = active != null &&
-        loggedIn != null && active != loggedIn;
+    final switchedStudent =
+        active != null && loggedIn != null && active != loggedIn;
     final endpoint = switchedStudent
         ? '$baseUrl/diaries/by-admission/${Uri.encodeComponent(active)}'
         : '$baseUrl/diaries/student/feed/list';
@@ -860,7 +860,8 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
     );
   }
 
-  Widget _buildDiaryCard(Map<String, dynamic> d, int index, {bool history = false}) {
+  Widget _buildDiaryCard(Map<String, dynamic> d, int index,
+      {bool history = false}) {
     final type = _safeStr(d['type']).isEmpty ? 'NOTE' : _safeStr(d['type']);
     final isExpanded = expandedIndex == index;
     final diaryId = _safeStr(d['id']);
@@ -1137,28 +1138,29 @@ class _StudentDiaryScreenState extends State<StudentDiaryScreen>
             if (!_showHistory) _buildTopSummary(),
             if (_showHistory)
               Expanded(child: _buildHistory())
-            else Expanded(
-              child: loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : (error != null)
-                      ? _buildError()
-                      : RefreshIndicator(
-                          onRefresh: () => _fetchDiaries(force: true),
-                          child: diaryList.isEmpty
-                              ? _buildEmpty()
-                              : ListView.builder(
-                                  physics:
-                                      const AlwaysScrollableScrollPhysics(),
-                                  padding:
-                                      const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                                  itemCount: diaryList.length,
-                                  itemBuilder: (context, index) {
-                                    final d = diaryList[index];
-                                    return _buildDiaryCard(d, index);
-                                  },
-                                ),
-                        ),
-            ),
+            else
+              Expanded(
+                child: loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : (error != null)
+                        ? _buildError()
+                        : RefreshIndicator(
+                            onRefresh: () => _fetchDiaries(force: true),
+                            child: diaryList.isEmpty
+                                ? _buildEmpty()
+                                : ListView.builder(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    padding: const EdgeInsets.fromLTRB(
+                                        12, 0, 12, 12),
+                                    itemCount: diaryList.length,
+                                    itemBuilder: (context, index) {
+                                      final d = diaryList[index];
+                                      return _buildDiaryCard(d, index);
+                                    },
+                                  ),
+                          ),
+              ),
           ],
         ),
       ),

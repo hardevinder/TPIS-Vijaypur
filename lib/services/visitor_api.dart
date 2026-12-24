@@ -10,8 +10,7 @@ import 'api_service.dart';
 
 class VisitorApi {
   static Future<String> _token() async {
-    final value =
-        SessionVault.token;
+    final value = SessionVault.token;
     if (value == null || value.trim().isEmpty)
       throw Exception('Please sign in again.');
     return value.trim();

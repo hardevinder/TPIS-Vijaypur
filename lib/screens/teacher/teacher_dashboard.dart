@@ -1355,7 +1355,8 @@ class _TeacherDashboardState extends State<TeacherDashboard> {
       case '/teacher/my-leaves': // ✅ ADD THIS
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const TeacherMyLeaveRequestsScreen()),
+          MaterialPageRoute(
+              builder: (_) => const TeacherMyLeaveRequestsScreen()),
         );
         break;
       case '/teacher/assignments-hub':

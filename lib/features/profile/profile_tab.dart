@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../auth/role_manager.dart';
 import '../../core/design/components.dart';
@@ -7,6 +8,8 @@ import '../../core/design/tokens.dart';
 import '../../core/network/api.dart';
 import '../../core/session/branch_store.dart';
 import '../../core/session/session_controller.dart';
+import '../custom/flow.dart';
+import '../resources/resource_spec.dart';
 import '../security/app_lock.dart';
 import '../shell/switchers.dart';
 
@@ -31,6 +34,45 @@ Future<void> signOutFlow(BuildContext context,
   }
   await SessionController.instance.signOut(remote: !everywhere);
   nav.pushNamedAndRemoveUntil('/login', (_) => false);
+}
+
+/// Roles the server lets change their own record (PUT /users/edit-profile).
+const _mayEdit = {
+  AppRoles.student,
+  AppRoles.teacher,
+  AppRoles.coordinator,
+  AppRoles.admin,
+  AppRoles.superadmin,
+  AppRoles.hr,
+  AppRoles.accounts,
+  AppRoles.transport,
+  AppRoles.driver,
+};
+
+Future<void> editProfile(BuildContext context) async {
+  final s = SessionController.instance;
+  final saved = await openForm(context, title: 'Edit Profile', fields: [
+    textField('name', 'Name', required: true),
+    textField('email', 'E-mail', kind: RKind.email),
+    textField('profilePhoto', 'New photo (optional)',
+        kind: RKind.file(RAccept.image)),
+  ], initial: {
+    'name': s.name,
+    'email': s.email
+  }, onSubmit: (v, files) async {
+    final name = '${v['name']}'.trim(), email = '${v['email'] ?? ''}'.trim();
+    await Api.send('PUT', '/users/edit-profile', body: {
+      'name': name,
+      if (email.isNotEmpty) 'email': email,
+    }, files: [
+      for (final f in files.values) ApiFile('profilePhoto', f.name, f.bytes)
+    ]);
+    final p = await SharedPreferences.getInstance();
+    await p.setString('name', name);
+    if (email.isNotEmpty) await p.setString('email', email);
+    await s.load();
+  });
+  if (saved && context.mounted) toast(context, 'Profile updated');
 }
 
 class ProfileTab extends StatelessWidget {
@@ -82,6 +124,9 @@ class ProfileTab extends StatelessWidget {
                           _Item(Icons.apartment_rounded, 'Switch branch',
                               () => showBranchSwitcher(context),
                               subtitle: b.activeName),
+                        if (_mayEdit.contains(s.role))
+                          _Item(Icons.edit_rounded, 'Edit profile',
+                              () => editProfile(context)),
                         _Item(Icons.settings_rounded, 'Settings',
                             () => go('/settings')),
                         _Item(Icons.key_rounded, 'Change password',

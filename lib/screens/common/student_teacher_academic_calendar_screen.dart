@@ -308,7 +308,8 @@ class _StudentTeacherAcademicCalendarScreenState
             decoration: InputDecoration(
               hintText: 'Search title / remarks',
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
               isDense: true,
             ),
           ),
@@ -323,8 +324,8 @@ class _StudentTeacherAcademicCalendarScreenState
                   decoration: InputDecoration(
                     hintText: 'Session e.g. 2026-27',
                     prefixIcon: const Icon(Icons.school_rounded),
-                    border:
-                        OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16)),
                     isDense: true,
                   ),
                 ),
@@ -401,7 +402,8 @@ class _StudentTeacherAcademicCalendarScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
+                Text(label,
+                    style: const TextStyle(color: _muted, fontSize: 12)),
                 Text(
                   value,
                   style: const TextStyle(
@@ -549,7 +551,8 @@ class _StudentTeacherAcademicCalendarScreenState
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton.icon(
-                      onPressed: _downloading ? null : () => _downloadPdf(calendar),
+                      onPressed:
+                          _downloading ? null : () => _downloadPdf(calendar),
                       icon: _downloading
                           ? const SizedBox(
                               width: 16,
@@ -585,7 +588,8 @@ class _StudentTeacherAcademicCalendarScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(fontSize: 11, color: _muted)),
+                Text(label,
+                    style: const TextStyle(fontSize: 11, color: _muted)),
                 Text(
                   value,
                   overflow: TextOverflow.ellipsis,
@@ -1070,7 +1074,8 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
 
   String _eventRange(AcademicCalendarEventModel event) {
     if (event.date.isNotEmpty) return _prettyDate(event.date);
-    if (event.startDate.isEmpty && event.endDate.isEmpty) return 'Date to be announced';
+    if (event.startDate.isEmpty && event.endDate.isEmpty)
+      return 'Date to be announced';
     if (event.startDate.isEmpty) return _prettyDate(event.endDate);
     if (event.endDate.isEmpty || event.endDate == event.startDate) {
       return _prettyDate(event.startDate);
@@ -1085,13 +1090,16 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
 
   String _noteMonth(AcademicCalendarNoteModel note) {
     final date = DateTime.tryParse(note.sortDate);
-    return date == null ? 'Calendar Note' : DateFormat('MMMM yyyy').format(date);
+    return date == null
+        ? 'Calendar Note'
+        : DateFormat('MMMM yyyy').format(date);
   }
 
   Color _noteColor(String value) {
     final clean = value.trim().replaceFirst('#', '');
     final parsed = int.tryParse(clean, radix: 16);
-    if (parsed == null || (clean.length != 6 && clean.length != 8)) return _primary;
+    if (parsed == null || (clean.length != 6 && clean.length != 8))
+      return _primary;
     return Color(clean.length == 6 ? 0xFF000000 | parsed : parsed);
   }
 
@@ -1275,9 +1283,8 @@ class _CalendarEventsSheetState extends State<_CalendarEventsSheet> {
         final event = _events[index];
         final color = _typeColor(event.type);
         final currentMonth = _monthLabelForEvent(event);
-        final previousMonth = index == 0
-            ? ''
-            : _monthLabelForEvent(_events[index - 1]);
+        final previousMonth =
+            index == 0 ? '' : _monthLabelForEvent(_events[index - 1]);
         final date = _eventDate(event);
 
         return Column(

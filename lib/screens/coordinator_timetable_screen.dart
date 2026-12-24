@@ -448,8 +448,7 @@ class _CoordinatorTimetableScreenState
               crossAxisCount: count,
               crossAxisSpacing: 8,
               mainAxisSpacing: 8,
-              mainAxisExtent:
-                  30 + MediaQuery.textScalerOf(context).scale(48)),
+              mainAxisExtent: 30 + MediaQuery.textScalerOf(context).scale(48)),
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           children: children,

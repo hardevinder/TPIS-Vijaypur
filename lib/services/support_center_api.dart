@@ -22,8 +22,7 @@ class SupportCenterApi {
 
   static Future<String> _token() async {
     final preferences = await SharedPreferences.getInstance();
-    final token =
-        SessionVault.token;
+    final token = SessionVault.token;
     if (token == null || token.trim().isEmpty) {
       throw const SupportCenterApiException(
         'Your login session has expired.',

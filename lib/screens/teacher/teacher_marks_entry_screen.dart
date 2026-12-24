@@ -349,7 +349,8 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
           if (!_students.any((student) => '${student['id']}' == studentId)) {
             continue;
           }
-          final values = row['values'] is List ? row['values'] as List : const [];
+          final values =
+              row['values'] is List ? row['values'] as List : const [];
           for (final rawValue in values.whereType<Map>()) {
             final value = Map<String, dynamic>.from(rawValue);
             final componentId = '${value['component_id'] ?? ''}';
@@ -367,9 +368,10 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
               _attendance[key] = attendance;
               final controller = _marksControllers[key];
               if (controller != null) {
-                controller.text = attendance == 'P' && value['marks_obtained'] != null
-                    ? '${value['marks_obtained']}'
-                    : '';
+                controller.text =
+                    attendance == 'P' && value['marks_obtained'] != null
+                        ? '${value['marks_obtained']}'
+                        : '';
               }
             }
             valuesApplied++;
@@ -383,7 +385,10 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
           ? (result['unmatched_rows'] as List).length
           : 0;
       final warnings = result['warnings'] is List
-          ? (result['warnings'] as List).map((e) => '$e').where((e) => e.trim().isNotEmpty).toList()
+          ? (result['warnings'] as List)
+              .map((e) => '$e')
+              .where((e) => e.trim().isNotEmpty)
+              .toList()
           : <String>[];
 
       if (!mounted) return;
@@ -402,7 +407,8 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$matched student(s) matched • $valuesApplied value(s) filled.'),
+                Text(
+                    '$matched student(s) matched • $valuesApplied value(s) filled.'),
                 if (review > 0) Text('$review matched row(s) need review.'),
                 if (unmatched > 0)
                   Text('$unmatched row(s) could not be matched automatically.'),
@@ -578,7 +584,8 @@ class _TeacherMarksEntryScreenState extends State<TeacherMarksEntryScreen> {
                       padding: EdgeInsets.only(top: 6, bottom: 12),
                       child: Text(
                         'Direct scan only. AI fills a draft; review every value before Save.',
-                        style: TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                        style:
+                            TextStyle(color: Color(0xFF64748B), fontSize: 12),
                       ),
                     ),
                     ..._students.map(_studentMarksCard),

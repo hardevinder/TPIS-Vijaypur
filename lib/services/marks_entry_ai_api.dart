@@ -41,7 +41,8 @@ class MarksEntryAiApi {
     request.headers.addAll(await _headers());
     request.fields['exam_schedule_id'] = '$examScheduleId';
     request.fields['selected_component_ids'] = jsonEncode(selectedComponentIds);
-    request.files.add(await http.MultipartFile.fromPath('marks_document', path));
+    request.files
+        .add(await http.MultipartFile.fromPath('marks_document', path));
 
     final response = await http.Response.fromStream(
       await request.send().timeout(const Duration(seconds: 180)),
@@ -50,9 +51,8 @@ class MarksEntryAiApi {
       throw Exception(_error(response.body, 'Could not analyze marks sheet.'));
     }
     final decoded = jsonDecode(response.body);
-    final data = decoded is Map && decoded['data'] is Map
-        ? decoded['data']
-        : decoded;
+    final data =
+        decoded is Map && decoded['data'] is Map ? decoded['data'] : decoded;
     return Map<String, dynamic>.from(data as Map);
   }
 }

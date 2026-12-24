@@ -586,10 +586,7 @@ class _ActivityPeopleState extends FlowState<ActivityPeoplePage> {
                 ? '${J.truthy(p[f.key])}'
                 : J.str(p, f.key) ?? ''
         },
-        onSubmit: (v, _) => Api.patch('$_path/${p['id']}', {
-              for (final e in v.entries)
-                if (e.value != null) e.key: e.value
-            }))) {
+        onSubmit: (v, _) => Api.patch('$_path/${p['id']}', v))) {
       await run(init);
     }
   }

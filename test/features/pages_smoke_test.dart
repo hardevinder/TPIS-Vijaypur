@@ -18,6 +18,8 @@ import 'package:studentapp_new/core/session/session_vault.dart';
 import 'package:studentapp_new/features/custom/custom_routes.dart';
 import 'package:studentapp_new/features/resources/resource_spec.dart';
 import 'package:studentapp_new/features/shell/app_router.dart';
+import 'package:studentapp_new/features/shell/module_groups.dart';
+import 'package:studentapp_new/features/shell/module_item.dart';
 import 'package:studentapp_new/features/shell/native_routes.dart';
 
 const _row = {
@@ -159,6 +161,9 @@ void main() {
                               if (m.route == r.key) m.title,
                           ResourceCatalog.byRoute[r.key]?.spec.title,
                         ].nonNulls.firstOrNull,
+                        'module':
+                            ModuleGroup.of(ModuleItem('', r.key, Icons.abc))
+                                .label,
                         'calls': calls.toList()..sort(),
                       })}\n',
                   mode: FileMode.append);

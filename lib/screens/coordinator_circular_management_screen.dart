@@ -986,8 +986,7 @@ class _CoordinatorCircularManagementScreenState
 
   Future<String> _token() async {
     final prefs = await SharedPreferences.getInstance();
-    return (SessionVault.token ?? '')
-        .trim();
+    return (SessionVault.token ?? '').trim();
   }
 
   bool _ok(int statusCode) => statusCode >= 200 && statusCode < 300;

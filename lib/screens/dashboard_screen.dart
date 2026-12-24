@@ -1715,8 +1715,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             crossAxisCount: crossAxisCount,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            mainAxisExtent:
-                72 + MediaQuery.textScalerOf(context).scale(60),
+            mainAxisExtent: 72 + MediaQuery.textScalerOf(context).scale(60),
           ),
           itemBuilder: (context, index) => _statCard(items[index]),
         );

@@ -41,7 +41,13 @@ class MarkAttendanceScreen extends StatefulWidget {
 }
 
 class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
-  final List<String> statuses = ['present', 'absent', 'late', 'leave', 'halfday'];
+  final List<String> statuses = [
+    'present',
+    'absent',
+    'late',
+    'leave',
+    'halfday'
+  ];
   List<Student> students = [];
   Map<int, String> attendance = {};
   List<dynamic> holidays = [];
@@ -377,9 +383,9 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     }
   }
 
-  String _statusLabel(String status) =>
-      status == 'halfday' ? 'Half Day' :
-      '${status[0].toUpperCase()}${status.substring(1)}';
+  String _statusLabel(String status) => status == 'halfday'
+      ? 'Half Day'
+      : '${status[0].toUpperCase()}${status.substring(1)}';
 
   Color _statusColorStr(String status) {
     switch (status) {
@@ -506,7 +512,9 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                     children: statuses.map((status) {
                       final selected = stStatus == status;
                       return ChoiceChip(
-                        label: Text(status == 'halfday' ? 'HALF DAY' : status.toUpperCase()),
+                        label: Text(status == 'halfday'
+                            ? 'HALF DAY'
+                            : status.toUpperCase()),
                         selected: selected,
                         onSelected: (_) => _onStatusChange(s.id, status),
                         selectedColor:
@@ -686,8 +694,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height:
-                      70 + MediaQuery.textScalerOf(context).scale(74),
+                  height: 70 + MediaQuery.textScalerOf(context).scale(74),
                   child: _pageController == null
                       ? const Center(child: CircularProgressIndicator())
                       : PageView.builder(
