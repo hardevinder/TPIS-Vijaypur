@@ -1,4 +1,4 @@
-# Release notes: 1.0.71 (not published)
+# Release notes: 1.1.0 (not published)
 
 **New**
 - New home, modules, search, tasks and profile tabs for all 19 roles, with favourites and recent pages

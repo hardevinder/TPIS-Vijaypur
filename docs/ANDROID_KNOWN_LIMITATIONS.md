@@ -1,7 +1,7 @@
 # Android known limitations
 
 **Not tested**
-- No physical phone. No live server, real account or real school data.
+- On a physical phone, only installing and opening the app was checked. No live server, real account or real school data.
 - Real push delivery, live chat socket, fingerprint prompt, camera scanning, GPS tracking for drivers, and online payment.
 - Speed, memory and battery were not measured.
 - TalkBack was not used; labels were read from the emulator's accessibility tree.
@@ -18,4 +18,4 @@
 - When a request is refused (403/404), some older screens show an empty page without saying why. Server and connection failures are always announced.
 - Older screens still have their own look inside the new shell, and account for most of the 71 analyzer warnings.
 - Changes cannot be made offline.
-- The version is set in Gradle (1.0.71, code 71); `pubspec.yaml` still says 1.0.70+70.
+- The version is set in `android/app/build.gradle.kts` and repeated in `pubspec.yaml` (both 1.1.0, code 72). Change both together.

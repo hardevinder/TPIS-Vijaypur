@@ -6,7 +6,7 @@ Date: 24 December 2026. Flutter 3.35.7, Dart 3.9.2.
 |---|---|---|
 | Automated tests with mock answers | Yes | 1,113 passed, 0 failed |
 | Emulator against a local mock server | Yes | See below |
-| Real phone | **No** | — |
+| Real phone | Opening only | Installs and shows the sign-in page |
 | Live server | **No**, on purpose | — |
 
 ## Automated
@@ -39,7 +39,9 @@ Safety cases, clubs, scholarships, working days and syllabus teachers were opene
 | File | Result |
 |---|---|
 | `build/app/outputs/flutter-apk/app-debug.apk` | Built, 236 MB |
-| `build/app/outputs/flutter-apk/app-release.apk` | Built, 118 MB (three processor types in one file), signed with the existing key |
-| `build/app/outputs/bundle/release/app-release.aab` | Built, 84 MB |
+| `build/app/outputs/flutter-apk/app-release.apk` | Built as 1.1.0 (72), 118 MB (three processor types in one file), signed with the existing key |
+| `build/app/outputs/bundle/release/app-release.aab` | Built as 1.1.0 (72), 84 MB |
 
 The release APK was started on the emulator with networking off, so that it could not reach the live server. It opens the sign-in page without errors. Nothing beyond sign-in was tested in the release build.
+
+On 24 December 2026 the 1.1.0 release APK was also installed on a real Xiaomi phone with Android 15. It opened to the sign-in page. Nothing beyond sign-in was tested on the phone.
