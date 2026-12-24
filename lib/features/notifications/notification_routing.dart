@@ -108,7 +108,7 @@ const _rules =
   ),
   (
     {'invigilationdutiesscreen'},
-    {'examinvigilationduty'},
+    {'examinvigilationduty', 'examdutyrequest', 'examdutyexchange'},
     '/teacher/invigilation-duties',
     null,
     NotificationCategory.examinations

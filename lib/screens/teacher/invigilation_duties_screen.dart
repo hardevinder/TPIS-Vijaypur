@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../features/custom/duty.dart';
 import '../../services/exam_seating_api.dart';
 import '../../widgets/teacher_drawer_menu.dart';
 import 'invigilation_room_attendance_screen.dart';
@@ -40,6 +41,11 @@ class _InvigilationDutiesScreenState extends State<InvigilationDutiesScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _open(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) await _load();
   }
 
   String _date(dynamic raw) {
@@ -149,7 +155,12 @@ class _InvigilationDutiesScreenState extends State<InvigilationDutiesScreen> {
                     Icons.badge_outlined, 'Duty', duty['duty_role'] ?? 'main'),
               ],
             ),
-            const SizedBox(height: 16),
+            if (status != 'declined')
+              TextButton.icon(
+                  onPressed: () => _open(DutyDetailPage('${duty['id']}')),
+                  icon: const Icon(Icons.badge_outlined),
+                  label: const Text('Check in, letter and requests')),
+            const SizedBox(height: 8),
             Row(
               children: [
                 if (status == 'assigned') ...[
@@ -210,7 +221,14 @@ class _InvigilationDutiesScreenState extends State<InvigilationDutiesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('My Invigilation Duties'), actions: [
-        IconButton(onPressed: _load, icon: const Icon(Icons.refresh))
+        IconButton(
+            tooltip: 'Exchange and replacement requests',
+            onPressed: () => _open(const DutyRequestsPage()),
+            icon: const Icon(Icons.swap_horiz_rounded)),
+        IconButton(
+            tooltip: 'Refresh',
+            onPressed: _load,
+            icon: const Icon(Icons.refresh))
       ]),
       drawer: const TeacherDrawerMenu(),
       body: _loading
