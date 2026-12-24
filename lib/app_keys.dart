@@ -1,3 +1,4 @@
+import 'core/network/load_failures.dart';
 import 'package:flutter/material.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -9,6 +10,7 @@ final ValueNotifier<String?> currentRouteName = ValueNotifier<String?>(null);
 class RouteNameObserver extends NavigatorObserver {
   void _set(Route<dynamic>? route) {
     if (route is! PageRoute) return;
+    LoadFailures.clear();
     final name = route.settings.name;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       currentRouteName.value = name;

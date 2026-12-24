@@ -1352,6 +1352,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
     return Scaffold(
       appBar: AppBar(
         title: const Text('Attendance'),
+        foregroundColor: Colors.white,
         backgroundColor: kBrand,
         elevation: 0,
       ),

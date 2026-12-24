@@ -1260,6 +1260,7 @@ class _TeacherMessagesScreenState extends State<TeacherMessagesScreen> {
       appBar: AppBar(
         elevation: 0,
         title: const Text('Teacher Messages'),
+        foregroundColor: Colors.white,
         backgroundColor: const Color(0xFF2563EB),
         actions: [
           IconButton(
@@ -1726,6 +1727,7 @@ class _TeacherMessageThreadScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF6F9FF),
       appBar: AppBar(
+        foregroundColor: Colors.white,
         backgroundColor: color,
         elevation: 0,
         title: Text(thread?.subject ?? 'Message'),

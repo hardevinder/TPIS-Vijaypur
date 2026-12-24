@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:studentapp_new/constants/constants.dart';
 import 'package:studentapp_new/core/network/app_http_client.dart';
+import 'package:studentapp_new/core/network/load_failures.dart';
 import 'package:studentapp_new/core/network/offline_cache.dart';
 import 'package:studentapp_new/core/session/branch_store.dart';
 
@@ -66,6 +67,20 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(ended, 1);
     await sub.cancel();
+  });
+
+  test('failed reads are reported until they succeed', () async {
+    LoadFailures.clear();
+    Future<void> get(String path, int status) =>
+        AppHttpClient(MockClient((_) async => http.Response('{}', status)))
+            .get(api(path), headers: auth);
+    await get('/a', 403);
+    expect(LoadFailures.any.value, isFalse);
+    await get('/a', 502);
+    await get('/b', 200);
+    expect(LoadFailures.any.value, isTrue);
+    await get('/a', 200);
+    expect(LoadFailures.any.value, isFalse);
   });
 
   group('offline', () {

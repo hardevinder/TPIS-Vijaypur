@@ -541,6 +541,7 @@ class _LeavePageState extends State<LeavePage> {
 
     return Scaffold(
       appBar: AppBar(
+        foregroundColor: Colors.white,
         backgroundColor: Colors.deepPurple,
         title: const Text("Leave Requests",
             style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),

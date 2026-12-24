@@ -6,6 +6,7 @@ import 'package:http/io_client.dart';
 
 import '../../constants/constants.dart';
 import '../session/branch_store.dart';
+import 'load_failures.dart';
 import 'offline_cache.dart';
 
 /// Raised (once per session) when the server rejects the signed-in user's token.
@@ -22,6 +23,7 @@ class SessionEvents {
 /// - the active branch (`X-Branch-Id`), exactly as the web client does,
 /// - a default timeout for requests that set none,
 /// - global handling of an expired session (401 on an authenticated request),
+/// - a record of failed reads, so no page can pass a failure off as "empty",
 /// - debug logging without query strings, bodies or tokens.
 ///
 /// It never retries: a request whose outcome is unknown (for example a fee
@@ -64,14 +66,23 @@ class AppHttpClient extends http.BaseClient {
       response = await _inner.send(request).timeout(limit);
     } catch (e) {
       final saved = cacheKey == null ? null : await OfflineCache.get(cacheKey);
-      if (saved == null) rethrow;
+      if (saved == null) {
+        if (isApi) {
+          LoadFailures.note(request.method, request.url, failed: true);
+        }
+        rethrow;
+      }
       OfflineCache.showingSaved.value = saved.$1;
       return http.StreamedResponse(Stream.value(saved.$2), 200,
           contentLength: saved.$2.length,
           request: request,
           headers: const {'content-type': 'application/json; charset=utf-8'});
     }
-    if (isApi) OfflineCache.showingSaved.value = null;
+    if (isApi) {
+      OfflineCache.showingSaved.value = null;
+      LoadFailures.note(request.method, request.url,
+          failed: response.statusCode >= 500);
+    }
     if (cacheKey != null && response.statusCode == 200) {
       final bytes = await response.stream.toBytes();
       await OfflineCache.put(cacheKey, bytes);

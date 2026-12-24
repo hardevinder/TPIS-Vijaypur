@@ -12,6 +12,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studentapp_new/auth/role_manager.dart';
 import 'package:studentapp_new/core/design/theme.dart';
+import 'package:studentapp_new/core/network/load_failures.dart';
 import 'package:studentapp_new/core/session/realtime_hub.dart';
 import 'package:studentapp_new/core/session/session_vault.dart';
 import 'package:studentapp_new/features/custom/custom_routes.dart';
@@ -69,10 +70,20 @@ Future<void> _loadRoboto() async {
   }
 }
 
+/// Wording a page uses to say that loading failed.
+final _failure = RegExp(
+    r'broken|again|retry|could ?n.t|could not|unable|cannot|fail|error|wrong|problem|500',
+    caseSensitive: false);
+
+bool _saysFailed(WidgetTester t) => t
+    .widgetList<RichText>(find.byType(RichText, skipOffstage: false))
+    .any((w) => _failure.hasMatch(w.text.toPlainText()));
+
 void main() {
   setUpAll(_loadRoboto);
 
   setUp(() {
+    LoadFailures.clear();
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
     SessionVault.debugSetToken('test-token');
@@ -101,6 +112,7 @@ void main() {
           tester.view.physicalSize = const Size(1080, 2280);
           tester.view.devicePixelRatio = 3;
           addTearDown(tester.view.reset);
+          var asked = false;
           await http.runWithClient(() async {
             final page = AppRouter.resolve(r.key, r.value);
             expect(page, isNotNull, reason: '${r.value} ${r.key}');
@@ -112,16 +124,32 @@ void main() {
                 builder: (context, child) => MediaQuery(
                     data: MediaQuery.of(context)
                         .copyWith(textScaler: const TextScaler.linear(1.3)),
-                    child: child!),
+                    child: Column(children: [
+                      Expanded(child: child!),
+                      const LoadFailureBanner()
+                    ])),
                 home: page!(r.value, const {})));
+            var said = false;
             for (var i = 0; i < 6; i++) {
               await tester.pump(const Duration(milliseconds: 300));
+              said = said || _saysFailed(tester);
+            }
+            // An empty list must not be shown in place of a failure.
+            if (body.key == 'server error' && asked) {
+              expect(said, isTrue, reason: 'SILENT ${r.key}');
             }
             // Chat keeps the shared connection open after leaving the page.
             RealtimeHub.instance.disconnect();
             await tester.pumpWidget(const SizedBox());
             await tester.pump(const Duration(seconds: 60));
-          }, () => MockClient((q) async => body.value(q)));
+          },
+              () => MockClient((q) async {
+                    asked = asked || q.method == 'GET';
+                    final r = body.value(q);
+                    LoadFailures.note(q.method, q.url,
+                        failed: r.statusCode >= 500);
+                    return r;
+                  }));
         });
       }
     });

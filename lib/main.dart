@@ -14,6 +14,7 @@ import 'constants/constants.dart';
 import 'core/design/components.dart';
 import 'core/design/theme.dart';
 import 'core/network/app_http_client.dart';
+import 'core/network/load_failures.dart';
 import 'core/network/offline_cache.dart';
 import 'core/session/realtime_hub.dart';
 import 'core/session/session_controller.dart';
@@ -128,11 +129,15 @@ class StudentApp extends StatelessWidget {
             initialRoute: initialRoute,
             onGenerateRoute: AppRouter.onGenerate,
             onGenerateInitialRoutes: _initialRoutes,
-            builder: (context, child) => AppLockGate(
-                child: Column(children: [
-              Expanded(child: child ?? const SizedBox.shrink()),
-              const _SavedDataBanner(),
-            ])),
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBars(Theme.of(context).brightness),
+              child: AppLockGate(
+                  child: Column(children: [
+                Expanded(child: child ?? const SizedBox.shrink()),
+                const LoadFailureBanner(),
+                const _SavedDataBanner(),
+              ])),
+            ),
           ),
         ),
       );
@@ -157,19 +162,6 @@ class _SavedDataBanner extends StatelessWidget {
         valueListenable: OfflineCache.showingSaved,
         builder: (context, at, _) => at == null
             ? const SizedBox.shrink()
-            : Material(
-                color: const Color(0xFF7A4B00),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Center(
-                      child: Text(
-                          'No connection. Showing data saved ${J.dayTime(at)}.',
-                          style: const TextStyle(color: Colors.white)),
-                    ),
-                  ),
-                ),
-              ),
+            : NoticeBar('No connection. Showing data saved ${J.dayTime(at)}.'),
       );
 }

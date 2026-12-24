@@ -315,6 +315,7 @@ class _ChatListState extends State<ChatListPage> {
           backgroundColor: context.tpis.success,
           smallSize: 12,
           alignment: Alignment.bottomRight,
+          offset: const Offset(-12, -12),
           child: t['isGroup'] == true
               ? const CircleAvatar(child: Icon(Icons.groups_rounded))
               : Monogram(name)),

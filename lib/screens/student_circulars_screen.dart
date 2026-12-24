@@ -450,6 +450,7 @@ class _StudentCircularsScreenState extends State<StudentCircularsScreen> {
       appBar: AppBar(
         title: const Text('Student Circulars'),
         elevation: 0,
+        foregroundColor: Colors.white,
         backgroundColor: const Color(0xFF1F7AE0),
         actions: [
           IconButton(

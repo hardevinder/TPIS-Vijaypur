@@ -4,6 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tokens.dart';
 
+/// Transparent system bars whose icons stay readable. [header] is the
+/// brightness behind the status bar when it differs from the page.
+SystemUiOverlayStyle systemBars(Brightness page, {Brightness? header}) {
+  Brightness icons(Brightness b) =>
+      b == Brightness.dark ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarBrightness: header ?? page,
+    statusBarIconBrightness: icons(header ?? page),
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons(page),
+    systemNavigationBarContrastEnforced: false,
+  );
+}
+
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final c = dark ? TpisColors.dark : TpisColors.light;
@@ -51,12 +66,8 @@ ThemeData buildTheme(Brightness brightness) {
       centerTitle: false,
       elevation: 0,
       scrolledUnderElevation: 1,
-      titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
-      systemOverlayStyle:
-          (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
-              .copyWith(
-                  statusBarColor: Colors.transparent,
-                  systemNavigationBarColor: Colors.transparent),
+      // Title and status icon colours are left to AppBar, which derives them
+      // from each bar's own colours.
     ),
     cardTheme: CardThemeData(
         color: c.card,

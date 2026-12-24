@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../auth/role_manager.dart';
+import '../../core/design/theme.dart';
 import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/network/api.dart';
@@ -207,73 +209,77 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SessionController.instance;
-    return Container(
-      decoration: BoxDecoration(
-          gradient: roleGradient(role),
-          borderRadius:
-              const BorderRadius.vertical(bottom: Radius.circular(Corner.l))),
-      padding: EdgeInsets.fromLTRB(Space.gutter,
-          MediaQuery.paddingOf(context).top + Space.m, Space.s, Space.l),
-      child: Readable(
-        maxWidth: 1100,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Image.asset(Brand.logo,
-                width: 44, height: 44, semanticLabel: Brand.school),
-            const SizedBox(width: Space.m),
-            Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_greeting(DateTime.now().hour),
-                        style: const TextStyle(color: Colors.white70)),
-                    Text(s.name.isEmpty ? 'Welcome' : s.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.titleLarge
-                            ?.copyWith(color: Colors.white)),
-                  ]),
-            ),
-            ListenableBuilder(
-              listenable: NotificationStore.instance,
-              builder: (context, _) {
-                final n = NotificationStore.instance.unread;
-                return IconButton(
-                    tooltip:
-                        n > 0 ? 'Notifications, $n unread' : 'Notifications',
-                    color: Colors.white,
-                    onPressed: () =>
-                        Navigator.pushNamed(context, '/notifications'),
-                    icon: Badge(
-                        isLabelVisible: n > 0,
-                        label: Text(n > 99 ? '99+' : '$n'),
-                        child: const Icon(Icons.notifications_rounded)));
-              },
-            ),
-          ]),
-          const SizedBox(height: Space.m),
-          Wrap(spacing: Space.s, runSpacing: Space.s, children: [
-            _Chip(
-                icon: AppRoles.icon(role),
-                label: AppRoles.label(role),
-                onTap: s.supportedRoles.length > 1
-                    ? () => showRoleSwitcher(context)
-                    : null),
-            ListenableBuilder(
-                listenable: BranchStore.instance,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: systemBars(Theme.of(context).brightness, header: Brightness.dark),
+      child: Container(
+        decoration: BoxDecoration(
+            gradient: roleGradient(role),
+            borderRadius:
+                const BorderRadius.vertical(bottom: Radius.circular(Corner.l))),
+        padding: EdgeInsets.fromLTRB(Space.gutter,
+            MediaQuery.paddingOf(context).top + Space.m, Space.s, Space.l),
+        child: Readable(
+          maxWidth: 1100,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Image.asset(Brand.logo,
+                  width: 44, height: 44, semanticLabel: Brand.school),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_greeting(DateTime.now().hour),
+                          style: const TextStyle(color: Colors.white70)),
+                      Text(s.name.isEmpty ? 'Welcome' : s.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.titleLarge
+                              ?.copyWith(color: Colors.white)),
+                    ]),
+              ),
+              ListenableBuilder(
+                listenable: NotificationStore.instance,
                 builder: (context, _) {
-                  final b = BranchStore.instance;
-                  return b.activeName.isEmpty
-                      ? const SizedBox.shrink()
-                      : _Chip(
-                          icon: Icons.apartment_rounded,
-                          label: b.activeName,
-                          onTap: b.canSwitch
-                              ? () => showBranchSwitcher(context)
-                              : null);
-                }),
+                  final n = NotificationStore.instance.unread;
+                  return IconButton(
+                      tooltip:
+                          n > 0 ? 'Notifications, $n unread' : 'Notifications',
+                      color: Colors.white,
+                      onPressed: () =>
+                          Navigator.pushNamed(context, '/notifications'),
+                      icon: Badge(
+                          isLabelVisible: n > 0,
+                          label: Text(n > 99 ? '99+' : '$n'),
+                          child: const Icon(Icons.notifications_rounded)));
+                },
+              ),
+            ]),
+            const SizedBox(height: Space.m),
+            Wrap(spacing: Space.s, runSpacing: Space.s, children: [
+              _Chip(
+                  icon: AppRoles.icon(role),
+                  label: AppRoles.label(role),
+                  onTap: s.supportedRoles.length > 1
+                      ? () => showRoleSwitcher(context)
+                      : null),
+              ListenableBuilder(
+                  listenable: BranchStore.instance,
+                  builder: (context, _) {
+                    final b = BranchStore.instance;
+                    return b.activeName.isEmpty
+                        ? const SizedBox.shrink()
+                        : _Chip(
+                            icon: Icons.apartment_rounded,
+                            label: b.activeName,
+                            onTap: b.canSwitch
+                                ? () => showBranchSwitcher(context)
+                                : null);
+                  }),
+            ]),
           ]),
-        ]),
+        ),
       ),
     );
   }

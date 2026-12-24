@@ -382,6 +382,7 @@ class _StudentMessagesScreenState extends State<StudentMessagesScreen> {
       appBar: AppBar(
         elevation: 0,
         title: const Text('Messages'),
+        foregroundColor: Colors.white,
         backgroundColor: const Color(0xFF1F7AE0),
         actions: [
           IconButton(
@@ -891,6 +892,7 @@ class _StudentMessageThreadScreenState
     return Scaffold(
       backgroundColor: const Color(0xFFF6F9FF),
       appBar: AppBar(
+        foregroundColor: Colors.white,
         backgroundColor: color,
         elevation: 0,
         title: Text(thread?.subject ?? 'Message'),
