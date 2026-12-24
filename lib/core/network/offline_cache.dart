@@ -19,7 +19,7 @@ class OfflineCache {
     '/diaries/student/feed',
     '/academic-calendar',
     '/exam-schedules',
-    '/api/learning-resources',
+    '/learning-resources/my',
     '/attendance/student/me',
   ];
   static const _maxBytes = 1024 * 1024;

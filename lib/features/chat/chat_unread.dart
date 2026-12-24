@@ -43,7 +43,7 @@ class ChatUnread extends ValueNotifier<int> {
           0,
           (a, t) =>
               a +
-              (J.truthy(J.raw(t, 'archived|prefs.archived'))
+              (t['archivedAt'] != null || t['mutedUntil'] != null
                   ? 0
                   : J.integer(t, 'unreadCount|unread_count|unread')));
     } on ApiException {

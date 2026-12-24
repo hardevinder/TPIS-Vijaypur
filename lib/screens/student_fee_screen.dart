@@ -1100,7 +1100,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       );
 
       if (res.statusCode != 200) {
-        debugPrint('Create order failed: ${res.statusCode} ${res.body}');
+        debugPrint('Create order failed: ${res.statusCode}');
         String msg = 'Failed to create payment order';
         try {
           final errJson = jsonDecode(res.body);

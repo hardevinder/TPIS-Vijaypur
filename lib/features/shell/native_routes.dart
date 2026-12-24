@@ -46,7 +46,7 @@ import '../../screens/leave_page.dart';
 import '../../screens/library_screen.dart';
 import '../../screens/my_visitors_screen.dart';
 import '../../screens/online_classes_screen.dart';
-import '../../screens/school_chat_screen.dart';
+import '../chat/chat_page.dart';
 import '../../screens/student/student_answer_script_status_screen.dart';
 import '../../screens/student/student_bus_live_screen.dart';
 import '../../screens/student/student_date_sheet_screen.dart';
@@ -311,7 +311,7 @@ final Map<String, AppPage> nativePages = {
       () => const ActionInboxScreen()),
   '/school-chat': AppPage(
       everyMobileRole,
-      (_, a) => SchoolChatScreen(
+      (_, a) => ChatListPage(
           openThreadId:
               int.tryParse(_id(a, const ['threadId', 'thread_id']) ?? ''))),
   '/change-password': _p(everyMobileRole, () => const ChangePasswordScreen()),
@@ -423,6 +423,9 @@ const Map<String, List<ModuleItem>> androidExtras = {
     ModuleItem('Exam Command Centre', '/exam-command-centre',
         Icons.monitor_heart_rounded),
     ..._newCoordinator,
+    _student360,
+    ModuleItem('Exam Command Centre', '/exam-command-centre',
+        Icons.monitor_heart_rounded),
   ],
   AppRoles.accounts: [
     ModuleItem('Collection Report & Receipts', '/accounts/day-collection',
@@ -442,14 +445,21 @@ const Map<String, List<ModuleItem>> androidExtras = {
     ModuleItem('Exam Command Centre', '/exam-command-centre',
         Icons.monitor_heart_rounded),
   ],
-  AppRoles.superadmin: _adminExtras,
+  AppRoles.superadmin: [
+    ..._adminExtras,
+    ModuleItem('Access Control', '/access-control', Icons.security_rounded),
+  ],
   AppRoles.admin: _adminExtras,
   AppRoles.principal: [
     ModuleItem('Exam Command Centre', '/exam-command-centre',
         Icons.monitor_heart_rounded),
-    ..._financeExtras,
+    ModuleItem('Chat Moderation', '/chat-moderation', Icons.gpp_maybe_rounded),
+    _student360,
   ],
 };
+
+const _student360 =
+    ModuleItem('Student 360', '/student-360', Icons.person_search_rounded);
 
 const _teacherExtras = [
   ModuleItem('Digital Diary', '/teacher/diary', Icons.menu_book_rounded),
@@ -474,7 +484,7 @@ const _adminExtras = [
   ModuleItem(
       'Defaulter Report', '/accounts/fee-due', Icons.assignment_late_rounded),
   ModuleItem('Employee Directory', '/hr/employees', Icons.groups_rounded),
-  ModuleItem('Access Control', '/access-control', Icons.security_rounded),
+  _student360,
   ModuleItem('Chat Moderation', '/chat-moderation', Icons.gpp_maybe_rounded),
   ModuleItem('Exam Command Centre', '/exam-command-centre',
       Icons.monitor_heart_rounded),
@@ -487,5 +497,6 @@ const commonExtras = [
   ModuleItem('Notifications', '/notifications', Icons.notifications_rounded),
   ModuleItem('Change Password', '/change-password', Icons.key_rounded),
   ModuleItem('Help & Support', '/support', Icons.contact_support_rounded),
+  ModuleItem('Help', '/help', Icons.help_outline_rounded),
   ModuleItem('Settings', '/settings', Icons.settings_rounded),
 ];

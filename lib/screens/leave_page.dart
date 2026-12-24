@@ -108,7 +108,6 @@ class _LeavePageState extends State<LeavePage> {
       ).timeout(const Duration(milliseconds: Constants.apiTimeoutMs));
 
       debugPrint("📥 GET $uri -> ${response.statusCode}");
-      debugPrint("📥 BODY: ${response.body}");
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
@@ -183,7 +182,6 @@ class _LeavePageState extends State<LeavePage> {
           .timeout(const Duration(milliseconds: Constants.apiTimeoutMs));
 
       debugPrint("📥 POST RESP ${response.statusCode}");
-      debugPrint("📥 POST BODY: ${response.body}");
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         _toast("✅ Leave request submitted");

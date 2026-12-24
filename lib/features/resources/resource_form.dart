@@ -7,6 +7,7 @@ import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/network/api.dart';
 import '../../core/util/json.dart';
+import '../../core/widgets/scan_page.dart';
 import 'resource_api.dart';
 import 'resource_spec.dart';
 
@@ -272,6 +273,8 @@ class _TextInput extends StatefulWidget {
 class _TextInputState extends State<_TextInput> {
   late final _c = TextEditingController(text: widget.value);
   bool _hidden = true;
+  static final _scannable =
+      RegExp('barcode|isbn|accession', caseSensitive: false);
 
   @override
   void didUpdateWidget(_TextInput old) {
@@ -320,7 +323,17 @@ class _TextInputState extends State<_TextInput> {
                       ? Icons.visibility_rounded
                       : Icons.visibility_off_rounded),
                   onPressed: () => setState(() => _hidden = !_hidden))
-              : null),
+              : _scannable.hasMatch(widget.label)
+                  ? IconButton(
+                      tooltip: 'Scan code',
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                      onPressed: () async {
+                        final code = await scanCode(context);
+                        if (code == null || !mounted) return;
+                        _c.text = code;
+                        widget.onChanged(code);
+                      })
+                  : null),
       onChanged: widget.onChanged,
     );
   }

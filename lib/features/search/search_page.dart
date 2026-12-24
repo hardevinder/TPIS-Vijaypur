@@ -9,6 +9,7 @@ import '../../core/network/api.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/util/json.dart';
 import '../../core/widgets/document_viewer.dart';
+import '../../core/widgets/scan_page.dart';
 import '../shell/app_router.dart';
 import '../shell/module_groups.dart';
 
@@ -93,7 +94,17 @@ class _SearchPageState extends State<SearchPage> {
                     : 'Search people, records and modules',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _q.isEmpty
-                    ? null
+                    ? _role == AppRoles.student
+                        ? null
+                        : IconButton(
+                            tooltip: 'Scan a barcode or QR code',
+                            icon: const Icon(Icons.qr_code_scanner_rounded),
+                            onPressed: () async {
+                              final code = await scanCode(context);
+                              if (code == null || !mounted) return;
+                              _c.text = code;
+                              _changed();
+                            })
                     : IconButton(
                         tooltip: 'Clear search',
                         icon: const Icon(Icons.close_rounded),

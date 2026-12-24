@@ -56,8 +56,13 @@ Future<void> openRemoteDocument(BuildContext context, String path,
     if (context.mounted) toast(context, friendlyError(error!), error: true);
     return;
   }
-  final ext = sniffExtension(data, fallbackExtension);
-  final file = await writeTempFile(data, title, ext);
+  await showDocument(nav, data, title: title, fallback: fallbackExtension);
+}
+
+/// Shows bytes that are already in memory.
+Future<void> showDocument(NavigatorState nav, Uint8List data,
+    {required String title, String fallback = 'pdf'}) async {
+  final file = await writeTempFile(data, title, sniffExtension(data, fallback));
   nav.push(MaterialPageRoute(
       settings: const RouteSettings(name: '/document'),
       builder: (_) => DocumentViewer(file: file, title: title)));

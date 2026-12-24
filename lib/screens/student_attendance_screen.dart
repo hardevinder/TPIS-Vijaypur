@@ -125,7 +125,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
           selectedStudent ??= list.isNotEmpty ? list.first : null;
         });
       } else {
-        debugPrint('students fetch ${res.statusCode}: ${res.body}');
+        debugPrint('students fetch ${res.statusCode}');
       }
     } catch (e) {
       debugPrint('students fetch error: $e');
@@ -256,7 +256,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
           if (classLocal != null) studentClassId = classLocal;
         });
       } else {
-        debugPrint('attendance fetch returned ${res.statusCode}: ${res.body}');
+        debugPrint('attendance fetch returned ${res.statusCode}');
       }
     } catch (e, st) {
       debugPrint('attendance fetch error: $e\n$st');
@@ -283,7 +283,7 @@ class _StudentAttendanceScreenState extends State<StudentAttendanceScreen>
             : <Map<String, dynamic>>[];
         setState(() => holidaysRaw = list);
       } else {
-        debugPrint('holidays fetch ${res.statusCode}: ${res.body}');
+        debugPrint('holidays fetch ${res.statusCode}');
       }
     } catch (e) {
       debugPrint('holidays fetch error: $e');

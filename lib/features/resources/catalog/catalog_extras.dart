@@ -134,7 +134,7 @@ final List<ResourceEntry> extras = [
           ],
           multipart: true,
           readOnlyRoles: {},
-          createFixed: {'appType': 'ios'}),
+          createFixed: {'appType': 'android'}),
       roles: everyMobileRole)
 ];
 

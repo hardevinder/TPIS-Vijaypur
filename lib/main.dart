@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -27,7 +28,15 @@ export 'app_keys.dart';
 
 /// Everything runs in one zone so that each `http.get`, `http.post` and
 /// multipart upload in the app uses [AppHttpClient].
-void main() => http.runWithClient(_start, AppHttpClient.new);
+///
+/// Release builds write nothing to the device log.
+void main() {
+  if (kReleaseMode) debugPrint = (_, {wrapWidth}) {};
+  runZoned(() => http.runWithClient(_start, AppHttpClient.new),
+      zoneSpecification: ZoneSpecification(
+          print: (_, parent, zone, line) =>
+              kReleaseMode ? null : parent.print(zone, line)));
+}
 
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();

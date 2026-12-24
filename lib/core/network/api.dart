@@ -94,6 +94,15 @@ class Api {
     return response.bodyBytes;
   }
 
+  /// Downloads a document that the server builds from a request body.
+  static Future<Uint8List> postForBytes(String path, Object body) async {
+    final response = await _raw('POST', path, body: body);
+    if (response.bodyBytes.isEmpty) {
+      throw const ApiException('The server returned an empty document.');
+    }
+    return response.bodyBytes;
+  }
+
   static Future<http.Response> _raw(
     String method,
     String path, {
