@@ -61,6 +61,21 @@ const _rules =
   ),
   (
     {},
+    {'studentgrievance', 'studentgrievancestaff'},
+    '/student-grievances',
+    null,
+    NotificationCategory.approvals
+  ),
+  (
+    {},
+    {'studentactivity'},
+    '/clubs-activities',
+    null,
+    NotificationCategory.academics
+  ),
+  ({}, {'scholarship'}, '/scholarships', null, NotificationCategory.fees),
+  (
+    {},
     {'visitorrequest'},
     '/my-visitors',
     null,

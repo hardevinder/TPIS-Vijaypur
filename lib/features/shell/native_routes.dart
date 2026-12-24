@@ -275,8 +275,7 @@ final Map<String, AppPage> nativePages = {
   '/staff-leadership':
       _p({..._academicLeads, ..._hr}, () => const StaffLeadershipScreen()),
   // Roles from the server's passenger guard.
-  '/teacher/bus-live': _p(
-      {AppRoles.teacher, AppRoles.coordinator, AppRoles.hr},
+  '/teacher/bus-live': _p({AppRoles.teacher, AppRoles.coordinator, AppRoles.hr},
       () => const StudentBusLiveScreen()),
 
   // Shared
@@ -494,8 +493,18 @@ const _adminExtras = [
   ..._financeExtras,
 ];
 
-/// Offered to every role.
+/// Offered to every role that may open them.
 const commonExtras = [
+  ModuleItem(
+      'Safety & Grievances', '/student-grievances', Icons.shield_outlined),
+  ModuleItem('Clubs & Activities', '/clubs-activities', Icons.groups_2_rounded),
+  ModuleItem('Scholarships', '/scholarships', Icons.school_rounded),
+  ModuleItem('Class Working Days', '/class-working-days',
+      Icons.calendar_view_month_rounded),
+  ModuleItem(
+      'Combined Exam Schemes', '/combined-exam-schemes', Icons.merge_rounded),
+  ModuleItem('Syllabus Teachers', '/syllabus-teacher-assignment',
+      Icons.assignment_ind_rounded),
   ModuleItem('My Tasks', '/my-tasks', Icons.task_alt_rounded),
   ModuleItem('Notifications', '/notifications', Icons.notifications_rounded),
   ModuleItem('Change Password', '/change-password', Icons.key_rounded),

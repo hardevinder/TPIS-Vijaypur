@@ -123,6 +123,96 @@ final List<ResourceEntry> exams = [
       roles: {AppRoles.examination, AppRoles.coordinator, AppRoles.superadmin}),
   ResourceEntry(
       spec: ResourceSpec(
+          route: '/combined-exam-schemes',
+          title: 'Combined Exam Schemes',
+          symbol: Icons.merge_rounded,
+          listPath: '/combined-exam-schemes',
+          titleKey: 'subject.name',
+          subtitleKeys: ['class.class_name', 'exam.name'],
+          trailingKey: 'weightage_percent',
+          trailingKind: RKind.percent,
+          filters: [
+            RFilter(
+                param: 'class_id', label: 'Class', kind: RKind.lookup(classes)),
+            RFilter(
+                param: 'subject_id',
+                label: 'Subject',
+                kind: RKind.lookup(subjects)),
+          ],
+          fields: [
+            RField(
+                    key: 'class_id',
+                    label: 'Class',
+                    kind: RKind.lookup(classes),
+                    inDetail: false,
+                    required: true)
+                .createOnly(),
+            RField(
+                    key: 'subject_id',
+                    label: 'Subject',
+                    kind: RKind.lookup(subjects),
+                    inDetail: false,
+                    required: true)
+                .createOnly(),
+            RField(
+                    key: 'exam_id',
+                    label: 'Exam',
+                    kind: RKind.lookup(examSource),
+                    inDetail: false,
+                    required: true)
+                .createOnly(),
+            const RField(
+                key: 'weightage_percent',
+                label: 'Weightage (%)',
+                kind: RKind.percent,
+                required: true),
+          ],
+          createPath: '/combined-exam-schemes',
+          updatePath: '/combined-exam-schemes/{id}',
+          deletePath: '/combined-exam-schemes/{id}'),
+      roles: {AppRoles.examination, AppRoles.coordinator, AppRoles.superadmin}),
+  ResourceEntry(
+      spec: ResourceSpec(
+          route: '/syllabus-teacher-assignment',
+          title: 'Syllabus Teachers',
+          subtitle: 'Who prepares the syllabus of each subject',
+          symbol: Icons.assignment_ind_rounded,
+          listPath: '/class-subject-syllabus-teachers',
+          titleKey: 'Subject.name',
+          subtitleKeys: ['Class.class_name', 'Teacher.name'],
+          searchKeys: ['Subject.name', 'Class.class_name', 'Teacher.name'],
+          note: 'Assigning a class and subject again replaces its teacher.',
+          fields: [
+            RField(
+                key: 'class_id',
+                label: 'Class',
+                kind: RKind.lookup(classes),
+                inDetail: false,
+                required: true),
+            RField(
+                key: 'subject_id',
+                label: 'Subject',
+                kind: RKind.lookup(subjects),
+                inDetail: false,
+                required: true),
+            RField(
+                key: 'teacher_id',
+                label: 'Teacher',
+                kind: RKind.lookup(const RSource(
+                    path: '/teachers',
+// Without this, `id` is the employee's id, not the user's.
+                    query: {'minimal': '1'},
+                    value: 'user_id',
+                    label: 'name',
+                    keys: ['teachers', 'data'])),
+                inDetail: false,
+                required: true),
+          ],
+          createPath: '/class-subject-syllabus-teachers/upsert',
+          deletePath: '/class-subject-syllabus-teachers/{id}'),
+      roles: {AppRoles.coordinator, AppRoles.superadmin}),
+  ResourceEntry(
+      spec: ResourceSpec(
           route: '/exam-schedules',
           title: 'Exam Schedules',
           symbol: Icons.view_timeline_rounded,

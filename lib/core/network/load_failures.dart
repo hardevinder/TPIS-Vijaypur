@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'offline_cache.dart';
+
 /// Reads that failed on the page now open. Many older pages show zeros or
 /// "nothing found" when the server fails; [LoadFailureBanner] says so for all
 /// of them. A later success for the same address, or leaving the page, clears
@@ -63,11 +65,12 @@ class LoadFailureBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
         valueListenable: LoadFailures.any,
-        builder: (context, any, _) => any
-            ? const NoticeBar(
-                'Some information could not be loaded, so this page may be '
-                'incomplete. Refresh to try again.',
-                onClose: LoadFailures.clear)
-            : const SizedBox.shrink(),
+        builder: (context, any, _) =>
+            any && OfflineCache.showingSaved.value == null
+                ? const NoticeBar(
+                    'Some information could not be loaded, so this page may be '
+                    'incomplete. Refresh to try again.',
+                    onClose: LoadFailures.clear)
+                : const SizedBox.shrink(),
       );
 }

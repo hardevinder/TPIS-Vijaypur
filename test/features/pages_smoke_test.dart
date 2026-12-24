@@ -113,6 +113,7 @@ void main() {
           tester.view.devicePixelRatio = 3;
           addTearDown(tester.view.reset);
           var asked = false;
+          final calls = <String>{};
           await http.runWithClient(() async {
             final page = AppRouter.resolve(r.key, r.value);
             expect(page, isNotNull, reason: '${r.value} ${r.key}');
@@ -138,6 +139,30 @@ void main() {
             if (body.key == 'server error' && asked) {
               expect(said, isTrue, reason: 'SILENT ${r.key}');
             }
+            // tool/parity_matrix.py reads what each page really asks for.
+            final out = Platform.environment['TPIS_INVENTORY'];
+            if (out != null && body.key == 'rows') {
+              File(out).writeAsStringSync(
+                  '${jsonEncode({
+                        'route': r.key,
+                        'roles': AppRoles.mobileRolePriority
+                            .where((x) => AppRouter.canOpen(r.key, x))
+                            .toList(),
+                        'kind': nativePages.containsKey(r.key)
+                            ? 'screen'
+                            : customPages.containsKey(r.key)
+                                ? 'workspace'
+                                : 'resource page',
+                        'title': [
+                          for (final x in AppRoles.mobileRolePriority)
+                            for (final m in AppRouter.modulesFor(x))
+                              if (m.route == r.key) m.title,
+                          ResourceCatalog.byRoute[r.key]?.spec.title,
+                        ].nonNulls.firstOrNull,
+                        'calls': calls.toList()..sort(),
+                      })}\n',
+                  mode: FileMode.append);
+            }
             // Chat keeps the shared connection open after leaving the page.
             RealtimeHub.instance.disconnect();
             await tester.pumpWidget(const SizedBox());
@@ -145,6 +170,7 @@ void main() {
           },
               () => MockClient((q) async {
                     asked = asked || q.method == 'GET';
+                    calls.add('${q.method} ${q.url.path}');
                     final r = body.value(q);
                     LoadFailures.note(q.method, q.url,
                         failed: r.statusCode >= 500);

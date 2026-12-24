@@ -6,8 +6,11 @@ import '../../../auth/role_manager.dart';
 import '../resource_spec.dart';
 import 'catalog_masters.dart';
 
+/// The server stores a teacher's user id. `id` in this list is the employee's
+/// id, which can belong to somebody else's user account.
 const RSource teacherSource = RSource(
     path: '/teachers',
+    value: 'user_id',
     label: 'name|user.name|employee.name|full_name',
     detail: 'email');
 

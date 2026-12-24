@@ -72,6 +72,7 @@ class AppHttpClient extends http.BaseClient {
         }
         rethrow;
       }
+      LoadFailures.clear(); // the saved-data notice already explains it
       OfflineCache.showingSaved.value = saved.$1;
       return http.StreamedResponse(Stream.value(saved.$2), 200,
           contentLength: saved.$2.length,

@@ -18,6 +18,7 @@ import 'insight.dart';
 import 'operations.dart';
 import 'results.dart';
 import 'staff_ops.dart';
+import 'support.dart';
 
 const _teacher = AppRoles.teacher;
 const _hod = AppRoles.departmentHod;
@@ -45,6 +46,20 @@ final Map<String, AppPage> customPages = {
   '/profile': AppPage(everyMobileRole, (_, __) => const ProfileTab()),
   '/search': AppPage(everyMobileRole, (_, __) => const SearchPage()),
   '/my-tasks': AppPage(everyMobileRole, (_, __) => const TasksPage()),
+  '/student-grievances': AppPage({AppRoles.student, _teacher, _hod, ..._leads},
+      (r, __) => GrievancesPage(r)),
+  '/clubs-activities': AppPage(
+      {AppRoles.student, _teacher, _hod, ..._leads}, (r, __) => ClubsPage(r)),
+  '/scholarships': AppPage({
+    AppRoles.student,
+    AppRoles.frontoffice,
+    AppRoles.admission,
+    _accounts,
+    _hod,
+    ..._leads
+  }, (r, __) => ScholarshipsPage(r)),
+  '/class-working-days':
+      AppPage({_teacher, ..._leads}, (_, __) => const WorkingDaysPage()),
   '/help': AppPage(everyMobileRole, (_, __) => const HelpPage()),
 
   // Results and report cards

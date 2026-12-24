@@ -310,15 +310,27 @@ class _ChatListState extends State<ChatListPage> {
     return ListTile(
       onTap: () => _open(t),
       onLongPress: () => _menu(t),
-      leading: Badge(
-          isLabelVisible: t['online'] == true,
-          backgroundColor: context.tpis.success,
-          smallSize: 12,
-          alignment: Alignment.bottomRight,
-          offset: const Offset(-12, -12),
-          child: t['isGroup'] == true
-              ? const CircleAvatar(child: Icon(Icons.groups_rounded))
-              : Monogram(name)),
+      leading: Stack(children: [
+        t['isGroup'] == true
+            ? const CircleAvatar(child: Icon(Icons.groups_rounded))
+            : Monogram(name),
+        if (t['online'] == true)
+          Positioned(
+              right: 0,
+              bottom: 0,
+              child: Semantics(
+                label: 'Online',
+                child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                        color: context.tpis.success,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            width: 2))),
+              )),
+      ]),
       title: Row(children: [
         Expanded(
             child: Text(name,
