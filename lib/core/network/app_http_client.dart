@@ -74,10 +74,19 @@ class AppHttpClient extends http.BaseClient {
       }
       LoadFailures.clear(); // the saved-data notice already explains it
       OfflineCache.showingSaved.value = saved.$1;
-      return http.StreamedResponse(Stream.value(saved.$2), 200,
-          contentLength: saved.$2.length,
-          request: request,
-          headers: const {'content-type': 'application/json; charset=utf-8'});
+      return _fromSaved(saved.$2, request);
+    }
+    // The gateway answers these when the school server itself is down. A 500 is
+    // a fault worth showing, so it is passed on.
+    if (cacheKey != null &&
+        const {502, 503, 504}.contains(response.statusCode)) {
+      final saved = await OfflineCache.get(cacheKey);
+      if (saved != null) {
+        unawaited(response.stream.drain<void>().catchError((_) {}));
+        LoadFailures.clear();
+        OfflineCache.showingSaved.value = saved.$1;
+        return _fromSaved(saved.$2, request);
+      }
     }
     if (isApi) {
       OfflineCache.showingSaved.value = null;
@@ -102,6 +111,13 @@ class AppHttpClient extends http.BaseClient {
     }
     return response;
   }
+
+  static http.StreamedResponse _fromSaved(
+          Uint8List body, http.BaseRequest request) =>
+      http.StreamedResponse(Stream.value(body), 200,
+          contentLength: body.length,
+          request: request,
+          headers: const {'content-type': 'application/json; charset=utf-8'});
 
   @visibleForTesting
   static bool isSessionExpiry(int status, http.BaseRequest request) {

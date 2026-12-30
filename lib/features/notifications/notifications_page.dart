@@ -117,14 +117,14 @@ class _NotificationsPageState extends State<NotificationsPage>
                       children: [
                         if (!_allowed)
                           const TCard(
-                              onTap: NotificationService.enableForUser,
+                              onTap: NotificationService.allowOrOpenSettings,
                               child: ListTile(
                                   contentPadding: EdgeInsets.zero,
                                   leading:
                                       Icon(Icons.notifications_off_rounded),
                                   title: Text('Notifications are off'),
                                   subtitle: Text(
-                                      'Tap to allow them, or turn them on in Android settings.'))),
+                                      'Tap to allow school updates on this phone.'))),
                         if (_store.items.length > 5)
                           TextField(
                               decoration: const InputDecoration(
@@ -178,6 +178,27 @@ class _NotificationsPageState extends State<NotificationsPage>
         );
       });
 
+  /// Notices without a page of their own; the list cuts long text off.
+  void _showFull(AppNotification n) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (c) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xxl),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(n.title, style: c.text.titleLarge),
+                const SizedBox(height: Space.xs),
+                Text('${n.category.label} · ${J.dayTime(n.at)}',
+                    style: c.text.bodySmall?.copyWith(color: c.tpis.textSoft)),
+                const SizedBox(height: Space.l),
+                SelectableText(n.body, style: c.text.bodyLarge),
+              ]),
+        ),
+      );
+
   Widget _tile(AppNotification n) => Dismissible(
         key: ValueKey(n.id),
         onDismissed: (_) => _store.remove(n),
@@ -202,6 +223,8 @@ class _NotificationsPageState extends State<NotificationsPage>
               if (routeForNotification(n.data, isStudent: true) != null ||
                   paymentLinkFrom(n.data) != null) {
                 NotificationService.open(n.data);
+              } else {
+                _showFull(n);
               }
             },
           ),

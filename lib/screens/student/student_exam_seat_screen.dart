@@ -1,248 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../services/exam_seating_api.dart';
-import '../../widgets/student_drawer_menu.dart';
+import '../../core/design/components.dart';
+import '../../core/design/family_kit.dart';
+import '../../core/design/tokens.dart';
+import '../../core/network/api.dart';
+import '../../core/util/json.dart';
+import 'student_date_sheet_screen.dart';
 
-class StudentExamSeatScreen extends StatefulWidget {
+class StudentExamSeatScreen extends StatelessWidget {
   const StudentExamSeatScreen({super.key});
 
-  @override
-  State<StudentExamSeatScreen> createState() => _StudentExamSeatScreenState();
-}
+  static Future<List<Json>> _load() async => J.rows(
+      await Api.get('/exam-seating/student/my-seats', {'upcoming': 'false'}),
+      const ['seats', 'data', 'rows'])
+    ..sort((a, b) => _key(a).compareTo(_key(b)));
 
-class _StudentExamSeatScreenState extends State<StudentExamSeatScreen> {
-  bool _loading = true;
-  String? _error;
-  List<Map<String, dynamic>> _seats = [];
-
-  Map<String, dynamic> _map(dynamic value) =>
-      value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+  static String _key(Json s) =>
+      '${J.str(s, 'plan.exam_date')} ${J.str(s, 'plan.start_time')}';
+  static DateTime? _date(Json s) => J.date(J.raw(s, 'plan.exam_date'));
 
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final seats = await ExamSeatingApi.mySeats(upcoming: false);
-      if (!mounted) return;
-      setState(() => _seats = seats);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _error = error.toString());
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  String _date(dynamic raw) {
-    final parsed = DateTime.tryParse(raw?.toString() ?? '');
-    return parsed == null
-        ? (raw?.toString() ?? '')
-        : DateFormat('EEE, d MMM yyyy').format(parsed);
-  }
-
-  Color _statusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'present':
-        return Colors.green;
-      case 'absent':
-        return Colors.red;
-      case 'late':
-        return Colors.orange;
-      default:
-        return Colors.blueGrey;
-    }
-  }
-
-  Widget _seatCard(Map<String, dynamic> seat) {
-    final plan = _map(seat['plan']);
-    final exam = _map(plan['exam']);
-    final planRoom = _map(seat['planRoom']);
-    final room = _map(planRoom['room']);
-    final schedule = _map(seat['schedule']);
-    final subject = _map(schedule['subject']);
-    final status = (seat['attendance_status'] ?? 'pending').toString();
-    final remark = (seat['attendance_remark'] ?? '').toString().trim();
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.event_seat_rounded,
-                      color: Colors.indigo, size: 30),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        subject['name']?.toString() ??
-                            exam['name']?.toString() ??
-                            'Examination',
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${_date(plan['exam_date'])} · ${plan['start_time'] ?? ''}–${plan['end_time'] ?? ''}',
-                        style: TextStyle(color: Colors.grey.shade700),
-                      ),
-                    ],
-                  ),
-                ),
-                Chip(
-                  label: Text(status.toUpperCase()),
-                  labelStyle: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 11),
-                  backgroundColor: _statusColor(status),
-                ),
-              ],
-            ),
-            const Divider(height: 28),
-            Row(
-              children: [
-                Expanded(
-                    child: _detail(
-                        'Room', room['name'] ?? room['room_code'] ?? '-')),
-                Expanded(child: _detail('Seat', seat['seat_number'] ?? '-')),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                    child:
-                        _detail('Exam', exam['name'] ?? plan['name'] ?? '-')),
-                Expanded(
-                    child: _detail('Reporting', plan['start_time'] ?? '-')),
-              ],
-            ),
-            if (remark.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.shade200),
-                ),
-                child: Text('Remark: $remark'),
-              ),
-            ],
-          ],
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Exam seat')),
+        body: AsyncView<List<Json>>(
+          load: _load,
+          errorText: friendlyError,
+          builder: (context, all, reload) {
+            final next =
+                all.where((s) => examCountdown(_date(s)) != null).toList();
+            final past = all.reversed
+                .where((s) => examCountdown(_date(s)) == null)
+                .toList();
+            return FamilyPage(onRefresh: reload, children: [
+              if (all.isEmpty)
+                const EmptyState(
+                    icon: Icons.event_seat_rounded,
+                    title: 'No seating plan yet',
+                    message:
+                        'Your room and seat appear here when the school publishes the plan.'),
+              if (next.isNotEmpty) const SectionTitle('Coming up'),
+              for (final s in next) _card(context, s, true),
+              if (past.isNotEmpty) const SectionTitle('Finished'),
+              for (final s in past) _card(context, s, false),
+            ]);
+          },
         ),
-      ),
-    );
-  }
-
-  Widget _detail(String label, dynamic value) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-          const SizedBox(height: 3),
-          Text(value?.toString() ?? '-',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-        ],
       );
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Exam Seat'),
-        actions: [
-          IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded))
-        ],
-      ),
-      drawer: const StudentDrawerMenu(),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-              ? _StateMessage(
-                  icon: Icons.error_outline,
-                  title: 'Unable to load',
-                  message: _error!,
-                  onRetry: _load)
-              : _seats.isEmpty
-                  ? _StateMessage(
-                      icon: Icons.event_seat_outlined,
-                      title: 'No published seating plan',
-                      message:
-                          'Your room and seat will appear here after the Examination Department publishes the plan.',
-                      onRetry: _load)
-                  : RefreshIndicator(
-                      onRefresh: _load,
-                      child: ListView(
-                        padding: const EdgeInsets.all(16),
-                        children: _seats.map(_seatCard).toList(),
-                      ),
-                    ),
-    );
-  }
-}
-
-class _StateMessage extends StatelessWidget {
-  const _StateMessage(
-      {required this.icon,
-      required this.title,
-      required this.message,
-      required this.onRetry});
-  final IconData icon;
-  final String title;
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 58, color: Colors.grey.shade500),
-              const SizedBox(height: 14),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w800),
-                  textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey.shade700)),
-              const SizedBox(height: 18),
-              OutlinedButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh')),
-            ],
+  Widget _card(BuildContext context, Json s, bool ahead) {
+    final d = _date(s);
+    final soft = context.text.bodySmall?.copyWith(color: context.tpis.textSoft);
+    final exam = J.str(s, 'plan.exam.name|plan.name');
+    final status = J.str(s, 'attendance_status');
+    Widget fact(String label, String? value) => Expanded(
+          child: MergeSemantics(
+            child: Column(children: [
+              Text(label, style: soft),
+              Text(value ?? '–',
+                  textAlign: TextAlign.center, style: context.text.titleLarge),
+            ]),
           ),
-        ),
-      );
+        );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: TCard(
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        J.str(s, 'schedule.subject.name') ??
+                            exam ??
+                            'Examination',
+                        style: context.text.titleMedium),
+                    if (exam != null) Text(exam, style: soft),
+                    Text(
+                        [
+                          if (d != null)
+                            DateFormat('EEE, d MMM yyyy').format(d),
+                          examHours(J.raw(s, 'plan.start_time'),
+                              J.raw(s, 'plan.end_time')),
+                        ].where((t) => t.isNotEmpty).join(' · '),
+                        style: context.text.bodyMedium),
+                  ]),
+            ),
+            const SizedBox(width: Space.s),
+            if (ahead)
+              StatusPill(examCountdown(d)!, tone: Tone.info)
+            else if (status != null && status.toLowerCase() != 'pending')
+              StatusPill(J.humanize(status)),
+          ]),
+          const SizedBox(height: Space.m),
+          Container(
+            padding: const EdgeInsets.all(Space.m),
+            decoration: BoxDecoration(
+                color: context.tpis.muted,
+                borderRadius: BorderRadius.circular(Corner.s)),
+            child: Row(children: [
+              fact('Room',
+                  J.str(s, 'planRoom.room.name|planRoom.room.room_code')),
+              fact('Seat', J.str(s, 'seat_number')),
+            ]),
+          ),
+          if (J.str(s, 'attendance_remark') case final String r) ...[
+            const SizedBox(height: Space.m),
+            ToneNote(Icons.info_outline_rounded, r, tone: Tone.warning),
+          ],
+        ]),
+      ),
+    );
+  }
 }

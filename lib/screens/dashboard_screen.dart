@@ -10,8 +10,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/role_manager.dart';
 import '../constants/constants.dart';
+import '../core/design/family_kit.dart' show Family;
+import '../core/util/attendance.dart';
+import '../core/util/json.dart';
 import '../widgets/student_app_bar.dart';
 import '../widgets/student_drawer_menu.dart';
+import 'student_fee_screen.dart' show normalizeAdmissionForPath;
 import 'student_messages_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -44,6 +48,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String? sessionName;
 
   // Contact / family
+  bool profileFailed = false;
   String? fatherName;
   String? motherName;
   String? fatherPhone;
@@ -66,12 +71,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int absent = 0;
   int leaveCount = 0;
   int totalDays = 0;
+  double? monthPercent;
 
   int assignTotal = 0;
   int assignSubmitted = 0;
   int assignGraded = 0;
   int assignOverdue = 0;
 
+  /// False until the server has answered, so a failed request is never shown
+  /// as nothing to pay.
+  bool feesKnown = false;
   double feeTotalDue = 0;
   double feeVanDue = 0;
 
@@ -248,21 +257,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // -------------------- API Calls --------------------
+  /// The fullest answer first. `/students/me` needs a permission and the
+  /// admission number lookup a family check, which some servers lack;
+  /// `/StudentsApp/me` needs only the student's own sign-in.
+  Future<Map<String, dynamic>?> _loadProfile(
+      String admission, Map<String, String> headers) async {
+    for (final path in [
+      if (!isTeacher && Family.same(admission, username)) ...[
+        'students/me',
+        'StudentsApp/me',
+      ],
+      'students/admission/${normalizeAdmissionForPath(admission)}',
+    ]) {
+      try {
+        final res =
+            await http.get(Uri.parse('$baseUrl/$path'), headers: headers);
+        if (res.statusCode != 200) continue;
+        final body = _asMap(jsonDecode(res.body));
+        final student = _asMap(body?['student']) ?? body;
+        if (student != null &&
+            Family.same(student['admission_number'], admission)) {
+          return student;
+        }
+      } catch (e) {
+        debugPrint('Student profile failed: ${e.runtimeType}');
+      }
+    }
+    return null;
+  }
+
+  /// The name and class saved at sign-in, when the full profile did not load.
+  Future<void> _useSavedName(String admission) async {
+    final family = await Family.load();
+    final saved = family.students
+        .where((s) => Family.same(s['admission_number'], admission))
+        .firstOrNull;
+    if (!mounted) return;
+    setState(() {
+      profileFailed = !isTeacher;
+      if (saved == null) return;
+      studentId ??= _intValue(saved['id']);
+      studentName ??= _stringValue(saved['name']);
+      admissionNumber ??= _stringValue(saved['admission_number']);
+      className ??= _stringValue(_asMap(saved['class'])?['name']);
+      sectionName ??= _stringValue(_asMap(saved['section'])?['name']);
+    });
+  }
+
   Future<void> _fetchStudentProfile(Map<String, String> headers) async {
     try {
       final activeAdmission = _activeAdmissionNumber();
       if (activeAdmission.isEmpty) return;
 
-      final res = await http.get(
-        Uri.parse('$baseUrl/students/admission/$activeAdmission'),
-        headers: headers,
-      );
-
-      if (res.statusCode != 200) return;
-
-      final decoded = jsonDecode(res.body);
-      final json = _asMap(decoded);
-      if (json == null) return;
+      final json = await _loadProfile(activeAdmission, headers);
+      if (!mounted) return;
+      if (json == null) {
+        await _useSavedName(activeAdmission);
+        return;
+      }
 
       final cls = _asMap(json['Class']);
       final sec = _asMap(json['Section']);
@@ -277,11 +329,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _stringValue(json['blood_group']) ??
           _stringValue(json['bloodGroup']);
 
-      final photo =
-          _stringValue(json['photo_url']) ?? _stringValue(json['photoUrl']);
+      final file = _stringValue(json['photo']);
+      final photo = _stringValue(json['photo_url']) ??
+          _stringValue(json['photoUrl']) ??
+          (file == null
+              ? null
+              : '$baseUrl/uploads/photoes/students/${Uri.encodeComponent(file)}');
 
       if (!mounted) return;
       setState(() {
+        profileFailed = false;
         studentId = _intValue(json['id']) ?? studentId;
         studentName = _stringValue(json['name']) ?? studentName;
         admissionNumber = _stringValue(json['admission_number']) ??
@@ -293,9 +350,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         className = _stringValue(cls?['class_name']) ??
             _stringValue(json['class_name']) ??
+            _stringValue(json['class']) ??
             className;
         sectionName = _stringValue(sec?['section_name']) ??
             _stringValue(json['section_name']) ??
+            _stringValue(json['section']) ??
             sectionName;
         sessionName = _stringValue(ses?['name']) ?? sessionName;
 
@@ -410,27 +469,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return d.month == now.month && d.year == now.year;
       }).toList();
 
-      final p = monthRows.where((r) {
-        final map = _asMap(r);
-        return (map?['status'] ?? '').toString().toLowerCase() == 'present';
-      }).length;
-
-      final a = monthRows.where((r) {
-        final map = _asMap(r);
-        return (map?['status'] ?? '').toString().toLowerCase() == 'absent';
-      }).length;
-
-      final l = monthRows.where((r) {
-        final map = _asMap(r);
-        return (map?['status'] ?? '').toString().toLowerCase() == 'leave';
-      }).length;
+      final sum = AttendanceSummary(monthRows.map(J.map));
 
       if (!mounted) return;
       setState(() {
-        present = p;
-        absent = a;
-        leaveCount = l;
-        totalDays = monthRows.length;
+        present = sum.present;
+        absent = sum.absent;
+        leaveCount = sum.leave;
+        totalDays = sum.marked;
+        monthPercent = sum.percent;
       });
     } catch (_) {}
   }
@@ -511,7 +558,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (activeAdmission.isEmpty) return;
 
       final res = await http.get(
-        Uri.parse('$baseUrl/StudentsApp/admission/$activeAdmission/fees'),
+        Uri.parse(
+            '$baseUrl/StudentsApp/admission/${normalizeAdmissionForPath(activeAdmission)}/fees'),
         headers: headers,
       );
       if (res.statusCode != 200) return;
@@ -536,6 +584,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       if (!mounted) return;
       setState(() {
+        feesKnown = true;
         feeTotalDue = totalDue;
         feeVanDue = vanDueNum;
       });
@@ -1054,11 +1103,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _heroFocusPanel() {
     final attendance = presencePct().clamp(0, 100);
     final next = _nextPeriodText();
-    final moneyText = feeTotalDue > 0
-        ? currencyFormat.format(feeTotalDue)
-        : isTeacher
-            ? 'On track'
-            : 'No dues';
+    // Fines and earlier balances are worked out on the fee page only, so zero
+    // here must not be announced as "No dues".
+    final due = feeTotalDue + feeVanDue;
+    final moneyText = isTeacher
+        ? 'On track'
+        : due > 0
+            ? currencyFormat.format(due)
+            : 'View fees';
 
     return Container(
       width: double.infinity,
@@ -1498,6 +1550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       className = null;
       sectionName = null;
       sessionName = null;
+      profileFailed = false;
       fatherName = null;
       motherName = null;
       fatherPhone = null;
@@ -1507,6 +1560,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       routeName = null;
       routeCost = null;
       photoUrl = null;
+      feesKnown = false;
       feeTotalDue = 0;
       feeVanDue = 0;
       messageTotal = 0;
@@ -1576,11 +1630,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          _profileLine(Icons.person_outline_rounded, 'Father',
-              _join2(fatherName, fatherPhone)),
-          const SizedBox(height: 10),
-          _profileLine(Icons.person_2_outlined, 'Mother',
-              _join2(motherName, motherPhone)),
+          if (profileFailed && fatherName == null && motherName == null)
+            const Text('Could not load the parents\' details. '
+                'Pull down to try again.')
+          else ...[
+            _profileLine(Icons.person_outline_rounded, 'Father',
+                _join2(fatherName, fatherPhone)),
+            const SizedBox(height: 10),
+            _profileLine(Icons.person_2_outlined, 'Mother',
+                _join2(motherName, motherPhone)),
+          ],
           if ((address ?? '').trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             _profileLine(Icons.home_outlined, 'Address', address!.trim()),
@@ -1676,10 +1735,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _DashStat(
         title: 'Fees Due',
-        value: currencyFormat.format(feeTotalDue),
-        subtitle: 'Transport: ${currencyFormat.format(feeVanDue)}',
+        value: feesKnown ? currencyFormat.format(feeTotalDue) : '—',
+        subtitle: feesKnown
+            ? 'Transport: ${currencyFormat.format(feeVanDue)}'
+            : 'Open to check',
         icon: Icons.payments_outlined,
-        color: feeTotalDue > 0 ? kOrange : kGreen,
+        color: !feesKnown
+            ? kMuted
+            : feeTotalDue + feeVanDue > 0
+                ? kOrange
+                : kGreen,
         route: '/fee-details',
       ),
       _DashStat(
@@ -1825,8 +1890,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       _highlightSlide(
         title: 'Fees',
-        subtitle: 'School due: ${currencyFormat.format(feeTotalDue)}',
-        trailing: 'Van: ${currencyFormat.format(feeVanDue)}',
+        subtitle: feesKnown
+            ? 'School due: ${currencyFormat.format(feeTotalDue)}'
+            : 'Open to check your fees',
+        trailing:
+            feesKnown ? 'Van: ${currencyFormat.format(feeVanDue)}' : 'Open',
         icon: Icons.account_balance_wallet_outlined,
         colors: const [Color(0xFFF0FDF4), Color(0xFFDCFCE7)],
         iconColor: kGreen,
@@ -2172,7 +2240,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'label': 'Fees',
         'icon': Icons.payments_rounded,
         'route': '/fee-details',
-        'badge': feeTotalDue > 0 ? 'Due' : 'OK',
+        'badge': feeTotalDue + feeVanDue > 0 ? 'Due' : 'View',
       },
     ];
 
@@ -2884,8 +2952,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   int presencePct() {
-    if (totalDays <= 0) return 0;
-    return ((present / totalDays) * 100).round();
+    return (monthPercent ?? 0).round();
   }
 
   String _join2(String? a, String? b) {

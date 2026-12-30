@@ -118,6 +118,15 @@ void main() {
       expect(dir.listSync(), isEmpty);
     });
 
+    test('saved data stands in while the school server is down', () async {
+      await online('/periods', auth);
+      final r =
+          await AppHttpClient(MockClient((_) async => http.Response('no', 503)))
+              .get(api('/periods'), headers: auth);
+      expect(jsonDecode(r.body)['v'], '/periods');
+      expect(OfflineCache.showingSaved.value, isNotNull);
+    });
+
     test('a server error is not hidden behind saved data', () async {
       await online('/periods', auth);
       final r =

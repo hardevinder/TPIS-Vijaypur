@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -61,11 +62,33 @@ class NotificationStore extends ChangeNotifier {
 
   /// Re-reads storage: the background isolate writes there while the app is
   /// not running.
-  Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    await p.reload();
-    items = decode(p.getStringList(key));
-    notifyListeners();
+  Future<void> load() => _change((_) {}, save: false);
+
+  Future<void> _last = Future.value();
+
+  /// Applies [edit] at once for the screen, then again to what is stored,
+  /// one change after another. Two messages arriving together, or one that
+  /// came in while the app was in the background, are therefore never lost.
+  Future<void> _change(void Function(List<AppNotification>) edit,
+      {bool save = true}) {
+    if (save) {
+      edit(items);
+      notifyListeners();
+    }
+    return _last = _last.then((_) async {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final fresh = decode(p.getStringList(key));
+      if (save) {
+        edit(fresh);
+        await p.setStringList(
+            key, [for (final n in fresh) jsonEncode(n.toJson())]);
+      }
+      items = fresh;
+      notifyListeners();
+    }).catchError((Object e) {
+      debugPrint('Notification history failed: ${e.runtimeType}');
+    });
   }
 
   static List<AppNotification> decode(List<String>? raw) {
@@ -79,44 +102,39 @@ class NotificationStore extends ChangeNotifier {
     return out..sort((a, b) => b.at.compareTo(a.at));
   }
 
-  Future<void> add(AppNotification n) async {
-    await load();
-    if (items.any((e) => e.id == n.id)) return;
-    items.insert(0, n);
-    if (items.length > maxItems) items.length = maxItems;
-    await _save();
-  }
+  /// A message already in the list is kept once; opening it marks it as read.
+  Future<void> add(AppNotification n) => _change((all) {
+        final known = all.where((e) => e.id == n.id).firstOrNull;
+        if (known != null) {
+          known.read = known.read || n.read;
+          return;
+        }
+        all.insert(0, n);
+        if (all.length > maxItems) all.length = maxItems;
+      });
 
-  Future<void> markRead(AppNotification n, [bool read = true]) async {
-    n.read = read;
-    await _save();
-  }
+  Future<void> markRead(AppNotification n, [bool read = true]) =>
+      markReadById(n.id, read);
 
-  Future<void> markAllRead() async {
-    for (final n in items) {
-      n.read = true;
-    }
-    await _save();
-  }
+  Future<void> markReadById(String id, [bool read = true]) => _change((all) {
+        for (final n in all) {
+          if (n.id == id) n.read = read;
+        }
+      });
 
-  Future<void> remove(AppNotification n) async {
-    items.remove(n);
-    await _save();
-  }
+  Future<void> markAllRead() => _change((all) {
+        for (final n in all) {
+          n.read = true;
+        }
+      });
 
-  Future<void> removeAll() async {
-    items.clear();
-    await _save();
-  }
+  Future<void> remove(AppNotification n) =>
+      _change((all) => all.removeWhere((e) => e.id == n.id));
+
+  Future<void> removeAll() => _change((all) => all.clear());
 
   void forget() {
     items = [];
     notifyListeners();
-  }
-
-  Future<void> _save() async {
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setStringList(key, [for (final n in items) jsonEncode(n.toJson())]);
   }
 }

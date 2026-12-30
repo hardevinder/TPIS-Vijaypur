@@ -2,7 +2,6 @@ import 'package:studentapp_new/core/session/session_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,12 +10,16 @@ import 'package:hypersdkflutter/hypersdkflutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../auth/role_manager.dart';
 import '../constants/constants.dart';
+import '../core/design/components.dart';
+import '../core/design/family_kit.dart';
+import '../core/design/tokens.dart';
+import '../core/util/json.dart';
+import '../core/widgets/document_viewer.dart';
 
 /* =========================================================
   JWT + Helpers
@@ -56,39 +59,20 @@ class StudentFeeScreen extends StatefulWidget {
   State<StudentFeeScreen> createState() => _StudentFeeScreenState();
 }
 
-class _StudentFeeScreenState extends State<StudentFeeScreen>
-    with SingleTickerProviderStateMixin {
+class _StudentFeeScreenState extends State<StudentFeeScreen> {
   bool loading = true;
   String? error;
 
   Map<String, dynamic>? studentDetails;
   List<dynamic> transactionHistory = [];
   Map<int, Map<String, dynamic>> vanByHead = {};
-  List<bool> _expandedFees = [];
-  bool _expandedPrevBalance = true;
-
-  late TabController _tabController;
-  Timer? _pollTimer;
-
-  final ScrollController _chipScrollController = ScrollController();
-  Timer? _chipTimer;
-  final double _chipScrollStep = 160.0;
-  final Duration _chipInterval = const Duration(seconds: 3);
-  final Duration _chipAnim = const Duration(milliseconds: 600);
-
-  PageController? _kpiPageController;
-  Timer? _kpiPageTimer;
-  int _kpiPage = 0;
-  final Duration _kpiPageInterval = const Duration(seconds: 4);
-  final Duration _kpiPageAnim = const Duration(milliseconds: 500);
+  late final AppLifecycleListener _life;
 
   Map<String, dynamic>? family;
   String activeAdmission = '';
   String loggedInAdmission = '';
 
   List<Map<String, dynamic>> studentsList = [];
-  int? _currentStudentId;
-  bool siblingsLoading = false;
   List<String> _roles = [];
   bool canSeeStudentSwitcher = false;
 
@@ -101,44 +85,29 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
 
   final Map<String, bool> _slipDownloading = {};
 
-  static const Color _indigo = Color(0xFF4F46E5);
-  static const Color _cyan = Color(0xFF06B6D4);
-  static const Color _emerald = Color(0xFF10B981);
-  static const Color _slate = Color(0xFF0F172A);
-  static const Color _softBg = Color(0xFFF6F9FF);
-
   int? _activeSessionId;
   int? _prevBalanceHeadId;
   double _prevBalanceDue = 0.0;
+
+  /// The server could not be asked, so [_prevBalanceDue] may be too low.
+  bool _prevBalanceUnknown = false;
 
   @override
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: 3, vsync: this);
-    _kpiPageController = PageController(viewportFraction: 0.78);
-
+    // Coming back from a payment page, or later in the day.
+    _life = AppLifecycleListener(onResume: _loadPartial);
     _loadFamilyAndActive();
 
-    _pollTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) _loadPartial();
-    });
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startChipAutoScroll();
-      _startKpiPageAutoScroll();
       _initHyperSDK();
     });
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
-    _pollTimer?.cancel();
-    _chipTimer?.cancel();
-    _kpiPageTimer?.cancel();
-    _chipScrollController.dispose();
-    _kpiPageController?.dispose();
+    _life.dispose();
 
     try {
       _hyperSDK.terminate();
@@ -173,10 +142,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     return '';
   }
 
-  Future<String?> _getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return SessionVault.token;
-  }
+  Future<String?> _getToken() async => SessionVault.token;
 
   Future<String> _getLoggedInAdmission() async {
     final prefs = await SharedPreferences.getInstance();
@@ -306,7 +272,15 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     await prefs.setString('selectedStudentAdmissionNumber', raw);
 
     if (mounted) {
-      setState(() => activeAdmission = raw);
+      // Never show one child's dues, or a pay button for them, under another.
+      setState(() {
+        activeAdmission = raw;
+        studentDetails = null;
+        transactionHistory = [];
+        vanByHead = {};
+        _prevBalanceDue = 0;
+        _prevBalanceUnknown = false;
+      });
     }
 
     final token = await _getToken();
@@ -341,51 +315,12 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     return <dynamic>[];
   }
 
-  String _classTextFromAny(Map<String, dynamic> student) {
-    final className = _stringValue(student['class_name']) ??
-        _stringValue(_asMap(student['Class'])?['class_name']) ??
-        _stringValue(_asMap(student['class'])?['name']) ??
-        _stringValue(_asMap(student['class'])?['class_name']) ??
-        '';
-    final sectionName = _stringValue(student['section_name']) ??
-        _stringValue(_asMap(student['Section'])?['section_name']) ??
-        _stringValue(_asMap(student['section'])?['name']) ??
-        _stringValue(_asMap(student['section'])?['section_name']) ??
-        '';
-
-    if (className.isEmpty && sectionName.isEmpty) return '';
-    if (sectionName.isEmpty) return className;
-    if (className.isEmpty) return sectionName;
-    return '$className-$sectionName';
-  }
-
-  String _studentSwitcherLabel(Map<String, dynamic> student) {
-    final admission = _stringValue(student['admission_number']) ?? '';
-    final classText = _classTextFromAny(student);
-    final name = ((student['isSelf'] ?? false) == true)
-        ? 'Me'
-        : (_stringValue(student['name']) ?? 'Student');
-
-    if (classText.isNotEmpty) return '$name · $classText';
-    if (admission.isNotEmpty) return '$name · $admission';
-    return name;
-  }
-
   Future<void> _fetchSiblingStudentsForAdmission(
     String token,
     String admissionNumberRaw,
   ) async {
     if (!canSeeStudentSwitcher) {
-      if (mounted) {
-        setState(() {
-          siblingsLoading = false;
-        });
-      }
       return;
-    }
-
-    if (mounted) {
-      setState(() => siblingsLoading = true);
     }
 
     try {
@@ -402,7 +337,6 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       final profileJson = jsonDecode(profileRes.body);
       final profile = _asMap(profileJson) ?? <String, dynamic>{};
       final currentStudentId = _intValue(profile['id']);
-      _currentStudentId = currentStudentId;
 
       final currentAdmission = _stringValue(profile['admission_number']) ??
           _stringValue(profile['admissionNumber']) ??
@@ -427,6 +361,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         'is_current': true,
       };
 
+      if (_isStale(admissionNumberRaw)) return;
       final items = <Map<String, dynamic>>[currentStudent];
 
       if (currentStudentId != null) {
@@ -470,10 +405,9 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         }
       }
 
-      if (mounted) {
+      if (!_isStale(admissionNumberRaw)) {
         setState(() {
           studentsList = items;
-          siblingsLoading = false;
         });
       }
     } catch (e) {
@@ -500,22 +434,12 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         }
       }
 
-      if (mounted) {
-        setState(() => siblingsLoading = false);
-      }
+      if (mounted) setState(() {});
     }
   }
 
   void _showSnack(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    );
+    if (mounted) toast(context, msg);
   }
 
   String formatINR(dynamic v) {
@@ -672,6 +596,8 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         headers: {'Authorization': 'Bearer $token'},
       );
 
+      if (_isStale(admission)) return;
+      _prevBalanceUnknown = res.statusCode >= 500;
       if (res.statusCode != 200) {
         _prevBalanceDue = 0;
         return;
@@ -690,7 +616,9 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       _prevBalanceDue = n.isFinite ? (n > 0 ? n : 0) : 0;
     } catch (e) {
       debugPrint('OB fetch failed: $e');
+      if (_isStale(admission)) return;
       _prevBalanceDue = 0;
+      _prevBalanceUnknown = true;
     }
   }
 
@@ -835,6 +763,10 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     API Loads
   ========================================================= */
 
+  /// True when the parent has switched to another child since the request.
+  bool _isStale(String admission) =>
+      !mounted || !Family.same(admission, activeAdmission);
+
   Future<void> _loadAllForAdmission(String admission, String token) async {
     setState(() {
       loading = true;
@@ -855,9 +787,9 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       await _fetchOpeningBalanceOutstanding(token, admission);
     } catch (e, st) {
       debugPrint('loadAllForAdmission error $e\n$st');
-      if (mounted) setState(() => error = 'Failed to load data');
+      if (!_isStale(admission)) setState(() => error = 'Failed to load data');
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (!_isStale(admission)) setState(() => loading = false);
     }
   }
 
@@ -892,7 +824,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
 
       if (res.statusCode == 200) {
         final jsonObj = jsonDecode(res.body);
-        if (mounted) {
+        if (!_isStale(admissionNumberRaw)) {
           setState(() {
             if (jsonObj is Map && jsonObj.containsKey('data')) {
               studentDetails = Map<String, dynamic>.from(jsonObj['data']);
@@ -902,22 +834,27 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
               studentDetails = {};
             }
 
-            if (studentDetails?['feeDetails'] is List) {
-              final len = (studentDetails!['feeDetails'] as List).length;
-              _expandedFees = List<bool>.filled(len, false);
-            } else {
-              _expandedFees = [];
-            }
-
             error = null;
           });
         }
       } else {
-        debugPrint(
-            'student details fetch failed: ${res.statusCode} ${res.body}');
+        debugPrint('student details fetch failed: ${res.statusCode}');
+        _feesFailed(admissionNumberRaw);
       }
     } catch (e) {
       debugPrint('fetchStudentDetails error: $e');
+      _feesFailed(admissionNumberRaw);
+    }
+  }
+
+  /// Fees already on screen stay there; otherwise the page says it failed
+  /// instead of showing nothing due.
+  void _feesFailed(String admission) {
+    if (_isStale(admission)) return;
+    if (studentDetails == null) {
+      setState(() => error = 'The fee details could not be loaded.');
+    } else {
+      _showSnack('Could not refresh. These figures may be out of date.');
     }
   }
 
@@ -933,7 +870,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
 
       if (res.statusCode == 200) {
         final jsonObj = jsonDecode(res.body);
-        if (mounted) {
+        if (!_isStale(admissionNumberRaw)) {
           if (jsonObj is Map &&
               jsonObj['success'] == true &&
               jsonObj['data'] is List) {
@@ -993,7 +930,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
           };
         }
 
-        if (mounted) setState(() => vanByHead = map);
+        if (!_isStale(admission)) setState(() => vanByHead = map);
       } else {
         debugPrint('vanfee fetch failed: ${res.statusCode}');
       }
@@ -1056,8 +993,8 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     String? feeHeadId,
     required Map<String, dynamic> extraBody,
   }) async {
-    if (_hyperOpening) return;
-    _hyperOpening = true;
+    if (_hyperOpening || !mounted) return;
+    setState(() => _hyperOpening = true);
 
     try {
       final token = await _getToken();
@@ -1175,7 +1112,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
       debugPrint('_openHyperPayment error: $e\n$st');
       _showSnack('Payment failed to start');
     } finally {
-      _hyperOpening = false;
+      if (mounted) setState(() => _hyperOpening = false);
     }
   }
 
@@ -1225,7 +1162,7 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
 
   Future<File?> _writeBytesToTempPdf(Uint8List bytes, String filename) async {
     try {
-      final dir = await getTemporaryDirectory();
+      final dir = await documentCache(); // emptied at sign-out
       final file = File('${dir.path}/$filename');
       await file.writeAsBytes(bytes, flush: true);
       return file;
@@ -1307,70 +1244,27 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     required String totalText,
   }) async {
     if (!mounted) return false;
-
-    return (await showDialog<bool>(
+    return await showDialog<bool>(
           context: context,
-          barrierDismissible: true,
-          builder: (_) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18)),
-              title: Text(title,
-                  style: const TextStyle(fontWeight: FontWeight.w900)),
-              content: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Breakup',
-                        style: TextStyle(fontWeight: FontWeight.w900)),
-                    const SizedBox(height: 10),
-                    ...rows.map((r) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text(r['k'] ?? '')),
-                            const SizedBox(width: 10),
-                            Text(r['v'] ?? '',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w900)),
-                          ],
-                        ),
-                      );
-                    }),
-                    const Divider(height: 18),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Total',
-                            style: TextStyle(fontWeight: FontWeight.w900)),
-                        Text(totalText,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w900)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _indigo,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Pay Now'),
-                ),
-              ],
-            );
-          },
-        )) ??
+          builder: (c) => AlertDialog(
+            title: Text(title),
+            content: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final r in rows) _line(c, r['k'] ?? '', r['v'] ?? ''),
+                const Divider(height: Space.xl),
+                _line(c, 'Total', totalText, bold: true),
+              ]),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const Text('Cancel')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('Pay now')),
+            ],
+          ),
+        ) ??
         false;
   }
 
@@ -1609,1461 +1503,6 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     };
   }
 
-  /* =========================================================
-    Charts + KPI
-  ========================================================= */
-
-  Widget _feeHeadsPieChart() {
-    final fees = (studentDetails?['feeDetails'] as List?) ?? [];
-    if (fees.isEmpty) {
-      return const SizedBox(
-          height: 160, child: Center(child: Text('No fee heads available')));
-    }
-
-    final rows = <Map<String, dynamic>>[];
-    for (int i = 0; i < fees.length; i++) {
-      final f0 = fees[i];
-      if (f0 is! Map) continue;
-      final f = Map<String, dynamic>.from(f0);
-      final academicDue = _num(f['finalAmountDue']);
-      final fineDue = _feeFineDue(f);
-      final transportDue = _num(getTransportBreakdown(f)?['pending']);
-      final totalDue = academicDue + fineDue + transportDue;
-      final effective = _num(f['effectiveFeeDue']);
-      final received = _num(f['totalFeeReceived']);
-      final concession = _num(f['totalConcessionReceived']);
-      final paidPct = effective > 0
-          ? ((received + concession) / effective * 100).clamp(0, 100)
-          : (totalDue <= 0 ? 100.0 : 0.0);
-
-      rows.add({
-        'title': (f['fee_heading'] ?? 'Fee Head').toString(),
-        'academicDue': academicDue,
-        'fineDue': fineDue,
-        'transportDue': transportDue,
-        'totalDue': totalDue,
-        'paidPct': paidPct.toDouble(),
-      });
-    }
-
-    rows.sort((a, b) => _num(b['totalDue']).compareTo(_num(a['totalDue'])));
-
-    if (rows.isEmpty) {
-      return const SizedBox(
-          height: 160, child: Center(child: Text('No fee head values')));
-    }
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionTitle('Fee Head Breakdown'),
-            const SizedBox(height: 6),
-            const Text(
-              'Sorted by pending amount, including fine and transport.',
-              style: TextStyle(
-                color: Colors.black54,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            ...rows.map((row) => _feeHeadDueBar(row)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _feeHeadDueBar(Map<String, dynamic> row) {
-    final totalDue = _num(row['totalDue']);
-    final paidPct = _num(row['paidPct']).clamp(0, 100).toDouble();
-    final hasTransport = _num(row['transportDue']) > 0;
-    final color = totalDue > 0 ? Colors.red.shade600 : Colors.green.shade600;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withOpacity(0.07)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  (row['title'] ?? 'Fee Head').toString(),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                totalDue > 0 ? formatINR(totalDue) : 'Clear',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: paidPct / 100,
-              minHeight: 8,
-              color: totalDue > 0 ? _indigo : _emerald,
-              backgroundColor: Colors.black.withOpacity(0.06),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _compactAmountChip('Academic', row['academicDue']),
-              _compactAmountChip('Fine', row['fineDue']),
-              if (hasTransport)
-                _compactAmountChip('Transport', row['transportDue']),
-              _compactAmountChip('Paid', '$paidPct%'),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _compactAmountChip(String label, dynamic value) {
-    final text = value is String ? value : formatINR(value);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.black.withOpacity(0.08)),
-      ),
-      child: Text(
-        '$label: $text',
-        style: const TextStyle(
-          color: Colors.black87,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-
-  List<Map<String, dynamic>> _kpiItemsForTotals(Map<String, double> totals) {
-    final payable = _calcPayableSummary();
-    return [
-      {
-        'title': 'Total Payable',
-        'value': formatINR(payable['totalPayable'] ?? 0)
-      },
-      {
-        'title': 'Academic Due',
-        'value': formatINR(payable['academicDue'] ?? 0)
-      },
-      {'title': 'Fine Due', 'value': formatINR(payable['fineDue'] ?? 0)},
-      {'title': 'Transport Due', 'value': formatINR(payable['vanDue'] ?? 0)},
-      {
-        'title': 'Previous Balance',
-        'value': formatINR(payable['prevBalanceDue'] ?? 0)
-      },
-      {'title': 'Received', 'value': formatINR(totals['received'] ?? 0)},
-    ];
-  }
-
-  /* =========================================================
-    Auto-scroll
-  ========================================================= */
-
-  void _startChipAutoScroll() {
-    _chipTimer?.cancel();
-    _chipTimer = Timer.periodic(_chipInterval, (_) async {
-      try {
-        if (!mounted) return;
-        if (!_chipScrollController.hasClients) return;
-        if (_chipScrollController.positions.isEmpty) return;
-
-        final max = _chipScrollController.position.maxScrollExtent;
-        final current = _chipScrollController.offset;
-        if (max <= 0) return;
-
-        final next = current + _chipScrollStep;
-
-        if (next >= max) {
-          await _chipScrollController.animateTo(
-            max,
-            duration: _chipAnim,
-            curve: Curves.easeInOut,
-          );
-          await Future.delayed(const Duration(milliseconds: 250));
-          if (!mounted) return;
-          if (!_chipScrollController.hasClients) return;
-          await _chipScrollController.animateTo(
-            0,
-            duration: _chipAnim,
-            curve: Curves.easeInOut,
-          );
-        } else {
-          await _chipScrollController.animateTo(
-            next,
-            duration: _chipAnim,
-            curve: Curves.easeInOut,
-          );
-        }
-      } catch (e) {
-        debugPrint('chip auto-scroll ignored error: $e');
-      }
-    });
-  }
-
-  void _startKpiPageAutoScroll() {
-    _kpiPageTimer?.cancel();
-    _kpiPageTimer = Timer.periodic(_kpiPageInterval, (_) {
-      try {
-        final controller = _kpiPageController;
-        if (controller == null || !controller.hasClients) return;
-
-        final itemCount = _kpiItemsForTotals(_calcTotals()).length;
-        if (itemCount == 0) return;
-
-        _kpiPage = (_kpiPage + 1) % itemCount;
-        controller.animateToPage(
-          _kpiPage,
-          duration: _kpiPageAnim,
-          curve: Curves.easeInOut,
-        );
-      } catch (e) {
-        debugPrint('kpi page auto-scroll ignored: $e');
-      }
-    });
-  }
-
-  /* =========================================================
-    UI Widgets
-  ========================================================= */
-
-  PreferredSizeWidget _gradientAppBar() {
-    return AppBar(
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      title: const Text('Fees', style: TextStyle(fontWeight: FontWeight.w900)),
-      centerTitle: false,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [_indigo, _cyan, _emerald],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'Refresh',
-          onPressed: () => _loadFamilyAndActive(),
-          icon: const Icon(Icons.refresh),
-        ),
-      ],
-    );
-  }
-
-  Widget _hero() {
-    final sd = studentDetails ?? {};
-    final totals = _calcTotals();
-    final payable = _calcPayableSummary();
-    final transportEnabled = _transportEnabled();
-    final kpiItems = _kpiItemsForTotals(totals);
-
-    final totalPayable = payable['totalPayable'] ?? 0.0;
-    final vanDue = payable['vanDue'] ?? 0.0;
-    final prevDue = payable['prevBalanceDue'] ?? 0.0;
-    final showPrevPayment = prevDue > 0;
-    final showVanPayment = transportEnabled && vanDue > 0;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_indigo, _cyan, _emerald],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.10),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.18),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Colors.white.withOpacity(0.24)),
-                ),
-                child: const Icon(Icons.school_rounded,
-                    color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Fees overview',
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.88),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      (sd['name'] ?? 'Student').toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 21,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        _softBadge(
-                            'Adm', sd['admissionNumber'] ?? activeAdmission),
-                        if (sd['class_name'] != null)
-                          _softBadge('Class', sd['class_name']),
-                        if (sd['section_name'] != null)
-                          _softBadge('Sec', sd['section_name']),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (canSeeStudentSwitcher &&
-              (siblingsLoading || studentsList.isNotEmpty)) ...[
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.14),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(0.20)),
-              ),
-              child: siblingsLoading
-                  ? const SizedBox(
-                      height: 48,
-                      child: Center(
-                        child: SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.3,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        ),
-                      ),
-                    )
-                  : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: studentsList.map((s) {
-                          final admRaw =
-                              (_stringValue(s['admission_number']) ?? '')
-                                  .trim();
-                          final isActive = admRaw == activeAdmission;
-                          final label = _studentSwitcherLabel(s);
-
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: InkWell(
-                              onTap: admRaw.isEmpty
-                                  ? null
-                                  : () => handleStudentSwitch(admRaw),
-                              borderRadius: BorderRadius.circular(999),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: isActive
-                                      ? Colors.white
-                                      : Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: isActive
-                                        ? Colors.white
-                                        : Colors.white.withOpacity(0.20),
-                                  ),
-                                ),
-                                child: Text(
-                                  label,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: isActive
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
-                                    color: isActive
-                                        ? Colors.black87
-                                        : Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _payableHighlightCard(totalPayable, payable),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 36 + MediaQuery.textScalerOf(context).scale(22),
-            child: ListView(
-              controller: _chipScrollController,
-              scrollDirection: Axis.horizontal,
-              children: [
-                const SizedBox(width: 6),
-                _chipRowItem(
-                  Icons.receipt_long_rounded,
-                  'Academic Due',
-                  formatINR(payable['academicDue'] ?? 0),
-                  Colors.white.withOpacity(0.16),
-                ),
-                const SizedBox(width: 8),
-                _chipRowItem(
-                  Icons.warning_amber_rounded,
-                  'Fine Due',
-                  formatINR(payable['fineDue'] ?? 0),
-                  Colors.white.withOpacity(0.16),
-                ),
-                const SizedBox(width: 8),
-                if (transportEnabled)
-                  _chipRowItem(
-                    Icons.local_shipping,
-                    'Transport Due',
-                    formatINR(vanDue),
-                    Colors.white.withOpacity(0.18),
-                    valueColor: vanDue > 0 ? Colors.yellowAccent : Colors.white,
-                  ),
-                if (transportEnabled) const SizedBox(width: 8),
-                _chipRowItem(
-                  Icons.account_balance_wallet_outlined,
-                  'Previous Balance',
-                  formatINR(prevDue),
-                  Colors.white.withOpacity(0.22),
-                  valueColor: prevDue > 0 ? Colors.yellowAccent : Colors.white,
-                ),
-                const SizedBox(width: 10),
-              ],
-            ),
-          ),
-          if (showPrevPayment || showVanPayment) ...[
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                if (showPrevPayment)
-                  Expanded(
-                    child: _heroPaymentButton(
-                      icon: Icons.account_balance_wallet_outlined,
-                      label: 'Pay Previous Balance',
-                      onPressed: handlePayPreviousBalanceOnly,
-                    ),
-                  ),
-                if (showPrevPayment && showVanPayment)
-                  const SizedBox(width: 10),
-                if (showVanPayment)
-                  Expanded(
-                    child: _heroPaymentButton(
-                      icon: Icons.local_shipping_rounded,
-                      label: vanDue > 0 ? 'Pay Van / OB' : 'Pay OB',
-                      onPressed: handlePayVanFee,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 60 + MediaQuery.textScalerOf(context).scale(54),
-            child: Column(
-              children: [
-                Expanded(
-                  child: PageView.builder(
-                    controller: _kpiPageController,
-                    itemCount: kpiItems.length,
-                    onPageChanged: (p) => setState(() => _kpiPage = p),
-                    itemBuilder: (context, i) {
-                      final it = kpiItems[i];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: _kpiCardWrapped(
-                          (it['title'] ?? '').toString(),
-                          (it['value'] ?? '').toString(),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(kpiItems.length, (i) {
-                    final active = i == _kpiPage;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: active ? 18 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: active
-                            ? Colors.white
-                            : Colors.white.withOpacity(0.45),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    );
-                  }),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _heroPaymentButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onPressed,
-  }) {
-    return ElevatedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white,
-        foregroundColor: _slate,
-        elevation: 0,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-      ),
-    );
-  }
-
-  Widget _payableHighlightCard(
-      double totalPayable, Map<String, double> payable) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Outstanding Amount',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.black54,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            formatINR(totalPayable),
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: totalPayable > 0 ? _slate : Colors.green.shade700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            totalPayable > 0
-                ? 'Includes academic, fine, transport and previous balance.'
-                : 'All dues cleared.',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Colors.black54,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _miniInfoTile(
-                    'Academic', formatINR(payable['academicDue'] ?? 0)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child:
-                    _miniInfoTile('Fine', formatINR(payable['fineDue'] ?? 0)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: _miniInfoTile(
-                    'Transport', formatINR(payable['vanDue'] ?? 0)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _miniInfoTile(
-                    'Previous Bal.', formatINR(payable['prevBalanceDue'] ?? 0)),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _miniInfoTile(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: const TextStyle(fontSize: 12, color: Colors.black54)),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w800)),
-        ],
-      ),
-    );
-  }
-
-  Widget _softBadge(String label, dynamic value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withOpacity(0.18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('$label: ',
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          Flexible(
-            child: Text(
-              '$value',
-              style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.w800),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _chipRowItem(
-    IconData icon,
-    String label,
-    String value,
-    Color bg, {
-    Color valueColor = Colors.white,
-  }) {
-    return Container(
-      constraints: const BoxConstraints(minWidth: 132),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.white.withOpacity(0.18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: Colors.white),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            value,
-            style: TextStyle(fontWeight: FontWeight.w900, color: valueColor),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _kpiCardWrapped(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.18),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withOpacity(0.25)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.white70,
-              fontWeight: FontWeight.w800,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /* =========================================================
-    Fee Cards
-  ========================================================= */
-
-  Widget _feeCardsGrid() {
-    final fees = (studentDetails?['feeDetails'] as List?) ?? [];
-    final hasPrevBalance = _prevBalanceDue > 0;
-
-    if (fees.isEmpty && !hasPrevBalance) {
-      return const Center(child: Text('No fee details available.'));
-    }
-
-    return Column(
-      children: [
-        if (hasPrevBalance) ...[
-          _previousBalanceFeeCard(),
-          const SizedBox(height: 12),
-        ],
-        if (fees.isNotEmpty)
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: fees.length,
-            itemBuilder: (context, idx) {
-              final fee = Map<String, dynamic>.from(fees[idx]);
-              final t = getTransportBreakdown(fee);
-
-              final academicDue = _num(fee['finalAmountDue']);
-              final fineDue = _feeFineDue(fee);
-              final totalInclVanFine =
-                  academicDue + fineDue + _num(t?['pending']);
-
-              final received = _num(fee['totalFeeReceived']);
-              final concession = _num(fee['totalConcessionReceived']);
-              final effective = _num(fee['effectiveFeeDue']);
-
-              final paidPct = effective > 0
-                  ? ((received + concession) / effective) * 100
-                  : 0.0;
-
-              final vanPaidPct = (t != null && _num(t['cost']) > 0)
-                  ? ((_num(t['received']) + _num(t['concession'])) /
-                      (_num(t['cost'])) *
-                      100.0)
-                  : 0.0;
-
-              final prev = _computePreviousSlabsTotals(idx);
-              final prevCount = (prev['count'] as int?) ?? 0;
-              final isExpanded =
-                  _expandedFees.length > idx ? _expandedFees[idx] : false;
-
-              final canPay = (academicDue > 0) ||
-                  (fineDue > 0) ||
-                  (_num(t?['pending']) > 0) ||
-                  (prevCount > 0) ||
-                  (_prevBalanceDue > 0);
-
-              return Card(
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-                elevation: 2,
-                margin: const EdgeInsets.only(bottom: 12),
-                child: Column(
-                  children: [
-                    InkWell(
-                      borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(16)),
-                      onTap: () {
-                        setState(() {
-                          if (_expandedFees.length > idx) {
-                            _expandedFees[idx] = !_expandedFees[idx];
-                          }
-                        });
-                      },
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 12),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.indigo.shade50,
-                              Colors.cyan.shade50
-                            ],
-                          ),
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(16)),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                (fee['fee_heading'] ?? 'Fee').toString(),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 14),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 2,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            if (totalInclVanFine > 0)
-                              _pill('Due', formatINR(totalInclVanFine),
-                                  bg: Colors.red.shade50,
-                                  fg: Colors.red.shade700)
-                            else
-                              _pill('Clear', '0',
-                                  bg: Colors.green.shade50,
-                                  fg: Colors.green.shade700),
-                            const SizedBox(width: 8),
-                            Icon(isExpanded
-                                ? Icons.expand_less
-                                : Icons.expand_more),
-                          ],
-                        ),
-                      ),
-                    ),
-                    if (isExpanded)
-                      Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _smallRow('Original',
-                                formatINR(fee['originalFeeDue'] ?? 0)),
-                            _smallRow('Effective',
-                                formatINR(fee['effectiveFeeDue'] ?? 0)),
-                            _smallRow('Received', formatINR(received)),
-                            _smallRow('Concession', formatINR(concession)),
-                            _smallRow('Fine (remaining)', formatINR(fineDue)),
-                            const SizedBox(height: 8),
-                            _progressRow(
-                              label: 'Academic Paid',
-                              percent: paidPct.toDouble(),
-                              color: Colors.blue,
-                            ),
-                            if (prevCount > 0) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.shade50,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border:
-                                      Border.all(color: Colors.orange.shade200),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Previous heads pending',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w900),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    _tinyRow('Heads Count', '$prevCount'),
-                                    _tinyRow('Prev Academic',
-                                        formatINR(prev['totalAcademic'])),
-                                    _tinyRow('Prev Fine',
-                                        formatINR(prev['totalFine'])),
-                                    _tinyRow('Prev Transport',
-                                        formatINR(prev['totalVan'])),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            if (t != null) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Colors.blue.shade50,
-                                  border:
-                                      Border.all(color: Colors.blue.shade100),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.local_shipping,
-                                            size: 16),
-                                        const SizedBox(width: 8),
-                                        const Expanded(
-                                          child: Text('Transport',
-                                              style: TextStyle(
-                                                  fontWeight: FontWeight.w900)),
-                                        ),
-                                        Text(
-                                          formatINR(t['pending'] ?? 0),
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w900,
-                                            color: _num(t['pending']) > 0
-                                                ? Colors.red
-                                                : Colors.green,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    _tinyRow(
-                                        'Due (Head)', formatINR(t['due'] ?? 0)),
-                                    _tinyRow('Received (Head)',
-                                        formatINR(t['received'] ?? 0)),
-                                    _tinyRow('Concession (Head)',
-                                        formatINR(t['concession'] ?? 0)),
-                                    _tinyRow(
-                                      'Pending (Head)',
-                                      formatINR(t['pending'] ?? 0),
-                                      valueIsDanger: _num(t['pending']) > 0,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    _progressRow(
-                                      label: 'Transport Paid',
-                                      percent: vanPaidPct.toDouble(),
-                                      color: Colors.teal,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: 12),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: Colors.grey.shade50,
-                                border: Border.all(color: Colors.black12),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _smallRow(
-                                      'Academic Due', formatINR(academicDue)),
-                                  _smallRow('Fine Due', formatINR(fineDue)),
-                                  if (t != null)
-                                    _smallRow('Transport Pending',
-                                        formatINR(t['pending'] ?? 0)),
-                                  const Divider(height: 18),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        t != null
-                                            ? 'Total Due (incl. Fine + Transport)'
-                                            : 'Total Due (incl. Fine)',
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w900),
-                                      ),
-                                      Text(
-                                        formatINR(totalInclVanFine),
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.w900,
-                                          color: totalInclVanFine > 0
-                                              ? Colors.red
-                                              : Colors.green,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: canPay
-                                    ? () => handlePayFee(fee, idx)
-                                    : null,
-                                icon: const Icon(Icons.credit_card),
-                                label: Text(
-                                  canPay
-                                      ? 'Pay (Acad + Fine${t != null ? ' + TR' : ''}${prevCount > 0 ? ' + Prev Heads' : ''}${_prevBalanceDue > 0 ? ' + OB' : ''})'
-                                      : 'Paid',
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      canPay ? _indigo : Colors.green,
-                                  foregroundColor: Colors.white,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          ),
-      ],
-    );
-  }
-
-  Widget _previousBalanceFeeCard() {
-    final isExpanded = _expandedPrevBalance;
-    final canPay = _prevBalanceDue > 0;
-
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 2,
-      margin: EdgeInsets.zero,
-      child: Column(
-        children: [
-          InkWell(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            onTap: () =>
-                setState(() => _expandedPrevBalance = !_expandedPrevBalance),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.orange.shade50, Colors.red.shade50],
-                ),
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.80),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: Colors.orange.shade800,
-                      size: 19,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text(
-                      'Previous Balance',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  if (canPay)
-                    _pill('Due', formatINR(_prevBalanceDue),
-                        bg: Colors.red.shade50, fg: Colors.red.shade700)
-                  else
-                    _pill('Clear', '0',
-                        bg: Colors.green.shade50, fg: Colors.green.shade700),
-                  const SizedBox(width: 8),
-                  Icon(isExpanded ? Icons.expand_less : Icons.expand_more),
-                ],
-              ),
-            ),
-          ),
-          if (isExpanded)
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _smallRow('Outstanding', formatINR(_prevBalanceDue)),
-                  if (_activeSessionId != null)
-                    _smallRow('Active Session', _activeSessionId.toString()),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.orange.shade100),
-                    ),
-                    child: const Text(
-                      'This is the carry-forward balance from previous dues. It can be paid separately, and it is also included when paying any pending fee head.',
-                      style: TextStyle(
-                          fontSize: 12.5, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: Colors.grey.shade50,
-                      border: Border.all(color: Colors.black12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _smallRow(
-                            'Previous Balance Due', formatINR(_prevBalanceDue)),
-                        const Divider(height: 18),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Total Due',
-                              style: TextStyle(fontWeight: FontWeight.w900),
-                            ),
-                            Text(
-                              formatINR(_prevBalanceDue),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                color: canPay ? Colors.red : Colors.green,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: canPay ? handlePayPreviousBalanceOnly : null,
-                      icon: const Icon(Icons.credit_card),
-                      label: Text(canPay ? 'Pay Previous Balance' : 'Paid'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: canPay ? _indigo : Colors.green,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pill(String title, String value,
-      {required Color bg, required Color fg}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: fg.withOpacity(0.25)),
-      ),
-      child: Row(
-        children: [
-          Text('$title ',
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w800, color: fg)),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w900, color: fg)),
-        ],
-      ),
-    );
-  }
-
-  Widget _progressRow(
-      {required String label, required double percent, required Color color}) {
-    final p = percent.clamp(0, 100);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                '$label ${p.toStringAsFixed(1)}%',
-                style: const TextStyle(fontSize: 12, color: Colors.black54),
-              ),
-            ),
-            Text(p >= 99.9 ? '✅' : '', style: const TextStyle(fontSize: 12)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 9,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: (p / 100),
-              minHeight: 9,
-              color: color,
-              backgroundColor: Colors.black.withOpacity(0.06),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _smallRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-              child: Text(label,
-                  style: const TextStyle(fontWeight: FontWeight.w600))),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tinyRow(String label, String value, {bool valueIsDanger = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontWeight: FontWeight.w800,
-                color: valueIsDanger ? Colors.red : Colors.black87,
-              ),
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /* =========================================================
-    Summary Pie + History
-  ========================================================= */
-
-  Widget _overallPie() {
-    final totals = _calcTotals();
-    final payable = _calcPayableSummary();
-    final rows = [
-      {
-        'label': 'Academic Due',
-        'value': payable['academicDue'] ?? 0.0,
-        'color': Colors.red.shade500,
-      },
-      {
-        'label': 'Fine Due',
-        'value': payable['fineDue'] ?? 0.0,
-        'color': Colors.orange.shade600,
-      },
-      {
-        'label': 'Transport Due',
-        'value': payable['vanDue'] ?? 0.0,
-        'color': Colors.teal.shade600,
-      },
-      {
-        'label': 'Previous Balance',
-        'value': payable['prevBalanceDue'] ?? 0.0,
-        'color': Colors.purple.shade500,
-      },
-      {
-        'label': 'Received',
-        'value': totals['received'] ?? 0.0,
-        'color': Colors.blue.shade600,
-      },
-      {
-        'label': 'Concession',
-        'value': totals['concession'] ?? 0.0,
-        'color': Colors.green.shade600,
-      },
-    ];
-    final maxValue = rows.fold<double>(
-      0,
-      (max, row) => _num(row['value']) > max ? _num(row['value']) : max,
-    );
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _sectionTitle('Payable Breakdown'),
-            const SizedBox(height: 6),
-            const Text(
-              'A clearer summary than a pie chart, especially with more fee items.',
-              style: TextStyle(
-                color: Colors.black54,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 14),
-            ...rows.map((row) {
-              final value = _num(row['value']);
-              final pct = maxValue <= 0 ? 0.0 : (value / maxValue);
-              final color = row['color'] as Color;
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            (row['label'] ?? '').toString(),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black87,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          formatINR(value),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: value > 0 ? color : Colors.black45,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 7),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        minHeight: 9,
-                        value: pct.clamp(0, 1),
-                        color: value > 0 ? color : Colors.black26,
-                        backgroundColor: Colors.black.withOpacity(0.06),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
-
   String _extractFeeHeading(Map<String, dynamic> txn) {
     final fh = txn['FeeHeading'];
     if (fh is Map) {
@@ -3113,741 +1552,50 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
     return _safeStr(v);
   }
 
-  Widget _historyTable() {
-    final rows = transactionHistory;
-    if (rows.isEmpty) {
-      return const Center(child: Text('No transaction history available.'));
-    }
-
-    final list = List<Map<String, dynamic>>.from(
-      rows.map((e) => Map<String, dynamic>.from(e)),
-    );
-
-    list.sort((a, b) {
-      final ad = _extractTxnDate(a);
-      final bd = _extractTxnDate(b);
-      if (ad == null && bd == null) return 0;
-      if (ad == null) return 1;
-      if (bd == null) return -1;
-      return bd.compareTo(ad);
-    });
-
-    final Map<String, List<Map<String, dynamic>>> grouped = {};
-    for (final txn in list) {
-      final dt = _extractTxnDate(txn);
-      final key =
-          dt != null ? DateFormat('MMMM yyyy').format(dt) : 'Unknown Date';
-      grouped.putIfAbsent(key, () => []);
-      grouped[key]!.add(txn);
-    }
-
-    final groupKeys = grouped.keys.toList();
-    groupKeys.sort((a, b) {
-      DateTime? ad, bd;
-      final la = grouped[a];
-      final lb = grouped[b];
-      if (la != null && la.isNotEmpty) ad = _extractTxnDate(la.first);
-      if (lb != null && lb.isNotEmpty) bd = _extractTxnDate(lb.first);
-      if (ad == null && bd == null) return 0;
-      if (ad == null) return 1;
-      if (bd == null) return -1;
-      return bd.compareTo(ad);
-    });
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          children: [
-            const Row(
-              children: [
-                Icon(Icons.history, size: 18),
-                SizedBox(width: 8),
-                Text('History',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Column(
-              children: groupKeys.map((gk) {
-                final items = grouped[gk] ?? [];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.04),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          gk,
-                          style: const TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Column(
-                        children: items.map((txn) {
-                          final feeHeading = _extractFeeHeading(txn);
-                          final dt = _extractTxnDate(txn);
-                          final dtStr = (dt != null)
-                              ? DateFormat('dd MMM yyyy, hh:mm a').format(dt)
-                              : (_safeStr(txn['createdAt']).isEmpty
-                                  ? '—'
-                                  : _safeStr(txn['createdAt']));
-
-                          final paymentMode = _extractPaymentMode(txn);
-                          final orderId = _extractOrderId(txn);
-                          final txnId = _extractTxnId(txn);
-                          final serial = _extractSerial(txn);
-                          final slipId = _extractSlipId(txn);
-
-                          final fee = formatINR(txn['Fee_Recieved'] ?? 0);
-                          final conc = formatINR(txn['Concession'] ?? 0);
-                          final fine = formatINR(_txnFine(txn));
-                          final van = formatINR(txn['VanFee'] ?? 0);
-
-                          final isOnline =
-                              paymentMode.toUpperCase() == 'ONLINE';
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.black12),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 40,
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: isOnline
-                                              ? const [_indigo, _cyan]
-                                              : [
-                                                  Colors.grey.shade600,
-                                                  Colors.grey.shade400,
-                                                ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: const Icon(Icons.payments,
-                                          color: Colors.white),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            feeHeading,
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w900),
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Paid on: $dtStr',
-                                            style: const TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.black54),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 7),
-                                      decoration: BoxDecoration(
-                                        color: isOnline
-                                            ? Colors.blue.shade50
-                                            : Colors.grey.shade200,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                        border: Border.all(
-                                            color:
-                                                Colors.black.withOpacity(0.06)),
-                                      ),
-                                      child: Text(
-                                        paymentMode.isEmpty ? '—' : paymentMode,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w900),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: _miniKV('Serial',
-                                            serial.isEmpty ? '—' : serial)),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                        child: _miniKV('Slip ID',
-                                            slipId.isEmpty ? '—' : slipId)),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    _amountChip('Fee', fee),
-                                    _amountChip('Concession', conc),
-                                    _amountChip('Fine', fine),
-                                    _amountChip('Van', van),
-                                  ],
-                                ),
-                                if (orderId.isNotEmpty || txnId.isNotEmpty) ...[
-                                  const SizedBox(height: 10),
-                                  if (orderId.isNotEmpty)
-                                    _miniKV('Order ID', orderId),
-                                  if (txnId.isNotEmpty) ...[
-                                    const SizedBox(height: 8),
-                                    _miniKV('Transaction ID', txnId),
-                                  ],
-                                ],
-                                if (slipId.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: OutlinedButton.icon(
-                                          onPressed:
-                                              (_slipDownloading[slipId] ??
-                                                      false)
-                                                  ? null
-                                                  : () => _openSlip(slipId),
-                                          icon: (_slipDownloading[slipId] ??
-                                                  false)
-                                              ? const SizedBox(
-                                                  width: 16,
-                                                  height: 16,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                          strokeWidth: 2),
-                                                )
-                                              : const Icon(Icons.open_in_new),
-                                          label: const Text('Open Slip'),
-                                          style: OutlinedButton.styleFrom(
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: ElevatedButton.icon(
-                                          onPressed: (_slipDownloading[
-                                                      slipId] ??
-                                                  false)
-                                              ? null
-                                              : () =>
-                                                  _downloadSlipToDevice(slipId),
-                                          icon: const Icon(
-                                              Icons.download_rounded),
-                                          label: const Text('Download Slip'),
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor: _indigo,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _miniKV(String label, String value) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: const TextStyle(fontSize: 11, color: Colors.black54)),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _amountChip(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: const TextStyle(color: Colors.black87),
-          children: [
-            TextSpan(
-              text: '$title: ',
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black54),
-            ),
-            TextSpan(
-              text: value,
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _summaryPaymentActions({
-    required Map<String, double> totals,
-    required Map<String, double> payable,
-    required bool transportEnabled,
-  }) {
-    final prevDue = payable['prevBalanceDue'] ?? 0.0;
-    final vanDue = payable['vanDue'] ?? 0.0;
-    final totalPayable = payable['totalPayable'] ?? 0.0;
-
-    final showPrev = prevDue > 0;
-    final showVan = transportEnabled && vanDue > 0;
-
-    if (totalPayable <= 0 || (!showPrev && !showVan)) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 14),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: _indigo.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.payments_rounded,
-                  color: _indigo,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Payment Actions',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                    color: _slate,
-                  ),
-                ),
-              ),
-              Text(
-                formatINR(totalPayable),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: _slate,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          if (showPrev) ...[
-            _summaryPayButton(
-              icon: Icons.account_balance_wallet_outlined,
-              title: 'Pay Previous Balance',
-              subtitle: 'Outstanding: ${formatINR(prevDue)}',
-              buttonText: 'Pay Now',
-              amount: formatINR(prevDue),
-              onPressed: handlePayPreviousBalanceOnly,
-              color: _indigo,
-            ),
-          ],
-          if (showPrev && showVan) const SizedBox(height: 10),
-          if (showVan) ...[
-            _summaryPayButton(
-              icon: Icons.local_shipping_rounded,
-              title: vanDue > 0 ? 'Pay Van Fee' : 'Pay Previous Balance',
-              subtitle: vanDue > 0
-                  ? 'Van due: ${formatINR(vanDue)}${prevDue > 0 ? ' + Previous Balance' : ''}'
-                  : 'Included amount: ${formatINR(prevDue)}',
-              buttonText: vanDue > 0 ? 'Pay Van / OB' : 'Pay OB',
-              amount: formatINR(vanDue + prevDue),
-              onPressed: handlePayVanFee,
-              color: _emerald,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _summaryPayButton({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required String buttonText,
-    required String amount,
-    required VoidCallback onPressed,
-    required Color color,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.035),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: Colors.black54,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                amount,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: onPressed,
-              icon: const Icon(Icons.credit_card_rounded, size: 18),
-              label: Text(buttonText),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /* =========================================================
-    Tabs Card
+    Layout
   ========================================================= */
 
-  Widget _tabsCard() {
-    final totals = _calcTotals();
-    final transportEnabled = _transportEnabled();
-    final payable = _calcPayableSummary();
+  static String _rupees(dynamic v) => J.money(
+      v is num ? v : double.tryParse('${v ?? ''}'.replaceAll(',', '')) ?? 0);
 
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      elevation: 2,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.04),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.black87,
-                indicator: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: const LinearGradient(colors: [_indigo, _emerald]),
-                ),
-                onTap: (_) => setState(() {}),
-                tabs: const [
-                  Tab(text: 'Fee Details'),
-                  Tab(text: 'Summary'),
-                  Tab(text: 'History'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (loading)
-              const Padding(
-                padding: EdgeInsets.all(20),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else if (error != null)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(
-                  child: Text(
-                    'Failed to load data',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                ),
-              )
-            else
-              IndexedStack(
-                index: _tabController.index,
-                children: [
-                  Column(
-                    children: [
-                      _feeCardsGrid(),
-                      const SizedBox(height: 12),
-                      _feeHeadsPieChart(),
-                    ],
-                  ),
-                  Column(
-                    children: [
-                      _overallPie(),
-                      const SizedBox(height: 12),
-                      Card(
-                        elevation: 1,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            children: [
-                              _sectionTitle('Overview Summary'),
-                              const SizedBox(height: 12),
-                              _sumRow('Original Fee',
-                                  formatINR(totals['original'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Effective Fee',
-                                  formatINR(totals['effective'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Total Received',
-                                  formatINR(totals['received'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Total Concession',
-                                  formatINR(totals['concession'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Academic Due',
-                                  formatINR(payable['academicDue'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Fine Due',
-                                  formatINR(payable['fineDue'] ?? 0)),
-                              const Divider(),
-                              _sumRow('Previous Balance',
-                                  formatINR(payable['prevBalanceDue'] ?? 0),
-                                  valueColor:
-                                      (payable['prevBalanceDue'] ?? 0) > 0
-                                          ? Colors.red
-                                          : Colors.green),
-                              if (transportEnabled) ...[
-                                const Divider(),
-                                _sumRow('Van Received',
-                                    formatINR(totals['vanReceived'] ?? 0)),
-                                const Divider(),
-                                _sumRow('Transport Due',
-                                    formatINR(payable['vanDue'] ?? 0),
-                                    valueColor: (payable['vanDue'] ?? 0) > 0
-                                        ? Colors.red
-                                        : Colors.green),
-                              ],
-                              const Divider(),
-                              _sumRowBold(
-                                'Total Payable',
-                                formatINR(payable['totalPayable'] ?? 0),
-                                valueColor: (payable['totalPayable'] ?? 0) > 0
-                                    ? _slate
-                                    : Colors.green,
-                              ),
-                              _summaryPaymentActions(
-                                totals: totals,
-                                payable: payable,
-                                transportEnabled: transportEnabled,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  _historyTable(),
-                ],
-              ),
-          ],
+  static Widget _line(BuildContext context, String label, String value,
+          {bool bold = false, Color? color}) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: MergeSemantics(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                child: Text(label,
+                    style: bold
+                        ? context.text.titleSmall
+                        : context.text.bodyMedium
+                            ?.copyWith(color: context.tpis.textSoft))),
+            const SizedBox(width: Space.m),
+            Text(value,
+                style: (bold
+                        ? context.text.titleSmall
+                        : context.text.bodyMedium)
+                    ?.copyWith(
+                        color: color,
+                        fontFeatures: const [FontFeature.tabularFigures()])),
+          ]),
         ),
-      ),
-    );
+      );
+
+  Widget _payButton(String label, VoidCallback onPay, {bool main = true}) {
+    final icon = _hyperOpening
+        ? const SizedBox.square(
+            dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        : const Icon(Icons.lock_rounded, size: 18);
+    final text = Text(_hyperOpening ? 'Opening payment…' : label,
+        textAlign: TextAlign.center);
+    return main
+        ? FilledButton.icon(
+            onPressed: _hyperOpening ? null : onPay, icon: icon, label: text)
+        : OutlinedButton.icon(
+            onPressed: _hyperOpening ? null : onPay, icon: icon, label: text);
   }
-
-  Widget _sectionTitle(String title) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: const BoxDecoration(
-            color: _indigo,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900),
-        ),
-      ],
-    );
-  }
-
-  Widget _sumRow(String label, String value, {Color? valueColor}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-            child: Text(label,
-                style: const TextStyle(fontWeight: FontWeight.w600))),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: valueColor,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _sumRowBold(String label, String value, {Color? valueColor}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(label,
-              style:
-                  const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-        ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.right,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 15,
-              color: valueColor,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  /* =========================================================
-    Build
-  ========================================================= */
 
   @override
   Widget build(BuildContext context) {
@@ -3863,26 +1611,344 @@ class _StudentFeeScreenState extends State<StudentFeeScreen>
         }
         return true;
       },
-      child: Scaffold(
-        appBar: _gradientAppBar(),
-        backgroundColor: _softBg,
-        body: RefreshIndicator(
-          onRefresh: () async => _loadFamilyAndActive(),
-          color: _indigo,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _hero(),
-                const SizedBox(height: 16),
-                _tabsCard(),
-                const SizedBox(height: 24),
-              ],
+      child: DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Fees'),
+            bottom: const TabBar(
+                tabs: [Tab(text: 'Dues'), Tab(text: 'Payment history')]),
+          ),
+          body: TabBarView(children: [
+            FamilyPage(
+                onRefresh: _loadFamilyAndActive, children: _dues(context)),
+            FamilyPage(
+                onRefresh: _loadFamilyAndActive, children: _history(context)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _switcher() => [
+        if (canSeeStudentSwitcher)
+          ChildSwitcher(
+              students: studentsList,
+              active: activeAdmission,
+              onChoose: handleStudentSwitch),
+        const SizedBox(height: Space.m),
+      ];
+
+  List<Widget> _dues(BuildContext context) {
+    if (studentDetails == null) {
+      return [
+        ..._switcher(),
+        if (loading)
+          const Skeleton(count: 5, height: 96)
+        else
+          ErrorState(error ?? 'The fee details could not be loaded.',
+              onRetry: _loadFamilyAndActive),
+      ];
+    }
+    final payable = _calcPayableSummary();
+    final total = payable['totalPayable'] ?? 0;
+    final vanDue = payable['vanDue'] ?? 0;
+    final showVan = _transportEnabled() && vanDue > 0;
+    final fees = _asList(studentDetails!['feeDetails']);
+    return [
+      ..._switcher(),
+      PageHero(
+        title: total > 0 ? _rupees(total) : 'Nothing due',
+        subtitle: [
+          if (total > 0) 'Total due',
+          _stringValue(studentDetails!['name']),
+        ].whereType<String>().join(' · '),
+        icon: total > 0
+            ? Icons.account_balance_wallet_rounded
+            : Icons.verified_rounded,
+        child: total <= 0
+            ? null
+            : HeroFigures({
+                'Fees': _rupees(payable['academicDue']),
+                if ((payable['fineDue'] ?? 0) > 0)
+                  'Fine': _rupees(payable['fineDue']),
+                if (vanDue > 0) 'Transport': _rupees(vanDue),
+                if (_prevBalanceDue > 0) 'Previous': _rupees(_prevBalanceDue),
+              }),
+      ),
+      if (_prevBalanceUnknown) ...[
+        const SizedBox(height: Space.m),
+        ToneNote(Icons.info_outline_rounded,
+            'The balance from earlier years could not be checked, so the total may be higher.',
+            tone: Tone.warning,
+            trailing: TextButton(
+                onPressed: _loadPartial, child: const Text('Retry'))),
+      ],
+      if (_prevBalanceDue > 0) ...[
+        const SizedBox(height: Space.m),
+        TCard(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _line(context, 'Previous balance', _rupees(_prevBalanceDue),
+                bold: true, color: context.tpis.danger),
+            Text(
+                'Brought forward from earlier dues. Pay it here, or together with any fee below.',
+                style: context.text.bodySmall
+                    ?.copyWith(color: context.tpis.textSoft)),
+            const SizedBox(height: Space.m),
+            _payButton('Pay previous balance', handlePayPreviousBalanceOnly,
+                main: false),
+          ]),
+        ),
+      ],
+      if (showVan) ...[
+        const SizedBox(height: Space.m),
+        TCard(
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _line(context, 'Transport fee', _rupees(vanDue),
+                bold: true, color: context.tpis.danger),
+            const SizedBox(height: Space.m),
+            _payButton(
+                _prevBalanceDue > 0
+                    ? 'Pay transport and previous balance'
+                    : 'Pay transport fee',
+                handlePayVanFee,
+                main: false),
+          ]),
+        ),
+      ],
+      const SectionTitle('Fee details'),
+      if (fees.isEmpty)
+        const EmptyState(
+            icon: Icons.receipt_long_rounded,
+            title: 'No fee details yet',
+            message: 'Fees appear here when the school adds them.'),
+      for (var i = 0; i < fees.length; i++)
+        if (_asMap(fees[i]) case final Map<String, dynamic> fee)
+          _feeCard(context, fee, i),
+      if (fees.isNotEmpty) ...[
+        const SectionTitle('This year'),
+        _yearCard(context),
+      ],
+    ];
+  }
+
+  Widget _feeCard(BuildContext context, Map<String, dynamic> fee, int i) {
+    final t = getTransportBreakdown(fee);
+    final academic = _num(fee['finalAmountDue']);
+    final fine = _feeFineDue(fee);
+    final van = _num(t?['pending']);
+    final due = academic + fine + van;
+    final earlier = _computePreviousSlabsTotals(i);
+    final earlierDue = _num(earlier['total']);
+    final payTotal = due + earlierDue + _prevBalanceDue; // as in handlePayFee
+    final effective = _num(fee['effectiveFeeDue']);
+    final settled =
+        _num(fee['totalFeeReceived']) + _num(fee['totalConcessionReceived']);
+    final share = effective > 0
+        ? (settled / effective).clamp(0.0, 1.0)
+        : (due > 0 ? 0.0 : 1.0);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: TCard(
+        padding: EdgeInsets.zero,
+        child: ExpansionTile(
+          key: PageStorageKey(
+              'fee-$activeAdmission-${fee['fee_heading_id'] ?? i}'),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          tilePadding: const EdgeInsets.symmetric(
+              horizontal: Space.l, vertical: Space.xs),
+          childrenPadding:
+              const EdgeInsets.fromLTRB(Space.l, 0, Space.l, Space.l),
+          title: Row(children: [
+            Expanded(
+                child: Text('${fee['fee_heading'] ?? 'Fee'}',
+                    style: context.text.titleSmall)),
+            const SizedBox(width: Space.s),
+            if (due > 0)
+              Text(_rupees(due),
+                  style: context.text.titleSmall
+                      ?.copyWith(color: context.tpis.danger))
+            else
+              const StatusPill('Paid', tone: Tone.success),
+          ]),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: Space.s),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: LinearProgressIndicator(
+                  value: share,
+                  minHeight: 6,
+                  semanticsLabel: 'Share of the fee settled',
+                  color: context.tpis.success,
+                  backgroundColor: context.tpis.muted),
             ),
           ),
+          children: [
+            _line(context, 'Fee', _rupees(fee['originalFeeDue'])),
+            if (effective != _num(fee['originalFeeDue']))
+              _line(context, 'After adjustment', _rupees(effective)),
+            _line(context, 'Received', _rupees(fee['totalFeeReceived'])),
+            if (_num(fee['totalConcessionReceived']) > 0)
+              _line(context, 'Concession',
+                  _rupees(fee['totalConcessionReceived'])),
+            _line(context, 'Fee due', _rupees(academic)),
+            if (fine > 0) _line(context, 'Fine due', _rupees(fine)),
+            if (t != null) ...[
+              const Divider(),
+              _line(context, 'Transport received', _rupees(t['received'])),
+              if (_num(t['concession']) > 0)
+                _line(
+                    context, 'Transport concession', _rupees(t['concession'])),
+              _line(context, 'Transport due', _rupees(van)),
+            ],
+            const Divider(),
+            _line(context, 'Due for this fee', _rupees(due), bold: true),
+            if (payTotal > 0 && payTotal > due) ...[
+              if (earlierDue > 0)
+                _line(context, 'Earlier fees still due', _rupees(earlierDue)),
+              if (_prevBalanceDue > 0)
+                _line(context, 'Previous balance', _rupees(_prevBalanceDue)),
+              _line(context, 'Total to pay', _rupees(payTotal), bold: true),
+              Text('Earlier dues are paid first, so they are included.',
+                  style: context.text.bodySmall
+                      ?.copyWith(color: context.tpis.textSoft)),
+            ],
+            if (payTotal > 0) ...[
+              const SizedBox(height: Space.m),
+              SizedBox(
+                  width: double.infinity,
+                  child: _payButton(
+                      'Pay ${_rupees(payTotal)}', () => handlePayFee(fee, i))),
+            ],
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _yearCard(BuildContext context) {
+    final t = _calcTotals();
+    final p = _calcPayableSummary();
+    return TCard(
+      child: Column(children: [
+        _line(context, 'Total fee', _rupees(t['original'])),
+        if (t['effective'] != t['original'])
+          _line(context, 'After adjustment', _rupees(t['effective'])),
+        _line(context, 'Received', _rupees(t['received'])),
+        if ((t['concession'] ?? 0) > 0)
+          _line(context, 'Concession', _rupees(t['concession'])),
+        _line(context, 'Fee due', _rupees(p['academicDue'])),
+        if ((p['fineDue'] ?? 0) > 0)
+          _line(context, 'Fine due', _rupees(p['fineDue'])),
+        if (_transportEnabled()) ...[
+          _line(context, 'Transport received', _rupees(t['vanReceived'])),
+          _line(context, 'Transport due', _rupees(p['vanDue'])),
+        ],
+        if (_prevBalanceDue > 0)
+          _line(context, 'Previous balance', _rupees(_prevBalanceDue)),
+        const Divider(),
+        _line(context, 'Total due', _rupees(p['totalPayable']), bold: true),
+      ]),
+    );
+  }
+
+  List<Widget> _history(BuildContext context) {
+    if (transactionHistory.isEmpty) {
+      return [
+        ..._switcher(),
+        if (loading)
+          const Skeleton(count: 5, height: 96)
+        else if (error != null)
+          ErrorState(error!, onRetry: _loadFamilyAndActive)
+        else
+          const EmptyState(
+              icon: Icons.receipt_long_rounded,
+              title: 'No payments yet',
+              message: 'Payments and their receipts appear here.'),
+      ];
+    }
+    final rows = [
+      for (final e in transactionHistory)
+        if (_asMap(e) case final Map<String, dynamic> m) m
+    ]..sort((a, b) => (_extractTxnDate(b) ?? DateTime(0))
+        .compareTo(_extractTxnDate(a) ?? DateTime(0)));
+    String month(Map<String, dynamic> r) {
+      final d = _extractTxnDate(r)?.toLocal();
+      return d == null ? 'Undated' : DateFormat('MMMM yyyy').format(d);
+    }
+
+    return [
+      ..._switcher(),
+      for (var i = 0; i < rows.length; i++) ...[
+        if (i == 0 || month(rows[i]) != month(rows[i - 1]))
+          SectionTitle(month(rows[i])),
+        _receipt(context, rows[i]),
+      ],
+    ];
+  }
+
+  Widget _receipt(BuildContext context, Map<String, dynamic> r) {
+    final mode = _extractPaymentMode(r);
+    final slip = _extractSlipId(r);
+    final busy = _slipDownloading[slip] ?? false;
+    final facts = {
+      'Receipt no.': slip,
+      'Serial': _extractSerial(r),
+      'Order ID': _extractOrderId(r),
+      'Transaction ID': _extractTxnId(r),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: TCard(
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_extractFeeHeading(r), style: context.text.titleSmall),
+                    Text(J.dayTime(_extractTxnDate(r)?.toLocal()),
+                        style: context.text.bodySmall
+                            ?.copyWith(color: context.tpis.textSoft)),
+                  ]),
+            ),
+            if (mode.isNotEmpty)
+              StatusPill(J.humanize(mode),
+                  tone: mode.toUpperCase() == 'ONLINE'
+                      ? Tone.info
+                      : Tone.neutral),
+          ]),
+          const SizedBox(height: Space.s),
+          _line(context, 'Fee received', _rupees(r['Fee_Recieved']),
+              bold: true),
+          if (_num(r['VanFee']) > 0)
+            _line(context, 'Transport', _rupees(r['VanFee'])),
+          if (_txnFine(r) > 0) _line(context, 'Fine', _rupees(_txnFine(r))),
+          if (_num(r['Concession']) > 0)
+            _line(context, 'Concession', _rupees(r['Concession'])),
+          for (final f in facts.entries)
+            if (f.value.isNotEmpty)
+              Text('${f.key}: ${f.value}',
+                  style: context.text.bodySmall
+                      ?.copyWith(color: context.tpis.textSoft)),
+          if (slip.isNotEmpty) ...[
+            const SizedBox(height: Space.s),
+            Wrap(spacing: Space.s, children: [
+              TextButton.icon(
+                  onPressed: busy ? null : () => _openSlip(slip),
+                  icon: const Icon(Icons.receipt_long_rounded),
+                  label: Text(busy ? 'Please wait…' : 'Open receipt')),
+              TextButton.icon(
+                  onPressed: busy ? null : () => _downloadSlipToDevice(slip),
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('Save')),
+            ]),
+          ],
+        ]),
       ),
     );
   }

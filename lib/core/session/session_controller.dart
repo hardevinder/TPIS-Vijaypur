@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../auth/role_manager.dart';
 import '../../services/api_service.dart';
 import '../network/api.dart';
+import '../network/app_http_client.dart';
 import 'branch_store.dart';
 import 'permission_store.dart';
 import 'realtime_hub.dart';
@@ -64,6 +65,22 @@ class SessionController extends ChangeNotifier {
     await p.setString('selectedRole', normalized);
     role = normalized;
     notifyListeners();
+  }
+
+  /// Asks the server whether the token is really refused. The server also
+  /// answers 401 for a wrong current password and for faults of its own, and
+  /// neither may sign the user out. No clear answer counts as "not refused".
+  Future<bool> isRejected() async {
+    if (!isSignedIn) return false;
+    try {
+      await Api.send('GET', '/rbac/me',
+          extraHeaders: const {AppHttpClient.scopedTokenHeader: '1'});
+      return false;
+    } on ApiException catch (e) {
+      return e.status == 401;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Ends the session on the server and on this device. [remote] is false when

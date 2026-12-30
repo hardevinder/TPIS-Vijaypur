@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:studentapp_new/core/design/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:studentapp_new/auth/role_manager.dart';
 import 'package:studentapp_new/core/session/permission_store.dart';
@@ -107,5 +109,24 @@ void main() {
           AppRoles.mobileRolePriority.any((r) => AppRouter.canOpen(e.key, r));
       expect(ok, isTrue, reason: '${e.key} → ${e.value}');
     }
+  });
+
+  testWidgets('pages with fixed light colours stay legible in dark mode',
+      (t) async {
+    Future<Brightness> shown(String route) async {
+      late Brightness b;
+      await t.pumpWidget(MaterialApp(
+          theme: buildTheme(Brightness.dark),
+          home: Builder(builder: (c) {
+            final page = AppRouter.resolve(route, 'student')!('student', {});
+            b = page is Theme ? page.data.brightness : Theme.of(c).brightness;
+            return const SizedBox();
+          })));
+      return b;
+    }
+
+    expect(await shown('/messages'), Brightness.light);
+    expect(await shown('/student/lesson-plans'), Brightness.light);
+    expect(await shown('/fee-details'), Brightness.dark);
   });
 }

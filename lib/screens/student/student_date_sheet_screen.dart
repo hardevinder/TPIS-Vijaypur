@@ -1,176 +1,130 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../services/api_service.dart';
-import '../../widgets/student_drawer_menu.dart';
+import '../../core/design/components.dart';
+import '../../core/design/family_kit.dart';
+import '../../core/design/tokens.dart';
+import '../../core/network/api.dart';
+import '../../core/util/json.dart';
 
-class StudentDateSheetScreen extends StatefulWidget {
-  const StudentDateSheetScreen({super.key});
-
-  @override
-  State<StudentDateSheetScreen> createState() => _StudentDateSheetScreenState();
+/// "9:30 AM" from "09:30:00".
+String examTime(Object? v) {
+  final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch('${v ?? ''}'.trim());
+  return m == null
+      ? '${v ?? ''}'
+      : DateFormat('h:mm a')
+          .format(DateTime(2000, 1, 1, int.parse(m[1]!), int.parse(m[2]!)));
 }
 
-class _StudentDateSheetScreenState extends State<StudentDateSheetScreen> {
-  bool _loading = true;
-  String? _error;
-  List<Map<String, dynamic>> _schedules = [];
+String examHours(Object? start, Object? end) =>
+    [examTime(start), examTime(end)].where((t) => t.isNotEmpty).join(' – ');
 
-  Map<String, dynamic> _map(dynamic value) =>
-      value is Map ? Map<String, dynamic>.from(value) : <String, dynamic>{};
+/// "Today", "Tomorrow" or "In 5 days"; null for a past or missing date.
+String? examCountdown(DateTime? d) {
+  if (d == null) return null;
+  final now = DateTime.now();
+  final days = DateTime.utc(d.year, d.month, d.day)
+      .difference(DateTime.utc(now.year, now.month, now.day))
+      .inDays;
+  return switch (days) {
+    < 0 => null,
+    0 => 'Today',
+    1 => 'Tomorrow',
+    _ => 'In $days days'
+  };
+}
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+class StudentDateSheetScreen extends StatelessWidget {
+  const StudentDateSheetScreen({super.key});
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final response = await ApiService.rawGet(
-          '/exam-schedules/my-date-sheet?upcoming=false');
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        final decoded = jsonDecode(response.body);
-        throw Exception(decoded is Map
-            ? decoded['message'] ?? 'Failed to load date sheet'
-            : 'Failed to load date sheet');
-      }
-      final decoded = jsonDecode(response.body);
-      final raw = decoded is Map ? decoded['schedules'] : null;
-      if (!mounted) return;
-      setState(() {
-        _schedules = raw is List
-            ? raw
-                .whereType<Map>()
-                .map((row) => Map<String, dynamic>.from(row))
-                .toList()
-            : [];
-      });
-    } catch (error) {
-      if (mounted) {
-        setState(
-            () => _error = error.toString().replaceFirst('Exception: ', ''));
-      }
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  String _date(dynamic value) {
-    final parsed = DateTime.tryParse('${value ?? ''}');
-    return parsed == null
-        ? '${value ?? '-'}'
-        : DateFormat('EEE, d MMM yyyy').format(parsed);
-  }
-
-  String _time(dynamic value) {
-    final raw = '${value ?? ''}'.trim();
-    if (raw.isEmpty) return '-';
-    final parsed = DateFormat('HH:mm:ss').tryParse(raw) ??
-        DateFormat('HH:mm').tryParse(raw);
-    return parsed == null ? raw : DateFormat('h:mm a').format(parsed);
-  }
+  static Future<List<Json>> _load() async => J.rows(
+      await Api.get('/exam-schedules/my-date-sheet', {'upcoming': 'false'}),
+      const ['schedules', 'data', 'rows'])
+    ..sort((a, b) => '${a['exam_date']} ${a['start_time']}'
+        .compareTo('${b['exam_date']} ${b['start_time']}'));
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('My Date Sheet')),
-      drawer: const StudentDrawerMenu(),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _error != null
-                ? ListView(
-                    padding: const EdgeInsets.all(24),
-                    children: [
-                      const SizedBox(height: 100),
-                      const Icon(Icons.error_outline_rounded,
-                          size: 48, color: Colors.redAccent),
-                      const SizedBox(height: 12),
-                      Text(_error!, textAlign: TextAlign.center),
-                    ],
-                  )
-                : _schedules.isEmpty
-                    ? ListView(
-                        padding: const EdgeInsets.all(24),
-                        children: const [
-                          SizedBox(height: 100),
-                          Icon(Icons.event_note_rounded,
-                              size: 56, color: Colors.blueGrey),
-                          SizedBox(height: 12),
-                          Text(
-                            'No date sheet has been published yet.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w700),
-                          ),
-                        ],
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(14),
-                        itemCount: _schedules.length,
-                        itemBuilder: (context, index) {
-                          final row = _schedules[index];
-                          final exam = _map(row['exam']);
-                          final subject = _map(row['subject']);
-                          final term = _map(row['term']);
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(11),
-                                    decoration: BoxDecoration(
-                                      color: Colors.indigo.shade50,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: const Icon(
-                                        Icons.event_available_rounded,
-                                        color: Colors.indigo),
-                                  ),
-                                  const SizedBox(width: 13),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text('${subject['name'] ?? 'Subject'}',
-                                            style: const TextStyle(
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w800)),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                            '${exam['name'] ?? 'Exam'} · ${term['name'] ?? ''}',
-                                            style: TextStyle(
-                                                color: Colors.grey.shade700)),
-                                        const Divider(height: 22),
-                                        Text(_date(row['exam_date']),
-                                            style: const TextStyle(
-                                                fontWeight: FontWeight.w700)),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                            '${_time(row['start_time'])} – ${_time(row['end_time'])}'),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Date sheet')),
+        body: AsyncView<List<Json>>(
+          load: _load,
+          errorText: friendlyError,
+          builder: (context, all, reload) {
+            bool ahead(Json r) => examCountdown(J.date(r['exam_date'])) != null;
+            final next = all.where(ahead).toList();
+            final past = all.reversed.where((r) => !ahead(r)).toList();
+            return FamilyPage(onRefresh: reload, children: [
+              if (all.isEmpty)
+                const EmptyState(
+                    icon: Icons.event_note_rounded,
+                    title: 'No date sheet yet',
+                    message:
+                        'Exam dates appear here when the school publishes them.'),
+              if (next.isNotEmpty) ...[
+                PageHero(
+                    title: J.str(next.first, 'subject.name') ?? 'Next exam',
+                    subtitle: [
+                      examCountdown(J.date(next.first['exam_date']))!,
+                      examHours(
+                          next.first['start_time'], next.first['end_time']),
+                    ].where((t) => t.isNotEmpty).join(' · '),
+                    icon: Icons.event_note_rounded),
+                const SectionTitle('Coming up'),
+                for (final r in next) _card(context, r),
+              ],
+              if (past.isNotEmpty) ...[
+                const SectionTitle('Finished'),
+                for (final r in past) _card(context, r),
+              ],
+            ]);
+          },
+        ),
+      );
+
+  Widget _card(BuildContext context, Json r) {
+    final d = J.date(r['exam_date']);
+    final soft = context.text.bodySmall?.copyWith(color: context.tpis.textSoft);
+    final about = [J.str(r, 'exam.name'), J.str(r, 'term.name')]
+        .whereType<String>()
+        .join(' · ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: TCard(
+        child: Row(children: [
+          SizedBox(
+            width: 52,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(children: [
+                Text(d == null ? '–' : '${d.day}',
+                    style: context.text.headlineSmall
+                        ?.copyWith(color: context.scheme.primary)),
+                Text(d == null ? '' : DateFormat('MMM').format(d), style: soft),
+              ]),
+            ),
+          ),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(J.str(r, 'subject.name') ?? 'Subject',
+                  style: context.text.titleSmall),
+              if (about.isNotEmpty) Text(about, style: soft),
+              Text(
+                  [
+                    if (d != null) DateFormat('EEEE').format(d),
+                    examHours(r['start_time'], r['end_time']),
+                  ].where((t) => t.isNotEmpty).join(', '),
+                  style: context.text.bodyMedium),
+              if (examCountdown(d) case final String c)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: StatusPill(c,
+                      tone: c.startsWith('In') ? Tone.info : Tone.warning),
+                ),
+            ]),
+          ),
+        ]),
       ),
     );
   }

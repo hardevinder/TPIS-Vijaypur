@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../auth/role_manager.dart';
 import '../../core/network/api.dart';
+import '../../core/util/attendance.dart';
 import '../../core/util/json.dart';
 import '../../services/role_dashboard_api.dart';
 import '../../widgets/admin_module_widgets.dart';
@@ -136,22 +137,12 @@ Future<HomeData> _legacy(
 final List<_Load> _studentLoads = [
   () async {
     final rows = J.rows(await Api.get('/attendance/student/me'));
-    if (rows.isEmpty) return null;
-    var present = 0.0, counted = 0;
-    for (final r in rows) {
-      final s = J.token(r, 'status');
-      if (s.contains('holiday') || s.isEmpty) continue;
-      counted++;
-      if (s == 'present' || s == 'late') present++;
-      if (s.contains('half')) present += .5;
-    }
-    if (counted == 0) return null;
-    return HomeStat(
-        'Attendance',
-        '${(present / counted * 100).toStringAsFixed(1)}%',
+    final sum = AttendanceSummary(rows);
+    final percent = sum.percent;
+    if (percent == null) return null;
+    return HomeStat('Attendance', '${percent.toStringAsFixed(1)}%',
         Icons.event_available_rounded,
-        route: '/attendance',
-        helper: '$counted marked days');
+        route: '/attendance', helper: '${sum.marked} marked days');
   },
   () async {
     final root = await Api.get('/diaries/student/feed/list', {

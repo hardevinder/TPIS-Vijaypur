@@ -58,7 +58,7 @@ class AppRouter {
       for (final table in [nativePages, customPages]) {
         final page = table[key];
         if (page != null && page.roles.contains(access)) {
-          return (r, a) => page.build(r, {...query, ...a});
+          return (r, a) => legible(page.build(r, {...query, ...a}));
         }
       }
     }

@@ -61,16 +61,23 @@ class SessionVault {
   }
 
   static Future<String?> _read() async {
-    try {
-      return await _storage.read(key: _key);
-    } catch (e) {
-      // A restored backup or changed Keystore key makes old data unreadable.
-      debugPrint('Secure storage read failed: ${e.runtimeType}');
+    // The Keystore can be briefly unavailable just after a restart or an app
+    // update, so a failed read is tried again before the session is given up.
+    for (var attempt = 1; attempt <= 3; attempt++) {
       try {
-        await _storage.deleteAll();
-      } catch (_) {}
-      return null;
+        return await _storage.read(key: _key);
+      } catch (e) {
+        debugPrint('Secure storage read failed: ${e.runtimeType}');
+        if (attempt < 3) {
+          await Future<void>.delayed(Duration(milliseconds: 150 * attempt));
+        }
+      }
     }
+    // A restored backup or changed Keystore key makes old data unreadable.
+    try {
+      await _storage.deleteAll();
+    } catch (_) {}
+    return null;
   }
 
   static String? _clean(String? value) {

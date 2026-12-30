@@ -5,7 +5,7 @@ publish_to: "none"
 # UPDATED for Play Store release
 # versionName = 1.0.70
 # versionCode = 70
-version: 1.1.0+74
+version: 1.1.0+75
 
 environment:
   sdk: ">=3.4.1 <4.0.0"

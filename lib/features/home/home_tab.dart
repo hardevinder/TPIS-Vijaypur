@@ -28,6 +28,12 @@ class HomeTab extends StatefulWidget {
 }
 
 class _HomeTabState extends State<HomeTab> {
+  /// What families open most, shown until they choose favourites.
+  static const _familyFirst = [
+    '/attendance', '/diaries', '/fee-details', '/timetable', '/circulars', //
+    '/assignments', '/student/bus-live', '/student/date-sheet', '/leave'
+  ];
+
   HomeData? _data;
   String? _error;
   bool _loading = true;
@@ -90,7 +96,11 @@ class _HomeTabState extends State<HomeTab> {
           final recents = pick(prefs.recents);
           final quick = favourites.isNotEmpty
               ? favourites
-              : modules.values.take(8).toList();
+              : {
+                  if (AppRoles.normalize(widget.role) == AppRoles.student)
+                    ...pick(_familyFirst),
+                  ...modules.values
+                }.take(9).toList();
           final detailed = detailedDashboards[AppRoles.normalize(widget.role)];
           return Scaffold(
             floatingActionButton: AppRouter.canOpen('/school-chat', widget.role)

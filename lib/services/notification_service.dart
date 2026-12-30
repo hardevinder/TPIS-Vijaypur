@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -35,6 +36,11 @@ class NotificationService {
   static const smallIcon = 'ic_notification_tpis';
   static const largeIcon = 'ic_notification_large_tpis';
   static const _tint = Color(0xFF3346A8);
+
+  static const _settings = MethodChannel('tpis/settings');
+
+  /// Added to a notification's payload so that opening it marks it as read.
+  static const _idKey = '_notificationId';
 
   static final _local = FlutterLocalNotificationsPlugin();
   static bool _started = false;
@@ -69,13 +75,13 @@ class NotificationService {
         await record(m);
         await _show(m);
       });
-      FirebaseMessaging.onMessageOpenedApp.listen((m) => open(m.data));
+      FirebaseMessaging.onMessageOpenedApp.listen(_opened);
       final launched = await _local.getNotificationAppLaunchDetails();
       if (launched?.didNotificationLaunchApp ?? false) {
         _openPayload(launched!.notificationResponse?.payload);
       }
       final initial = await FirebaseMessaging.instance.getInitialMessage();
-      if (initial != null) await open(initial.data);
+      if (initial != null) await _opened(initial);
     } catch (e) {
       debugPrint('Notification setup failed: ${e.runtimeType}');
     }
@@ -90,6 +96,18 @@ class NotificationService {
       if (token != null) await _register(token);
     } catch (e) {
       debugPrint('Push registration failed: ${e.runtimeType}');
+    }
+  }
+
+  /// For the "notifications are off" notice. Android shows its permission
+  /// question at most twice; after that only the settings page can help.
+  static Future<void> allowOrOpenSettings() async {
+    await enableForUser();
+    if (await isAllowed()) return;
+    try {
+      await _settings.invokeMethod('openNotificationSettings');
+    } catch (e) {
+      debugPrint('Settings page unavailable: ${e.runtimeType}');
     }
   }
 
@@ -112,8 +130,14 @@ class NotificationService {
     await p.setBool('fcmTokenSynced', true);
   }
 
+  /// The user tapped a notification that Android displayed itself.
+  static Future<void> _opened(RemoteMessage m) async {
+    await record(m, read: true);
+    await open(m.data);
+  }
+
   /// Adds a message to this device's notification history.
-  static Future<void> record(RemoteMessage m) async {
+  static Future<void> record(RemoteMessage m, {bool read = false}) async {
     final title = m.notification?.title ?? '${m.data['title'] ?? ''}';
     final body = m.notification?.body ?? '${m.data['body'] ?? ''}';
     if (title.isEmpty && body.isEmpty) return;
@@ -122,7 +146,8 @@ class NotificationService {
         title: title.isEmpty ? 'TPIS' : title,
         body: body,
         at: m.sentTime ?? DateTime.now(),
-        data: m.data));
+        data: m.data,
+        read: read));
   }
 
   static Future<void> _show(RemoteMessage m) async {
@@ -146,7 +171,7 @@ class NotificationService {
           styleInformation: BigTextStyleInformation(body),
         ),
       ),
-      payload: jsonEncode(m.data),
+      payload: jsonEncode({...m.data, _idKey: m.messageId}),
     );
   }
 
@@ -154,7 +179,11 @@ class NotificationService {
     if (payload == null || payload.isEmpty) return;
     try {
       final d = jsonDecode(payload);
-      if (d is Map) open(Map<String, dynamic>.from(d));
+      if (d is! Map) return;
+      final data = Map<String, dynamic>.from(d);
+      final id = data.remove(_idKey);
+      if (id != null) NotificationStore.instance.markReadById('$id');
+      open(data);
     } catch (_) {}
   }
 

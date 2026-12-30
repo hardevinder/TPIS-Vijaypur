@@ -88,6 +88,7 @@ Future<void> _sessionExpired() async {
   if (_expiring || !SessionVault.isSignedIn) return;
   _expiring = true;
   try {
+    if (!await SessionController.instance.isRejected()) return;
     await SessionController.instance.signOut(remote: false);
     navigatorKey.currentState?.pushNamedAndRemoveUntil('/login', (_) => false);
     final context = navigatorKey.currentContext;
@@ -162,6 +163,7 @@ class _SavedDataBanner extends StatelessWidget {
         valueListenable: OfflineCache.showingSaved,
         builder: (context, at, _) => at == null
             ? const SizedBox.shrink()
-            : NoticeBar('No connection. Showing data saved ${J.dayTime(at)}.'),
+            : NoticeBar(
+                'The school server cannot be reached. Showing data saved ${J.dayTime(at)}.'),
       );
 }

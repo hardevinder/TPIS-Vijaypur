@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/design/components.dart';
+import '../../core/design/family_kit.dart';
+import '../../core/design/tokens.dart';
+import '../../core/util/json.dart';
 import '../../services/api_service.dart';
 
 class StudentBusLiveScreen extends StatefulWidget {
@@ -23,8 +26,10 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
   static const Duration _pollInterval = Duration(seconds: 20);
 
   bool _loading = true;
-  bool _refreshing = false;
   bool _socketConnected = false;
+
+  /// The last refresh failed; what is shown may be old.
+  bool _offline = false;
 
   String? _error;
   String? _joinedBusId;
@@ -37,10 +42,23 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
   Timer? _timer;
   io.Socket? _socket;
   final MapController _mapController = MapController();
+  late final AppLifecycleListener _life;
+  bool _mapReady = false;
+
+  /// The map keeps the bus in view until the parent moves it by hand.
+  bool _follow = true;
+  DateTime _lastGeocodedAt = DateTime(0);
 
   @override
   void initState() {
     super.initState();
+    _life = AppLifecycleListener(
+        onHide: () => _timer?.cancel(),
+        onShow: () {
+          if (_payload == null && _loading) return; // still opening
+          _startPolling();
+          _load(silent: true);
+        });
     _initialize();
   }
 
@@ -51,14 +69,28 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
 
     await _connectSocket();
 
+    if (mounted) _startPolling();
+  }
+
+  /// Stands in for the live connection whenever that is down.
+  void _startPolling() {
+    _timer?.cancel();
     _timer = Timer.periodic(_pollInterval, (_) {
-      _load(silent: true);
+      if (!_socketConnected || _payload == null) _load(silent: true);
     });
+  }
+
+  void _centre(double latitude, double longitude) {
+    if (_follow && _mapReady) {
+      _mapController.move(
+          LatLng(latitude, longitude), _mapController.camera.zoom);
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _life.dispose();
 
     if (_joinedBusId != null) {
       _socket?.emit('leaveBusRoom', {'busId': _joinedBusId});
@@ -77,14 +109,8 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
   }
 
   Future<String?> _getAuthToken() async {
-    final preferences = await SharedPreferences.getInstance();
     final token = SessionVault.token?.trim();
-
-    if (token == null || token.isEmpty) {
-      return null;
-    }
-
-    return token;
+    return token == null || token.isEmpty ? null : token;
   }
 
   Future<void> _connectSocket() async {
@@ -122,11 +148,14 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
       ..on('connect', (_) {
         if (!mounted) return;
 
+        final again = _joinedBusId != null;
         setState(() {
           _socketConnected = true;
+          _joinedBusId = null; // the server forgets rooms on disconnect
         });
 
         _joinAssignedBusRoom();
+        if (again) _load(silent: true); // what was missed
       })
       ..on('disconnect', (_) {
         if (!mounted) return;
@@ -236,13 +265,18 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
       }
     });
 
+    _centre(latitude, longitude);
     _updateLocationDetails(latitude, longitude);
   }
 
   Future<void> _updateLocationDetails(double latitude, double longitude) async {
     final positionKey =
-        '${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}';
+        '${latitude.toStringAsFixed(3)},${longitude.toStringAsFixed(3)}';
     if (_lastGeocodedPosition == positionKey) return;
+    // OpenStreetMap allows light use only; a moving bus needs no more.
+    final now = DateTime.now();
+    if (now.difference(_lastGeocodedAt).inSeconds < 30) return;
+    _lastGeocodedAt = now;
 
     _lastGeocodedPosition = positionKey;
     if (mounted) setState(() => _locationNameLoading = true);
@@ -283,10 +317,6 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
         _loading = true;
         _error = null;
       });
-    } else {
-      setState(() {
-        _refreshing = true;
-      });
     }
 
     try {
@@ -300,9 +330,9 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
         decoded = null;
       }
 
-      if (response.statusCode == 401 || response.statusCode == 403) {
+      if (response.statusCode == 403) {
         throw const _BusTrackingException(
-          'Your session has expired. Please log in again.',
+          'Bus tracking is not switched on for this account.',
         );
       }
 
@@ -328,8 +358,8 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
       setState(() {
         _payload = responseMap;
         _loading = false;
-        _refreshing = false;
         _error = null;
+        _offline = false;
       });
 
       _joinAssignedBusRoom();
@@ -338,35 +368,23 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
       final latitude = _toDouble(location?['latitude']);
       final longitude = _toDouble(location?['longitude']);
       if (latitude != null && longitude != null) {
+        _centre(latitude, longitude);
         _updateLocationDetails(latitude, longitude);
       }
-    } on TimeoutException {
-      if (!mounted) return;
-
-      setState(() {
-        _error =
-            'The request took too long.\nPlease check your internet connection and try again.';
-        _loading = false;
-        _refreshing = false;
-      });
-    } on _BusTrackingException catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error.message;
-        _loading = false;
-        _refreshing = false;
-      });
     } catch (error) {
-      debugPrint('Student live bus tracking error: $error');
-
       if (!mounted) return;
-
+      debugPrint('Bus tracking failed: ${error.runtimeType}');
       setState(() {
-        _error =
-            'Live bus tracking is temporarily unavailable.\nPlease try again shortly.';
         _loading = false;
-        _refreshing = false;
+        _offline = _payload != null;
+        if (_payload == null) {
+          _error = switch (error) {
+            _BusTrackingException(:final message) => message,
+            TimeoutException() =>
+              'The server took too long to answer. Please try again.',
+            _ => 'Bus tracking could not be loaded. Please try again.',
+          };
+        }
       });
     }
   }
@@ -374,30 +392,6 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
   double? _toDouble(dynamic value) {
     if (value == null) return null;
     return double.tryParse(value.toString());
-  }
-
-  String _formatDateTime(dynamic value) {
-    if (value == null) return '—';
-
-    final date = DateTime.tryParse(value.toString())?.toLocal();
-    if (date == null) return value.toString();
-
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final year = date.year.toString();
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '$day-$month-$year $hour:$minute';
-  }
-
-  String _friendlyTripType(dynamic value) {
-    final type = value?.toString().trim().toLowerCase();
-
-    if (type == 'pickup') return 'Pickup';
-    if (type == 'drop') return 'Drop';
-
-    return '—';
   }
 
   String _friendlyTrackingStatus({
@@ -423,632 +417,242 @@ class _StudentBusLiveScreenState extends State<StudentBusLiveScreen> {
     }
   }
 
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'live':
-        return Colors.green;
-      case 'stale':
-        return Colors.orange;
-      case 'waiting_for_location':
-        return Colors.blue;
-      case 'not_assigned':
-        return Colors.red;
-      default:
-        return Colors.orange;
-    }
-  }
+  static Tone _tone(String status) => switch (status) {
+        'live' => Tone.success,
+        'waiting_for_location' => Tone.info,
+        'not_assigned' => Tone.neutral,
+        _ => Tone.warning,
+      };
 
-  Future<void> _openMaps(double latitude, double longitude) async {
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude',
-    );
-
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
-
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to open Google Maps'),
-        ),
-      );
-    }
-  }
-
-  Future<void> _openAssignedStopInMaps({
-    required dynamic latitude,
-    required dynamic longitude,
-    required dynamic address,
-  }) async {
-    final lat = _toDouble(latitude);
-    final lng = _toDouble(longitude);
-
-    String query;
-
-    if (lat != null && lng != null) {
-      query = '$lat,$lng';
-    } else {
-      query = address?.toString().trim() ?? '';
-    }
-
-    if (query.isEmpty) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Location is not available'),
-        ),
-      );
-      return;
-    }
-
-    final uri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}',
-    );
-
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
-
-    if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to open Google Maps'),
-        ),
-      );
+  Future<void> _openMaps(String query) async {
+    var ok = false;
+    try {
+      ok = await launchUrl(
+          Uri.https(
+              'www.google.com', '/maps/search/', {'api': '1', 'query': query}),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok && mounted) {
+      toast(context, 'Google Maps could not be opened.', error: true);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final person = _asStringMap(_payload?['person']) ??
-        _asStringMap(_payload?['employee']) ??
-        _asStringMap(_payload?['student']);
-    final bus = _asStringMap(_payload?['bus']);
-    final trip = _asStringMap(_payload?['trip']);
-    final location = _asStringMap(_payload?['location']);
-    final assignment = _asStringMap(_payload?['assignment']);
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Bus tracking')),
+        body: FamilyPage(
+          onRefresh: () => _load(silent: _payload != null),
+          children: _payload == null
+              ? [
+                  if (_error != null)
+                    ErrorState(_error!, onRetry: _load)
+                  else
+                    const Skeleton(count: 4, height: 120)
+                ]
+              : _content(context, _payload!),
+        ),
+      );
 
+  List<Widget> _content(BuildContext context, Json d) {
+    final person = _asStringMap(d['person']) ??
+        _asStringMap(d['employee']) ??
+        _asStringMap(d['student']) ??
+        const <String, dynamic>{};
+    final bus = _asStringMap(d['bus']);
+    final trip = _asStringMap(d['trip']);
+    final location = _asStringMap(d['location']);
+    final stops = _asStringMap(d['assignment']);
     final latitude = _toDouble(location?['latitude']);
     final longitude = _toDouble(location?['longitude']);
     final hasLocation = latitude != null && longitude != null;
-
-    final trackingStatus =
-        _payload?['tracking_status']?.toString().trim().toLowerCase() ??
-            (hasLocation ? 'live' : 'trip_not_started');
-
-    final friendlyStatus = _friendlyTrackingStatus(
-      trackingStatus: trackingStatus,
-      trip: trip,
-      hasLocation: hasLocation,
-    );
-
-    final statusColor = _statusColor(trackingStatus);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Bus Live Track'),
-        actions: [
-          if (_refreshing)
-            const Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                  ),
-                ),
-              ),
-            )
-          else
-            IconButton(
-              tooltip: 'Refresh',
-              onPressed: () => _load(),
-              icon: const Icon(Icons.refresh),
-            ),
-        ],
+    final status = d['tracking_status']?.toString().trim().toLowerCase() ??
+        (hasLocation ? 'live' : 'trip_not_started');
+    final label = _friendlyTrackingStatus(
+        trackingStatus: status, trip: trip, hasLocation: hasLocation);
+    final busName = bus == null
+        ? null
+        : [
+            if (J.str(bus, 'bus_no') case final String n) 'Bus $n',
+            if (J.str(bus, 'reg_no') case final String r) r,
+          ].join(' · ');
+    final tripName = switch (J.token(trip ?? const {}, 'trip_type')) {
+      'pickup' => 'Pickup trip',
+      'drop' => 'Drop trip',
+      _ => 'Trip'
+    };
+    return [
+      PageHero(
+        title: label,
+        subtitle: [
+          if (busName != null && busName.isNotEmpty) busName,
+          if (J.str(person, 'name') case final String n) n,
+        ].join('\n'),
+        icon: Icons.directions_bus_rounded,
       ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (_loading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (_error != null)
-              _buildErrorCard()
-            else ...[
-              _buildPassengerAndBusCard(
-                person: person,
-                bus: bus,
-                trip: trip,
-                friendlyStatus: friendlyStatus,
-                trackingStatus: trackingStatus,
-                statusColor: statusColor,
-              ),
-              const SizedBox(height: 12),
-              _buildLiveLocationCard(
-                latitude: latitude,
-                longitude: longitude,
-                location: location,
-                hasLocation: hasLocation,
-                trackingStatus: trackingStatus,
-              ),
-              const SizedBox(height: 12),
-              _buildAssignmentCard(assignment),
-            ],
-          ],
+      const SizedBox(height: Space.m),
+      if (_offline)
+        const Padding(
+          padding: EdgeInsets.only(bottom: Space.m),
+          child: ToneNote(Icons.cloud_off_rounded,
+              'The school server cannot be reached. This may be out of date.',
+              tone: Tone.warning),
         ),
-      ),
-    );
-  }
-
-  Widget _buildErrorCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 42,
-              color: Colors.red,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: () => _load(),
-              icon: const Icon(Icons.refresh),
-              label: const Text('Try Again'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPassengerAndBusCard({
-    required Map<String, dynamic>? person,
-    required Map<String, dynamic>? bus,
-    required Map<String, dynamic>? trip,
-    required String friendlyStatus,
-    required String trackingStatus,
-    required Color statusColor,
-  }) {
-    final busNumber = bus?['bus_no']?.toString().trim();
-    final registrationNumber = bus?['reg_no']?.toString().trim();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              person?['name']?.toString() ?? 'Passenger',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              person?['person_type'] == 'employee'
-                  ? 'Employee ID: ${person?['employee_id'] ?? '—'}'
-                  : 'Admission: ${person?['admission_number'] ?? '—'}',
-            ),
-            const Divider(height: 24),
-            Row(
-              children: [
-                const Icon(
-                  Icons.directions_bus,
-                  color: Colors.indigo,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    busNumber == null || busNumber.isEmpty
-                        ? 'Bus not assigned'
-                        : registrationNumber == null ||
-                                registrationNumber.isEmpty
-                            ? 'Bus $busNumber'
-                            : 'Bus $busNumber • $registrationNumber',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (trip != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                '${_friendlyTripType(trip['trip_type'])} trip • Started ${_formatDateTime(trip['started_at'])}',
-              ),
-            ],
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: statusColor.withValues(alpha: 0.30),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    trackingStatus == 'live'
-                        ? Icons.location_on
-                        : Icons.info_outline,
-                    color: statusColor,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      friendlyStatus,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  _socketConnected ? Icons.wifi : Icons.sync,
-                  size: 17,
-                  color: _socketConnected ? Colors.green : Colors.orange,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  _socketConnected
-                      ? 'Live updates connected'
-                      : 'Refreshing automatically',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLiveLocationCard({
-    required double? latitude,
-    required double? longitude,
-    required Map<String, dynamic>? location,
-    required bool hasLocation,
-    required String trackingStatus,
-  }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.location_on,
-                  color: Colors.indigo,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Current bus location',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (hasLocation)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: SizedBox(
-                      height: 250,
-                      child: FlutterMap(
-                        mapController: _mapController,
-                        options: MapOptions(
-                          initialCenter: LatLng(latitude!, longitude!),
-                          initialZoom: 15,
-                          minZoom: 4,
-                          maxZoom: 19,
-                        ),
-                        children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName:
-                                'com.pathseeker.international',
-                            maxZoom: 19,
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: LatLng(latitude, longitude),
-                                width: 52,
-                                height: 52,
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.indigo,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: 3,
-                                    ),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 5,
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.directions_bus,
-                                    color: Colors.white,
-                                    size: 28,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const RichAttributionWidget(
-                            attributions: [
-                              TextSourceAttribution(
-                                  'OpenStreetMap contributors'),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_locationNameLoading)
-                    const LinearProgressIndicator()
-                  else if (_locationName != null) ...[
-                    Text(
-                      _locationName!,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Text(
-                    'Coordinates: ${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  if (location?['accuracy_meters'] != null)
-                    Text(
-                      'GPS accuracy: ${location?['accuracy_meters']} m',
-                    ),
-                  if (location?['recorded_at'] != null)
-                    Text(
-                      'Last updated: ${_formatDateTime(location?['recorded_at'])}',
-                    ),
-                  if (trackingStatus == 'stale')
-                    const Padding(
-                      padding: EdgeInsets.only(top: 8),
-                      child: Text(
-                        'This location may be delayed. The app will update automatically when a fresh location is received.',
-                        style: TextStyle(
-                          color: Colors.orange,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _openMaps(
-                        latitude,
-                        longitude,
-                      ),
-                      icon: const Icon(Icons.map_outlined),
-                      label: const Text('Open in Google Maps'),
-                    ),
-                  ),
-                ],
-              )
-            else
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Column(
+      if (hasLocation)
+        TCard(
+          padding: EdgeInsets.zero,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SizedBox(
+                height: context.isWide ? 420 : 280,
+                child: _map(context, latitude, longitude)),
+            Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.location_off_outlined,
-                      size: 36,
-                      color: Colors.orange,
-                    ),
-                    SizedBox(height: 8),
+                    if (_locationName != null)
+                      Text(_locationName!, style: context.text.titleSmall)
+                    else if (_locationNameLoading)
+                      const Text('Finding the place name…'),
+                    const SizedBox(height: Space.xs),
                     Text(
-                      'The bus location is not available right now. Please wait for the driver to start sharing it.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-          ],
+                        [
+                          'Updated ${J.dayTime(location?['recorded_at'])}',
+                          if (trip != null)
+                            '$tripName started ${J.dayTime(trip['started_at'])}',
+                        ].join('\n'),
+                        style: context.text.bodySmall
+                            ?.copyWith(color: context.tpis.textSoft)),
+                    const SizedBox(height: Space.s),
+                    Wrap(
+                        spacing: Space.s,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          StatusPill(
+                              status == 'live' && !_offline
+                                  ? 'Live'
+                                  : 'May be delayed',
+                              tone: _offline ? Tone.warning : _tone(status)),
+                          TextButton.icon(
+                              onPressed: () =>
+                                  _openMaps('$latitude,$longitude'),
+                              icon: const Icon(Icons.map_rounded),
+                              label: const Text('Open in Google Maps')),
+                        ]),
+                  ]),
+            ),
+          ]),
+        )
+      else
+        TCard(
+          child: EmptyState(
+              icon: Icons.location_off_rounded,
+              title: 'No live location now',
+              message: status == 'not_assigned'
+                  ? 'The school has not assigned a bus yet.'
+                  : 'The map appears here when the driver starts the trip.'),
         ),
-      ),
-    );
+      if (stops != null) ...[
+        const SectionTitle('Your stops'),
+        _stop(context, 'Pickup', Icons.login_rounded, stops),
+        _stop(context, 'Drop', Icons.logout_rounded, stops),
+        Text(
+            'You are alerted when the bus is within '
+            '${J.str(stops, 'notification_radius_meters') ?? '1500'} m of the stop.',
+            style:
+                context.text.bodySmall?.copyWith(color: context.tpis.textSoft)),
+      ],
+    ];
   }
 
-  Widget _buildAssignmentCard(Map<String, dynamic>? assignment) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _map(BuildContext context, double latitude, double longitude) =>
+      Stack(children: [
+        FlutterMap(
+          mapController: _mapController,
+          options: MapOptions(
+            initialCenter: LatLng(latitude, longitude),
+            initialZoom: 15,
+            minZoom: 4,
+            maxZoom: 19,
+            onMapReady: () => _mapReady = true,
+            onPositionChanged: (_, byHand) {
+              if (byHand && _follow) setState(() => _follow = false);
+            },
+          ),
           children: [
-            Text(
-              'Pickup / Drop details',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+            TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.pathseeker.international',
+                maxZoom: 19),
+            MarkerLayer(markers: [
+              Marker(
+                point: LatLng(latitude, longitude),
+                width: 52,
+                height: 52,
+                child: Semantics(
+                  label: 'Bus',
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: Brand.pathseeker,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 3)),
+                    child: const Icon(Icons.directions_bus_rounded,
+                        color: Colors.white, size: 26),
                   ),
-            ),
-            const SizedBox(height: 12),
-            if (assignment == null)
-              const Text(
-                'No transport assignment found for today.',
-              )
-            else ...[
-              _buildStopSection(
-                title: 'Pickup',
-                icon: Icons.login,
-                color: Colors.green,
-                stop: assignment['pickup_stop'],
-                address: assignment['pickup_address'],
-                latitude: assignment['pickup_latitude'],
-                longitude: assignment['pickup_longitude'],
+                ),
               ),
-              const SizedBox(height: 12),
-              _buildStopSection(
-                title: 'Drop',
-                icon: Icons.logout,
-                color: Colors.blue,
-                stop: assignment['drop_stop'],
-                address: assignment['drop_address'],
-                latitude: assignment['drop_latitude'],
-                longitude: assignment['drop_longitude'],
-              ),
-              const SizedBox(height: 12),
-              _detailRow(
-                'Notification radius',
-                assignment['notification_radius_meters'] == null
-                    ? '1500 m'
-                    : '${assignment['notification_radius_meters']} m',
-              ),
-            ],
+            ]),
+            const RichAttributionWidget(attributions: [
+              TextSourceAttribution('OpenStreetMap contributors')
+            ]),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildStopSection({
-    required String title,
-    required IconData icon,
-    required Color color,
-    required dynamic stop,
-    required dynamic address,
-    required dynamic latitude,
-    required dynamic longitude,
-  }) {
-    final hasMapLocation =
-        (_toDouble(latitude) != null && _toDouble(longitude) != null) ||
-            (address != null && address.toString().trim().isNotEmpty);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: color.withValues(alpha: 0.20),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 20,
-                color: color,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ],
+        if (!_follow)
+          Positioned(
+            top: Space.m,
+            right: Space.m,
+            child: FilledButton.icon(
+                onPressed: () {
+                  setState(() => _follow = true);
+                  _centre(latitude, longitude);
+                },
+                icon: const Icon(Icons.my_location_rounded, size: 18),
+                label: const Text('Follow bus')),
           ),
-          const SizedBox(height: 10),
-          _detailRow('$title stop', stop),
-          _detailRow('$title address', address),
-          if (hasMapLocation)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: () => _openAssignedStopInMaps(
-                  latitude: latitude,
-                  longitude: longitude,
-                  address: address,
-                ),
-                icon: const Icon(Icons.map_outlined),
-                label: Text('Open $title location'),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+      ]);
 
-  Widget _detailRow(String label, dynamic value) {
-    final text = value == null || value.toString().trim().isEmpty
-        ? '—'
-        : value.toString();
-
+  Widget _stop(BuildContext context, String title, IconData icon, Json a) {
+    final k = title.toLowerCase();
+    final address = J.str(a, '${k}_address');
+    final latitude = _toDouble(a['${k}_latitude']);
+    final longitude = _toDouble(a['${k}_longitude']);
+    final query = latitude != null && longitude != null
+        ? '$latitude,$longitude'
+        : address;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      padding: const EdgeInsets.only(bottom: Space.s),
+      child: TCard(
+        onTap: query == null ? null : () => _openMaps(query),
+        padding: const EdgeInsets.all(Space.m),
+        child: Row(children: [
+          IconBadge(icon, size: 40),
+          const SizedBox(width: Space.m),
           Expanded(
-            flex: 2,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  style: context.text.bodySmall
+                      ?.copyWith(color: context.tpis.textSoft)),
+              Text(J.str(a, '${k}_stop') ?? 'Not set',
+                  style: context.text.titleSmall),
+              if (address != null) Text(address),
+            ]),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 3,
-            child: Text(text),
-          ),
-        ],
+          if (query != null)
+            Icon(Icons.map_rounded,
+                semanticLabel: 'Open in Google Maps',
+                color: context.scheme.primary),
+        ]),
       ),
     );
   }

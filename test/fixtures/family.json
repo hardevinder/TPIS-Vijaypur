@@ -1,0 +1,1942 @@
+{
+ "POST /users/login": {
+  "success": true,
+  "token": "mock-token",
+  "user": {
+   "id": 7,
+   "username": "T/101",
+   "name": "Test Student One",
+   "roles": [
+    "student"
+   ]
+  },
+  "roles": [
+   "student"
+  ],
+  "family": {
+   "student": {
+    "id": 11,
+    "name": "Test Student One",
+    "admission_number": "T/101",
+    "class": {
+     "name": "V"
+    },
+    "section": {
+     "name": "A"
+    },
+    "class_id": 5
+   },
+   "siblings": [
+    {
+     "id": 12,
+     "name": "Test Student Two",
+     "admission_number": "T/102",
+     "class": {
+      "name": "II"
+     },
+     "section": {
+      "name": "B"
+     },
+     "class_id": 2
+    }
+   ]
+  }
+ },
+ "GET /rbac/me": {
+  "success": true,
+  "permissions": []
+ },
+ "GET /attendance/student/me": [
+  {
+   "id": 1,
+   "date": "@-1",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 2,
+   "date": "@-2",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 3,
+   "date": "@-3",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 4,
+   "date": "@-4",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 5,
+   "date": "@-5",
+   "status": "late",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 6,
+   "date": "@-6",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 8,
+   "date": "@-8",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 9,
+   "date": "@-9",
+   "status": "half day",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 10,
+   "date": "@-10",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 11,
+   "date": "@-11",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 12,
+   "date": "@-12",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 13,
+   "date": "@-13",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 15,
+   "date": "@-15",
+   "status": "late",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 16,
+   "date": "@-16",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 17,
+   "date": "@-17",
+   "status": "leave",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 18,
+   "date": "@-18",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 19,
+   "date": "@-19",
+   "status": "half day",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 20,
+   "date": "@-20",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 22,
+   "date": "@-22",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 23,
+   "date": "@-23",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 24,
+   "date": "@-24",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 25,
+   "date": "@-25",
+   "status": "late",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 26,
+   "date": "@-26",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 27,
+   "date": "@-27",
+   "status": "leave",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 29,
+   "date": "@-29",
+   "status": "half day",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 30,
+   "date": "@-30",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 31,
+   "date": "@-31",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 32,
+   "date": "@-32",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 33,
+   "date": "@-33",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 34,
+   "date": "@-34",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 36,
+   "date": "@-36",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 37,
+   "date": "@-37",
+   "status": "leave",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 38,
+   "date": "@-38",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 39,
+   "date": "@-39",
+   "status": "half day",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 40,
+   "date": "@-40",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 41,
+   "date": "@-41",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 43,
+   "date": "@-43",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 44,
+   "date": "@-44",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 45,
+   "date": "@-45",
+   "status": "late",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 46,
+   "date": "@-46",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 47,
+   "date": "@-47",
+   "status": "leave",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 48,
+   "date": "@-48",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 50,
+   "date": "@-50",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 51,
+   "date": "@-51",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 52,
+   "date": "@-52",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 53,
+   "date": "@-53",
+   "status": "absent",
+   "remarks": "Fever",
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 54,
+   "date": "@-54",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 55,
+   "date": "@-55",
+   "status": "late",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 57,
+   "date": "@-57",
+   "status": "leave",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 58,
+   "date": "@-58",
+   "status": "present",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  },
+  {
+   "id": 59,
+   "date": "@-59",
+   "status": "half day",
+   "remarks": null,
+   "student": {
+    "name": "Test Student One",
+    "class_id": 5
+   }
+  }
+ ],
+ "GET /holidays": {
+  "holidays": [
+   {
+    "id": 1,
+    "date": "@+2",
+    "description": "New Year Day"
+   },
+   {
+    "id": 2,
+    "date": "@-5",
+    "description": "Christmas Day"
+   }
+  ]
+ },
+ "GET /leave/student/me": [
+  {
+   "id": 1,
+   "date": "@-7",
+   "reason": "Family function",
+   "status": "approved"
+  },
+  {
+   "id": 2,
+   "date": "@+4",
+   "reason": "Medical appointment",
+   "status": "pending"
+  },
+  {
+   "id": 3,
+   "date": "@-30",
+   "reason": "Fever",
+   "status": "rejected"
+  }
+ ],
+ "GET /periods": [
+  {
+   "id": 1,
+   "period_name": "Period 1",
+   "start_time": "08:00:00",
+   "end_time": "08:45:00"
+  },
+  {
+   "id": 2,
+   "period_name": "Period 2",
+   "start_time": "09:00:00",
+   "end_time": "09:45:00"
+  },
+  {
+   "id": 3,
+   "period_name": "Period 3",
+   "start_time": "10:00:00",
+   "end_time": "10:45:00"
+  },
+  {
+   "id": 4,
+   "period_name": "Period 4",
+   "start_time": "11:00:00",
+   "end_time": "11:45:00"
+  },
+  {
+   "id": 5,
+   "period_name": "Period 5",
+   "start_time": "12:00:00",
+   "end_time": "12:45:00"
+  },
+  {
+   "id": 6,
+   "period_name": "Period 6",
+   "start_time": "13:00:00",
+   "end_time": "13:45:00"
+  }
+ ],
+ "GET /period-class-teacher-subject/student/timetable": [
+  {
+   "id": 1,
+   "day": "Monday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 2,
+   "day": "Monday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 3,
+   "day": "Monday",
+   "periodId": 3,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 4,
+   "day": "Monday",
+   "periodId": 4,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 5,
+   "day": "Monday",
+   "periodId": 5,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 6,
+   "day": "Monday",
+   "periodId": 6,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 11,
+   "day": "Tuesday",
+   "periodId": 1,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 12,
+   "day": "Tuesday",
+   "periodId": 2,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 13,
+   "day": "Tuesday",
+   "periodId": 3,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 14,
+   "day": "Tuesday",
+   "periodId": 4,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 15,
+   "day": "Tuesday",
+   "periodId": 5,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 16,
+   "day": "Tuesday",
+   "periodId": 6,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 21,
+   "day": "Wednesday",
+   "periodId": 1,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 22,
+   "day": "Wednesday",
+   "periodId": 2,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 23,
+   "day": "Wednesday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 24,
+   "day": "Wednesday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 25,
+   "day": "Wednesday",
+   "periodId": 5,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 26,
+   "day": "Wednesday",
+   "periodId": 6,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 31,
+   "day": "Thursday",
+   "periodId": 1,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 32,
+   "day": "Thursday",
+   "periodId": 2,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 33,
+   "day": "Thursday",
+   "periodId": 3,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 34,
+   "day": "Thursday",
+   "periodId": 4,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 35,
+   "day": "Thursday",
+   "periodId": 5,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 36,
+   "day": "Thursday",
+   "periodId": 6,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 41,
+   "day": "Friday",
+   "periodId": 1,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 42,
+   "day": "Friday",
+   "periodId": 2,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 43,
+   "day": "Friday",
+   "periodId": 3,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 44,
+   "day": "Friday",
+   "periodId": 4,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 45,
+   "day": "Friday",
+   "periodId": 5,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 46,
+   "day": "Friday",
+   "periodId": 6,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  },
+  {
+   "id": 51,
+   "day": "Saturday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Two"
+   }
+  },
+  {
+   "id": 52,
+   "day": "Saturday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 53,
+   "day": "Saturday",
+   "periodId": 3,
+   "Subject": {
+    "id": 4,
+    "name": "Hindi"
+   },
+   "Teacher": {
+    "name": "Test Teacher Four"
+   }
+  },
+  {
+   "id": 54,
+   "day": "Saturday",
+   "periodId": 4,
+   "Subject": {
+    "id": 5,
+    "name": "Social Studies and Environmental Awareness"
+   },
+   "Teacher": {
+    "name": "Test Teacher Five"
+   }
+  },
+  {
+   "id": 55,
+   "day": "Saturday",
+   "periodId": 5,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher One"
+   }
+  }
+ ],
+ "GET /period-class-teacher-subject/timetable/by-admission/T-102": [
+  {
+   "id": 1,
+   "day": "Monday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 2,
+   "day": "Monday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 3,
+   "day": "Monday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 4,
+   "day": "Monday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 11,
+   "day": "Tuesday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 12,
+   "day": "Tuesday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 13,
+   "day": "Tuesday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 14,
+   "day": "Tuesday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 21,
+   "day": "Wednesday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 22,
+   "day": "Wednesday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 23,
+   "day": "Wednesday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 24,
+   "day": "Wednesday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 31,
+   "day": "Thursday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 32,
+   "day": "Thursday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 33,
+   "day": "Thursday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 34,
+   "day": "Thursday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 41,
+   "day": "Friday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 42,
+   "day": "Friday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 43,
+   "day": "Friday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 44,
+   "day": "Friday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 51,
+   "day": "Saturday",
+   "periodId": 1,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 52,
+   "day": "Saturday",
+   "periodId": 2,
+   "Subject": {
+    "id": 3,
+    "name": "Science"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 53,
+   "day": "Saturday",
+   "periodId": 3,
+   "Subject": {
+    "id": 1,
+    "name": "English"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  },
+  {
+   "id": 54,
+   "day": "Saturday",
+   "periodId": 4,
+   "Subject": {
+    "id": 2,
+    "name": "Mathematics"
+   },
+   "Teacher": {
+    "name": "Test Teacher Three"
+   }
+  }
+ ],
+ "GET /substitutions/by-date/student": [],
+ "GET /diaries/student/feed/list": {
+  "data": [
+   {
+    "id": 31,
+    "type": "HOMEWORK",
+    "title": "Fractions: exercise 7.2",
+    "content": "Complete questions 1 to 10 in the notebook. Show the working for each step and bring the geometry box tomorrow.",
+    "date": "@+0",
+    "subject": {
+     "id": 2,
+     "name": "Mathematics"
+    },
+    "attachments": [
+     {
+      "id": 1,
+      "url": "/uploads/worksheet.pdf",
+      "name": "worksheet.pdf"
+     }
+    ],
+    "acknowledgements": []
+   },
+   {
+    "id": 30,
+    "type": "REMARK",
+    "title": "Good progress in reading",
+    "content": "Reads aloud with confidence.",
+    "date": "@-1",
+    "subject": {
+     "id": 1,
+     "name": "English"
+    },
+    "attachments": [],
+    "acknowledgements": [
+     {
+      "id": 5
+     }
+    ]
+   },
+   {
+    "id": 29,
+    "type": "ANNOUNCEMENT",
+    "title": "Winter uniform from Monday",
+    "content": "Blazer and tie are compulsory.",
+    "date": "@-1",
+    "attachments": []
+   }
+  ],
+  "total": 2
+ },
+ "GET /diaries/by-admission/T/102": {
+  "data": [
+   {
+    "id": 41,
+    "type": "HOMEWORK",
+    "title": "Sibling homework",
+    "content": "Complete questions 1 to 10 in the notebook. Show the working for each step and bring the geometry box tomorrow.",
+    "date": "@+0",
+    "subject": {
+     "id": 2,
+     "name": "Mathematics"
+    },
+    "attachments": [
+     {
+      "id": 1,
+      "url": "/uploads/worksheet.pdf",
+      "name": "worksheet.pdf"
+     }
+    ],
+    "acknowledgements": []
+   }
+  ]
+ },
+ "POST /diaries/31/ack": {
+  "message": "Acknowledged."
+ },
+ "GET /circulars": {
+  "circulars": [
+   {
+    "id": 3,
+    "title": "Annual day on 20 January: programme and arrangements for parents",
+    "description": "Gates open at 9 am. Please carry the invitation card.",
+    "audience": "both",
+    "fileUrl": "/uploads/annual-day.pdf",
+    "createdAt": "@@-2"
+   },
+   {
+    "id": 2,
+    "title": "Winter timings",
+    "description": "School opens at 9 am until 15 January.",
+    "audience": "student",
+    "createdAt": "@@-9"
+   },
+   {
+    "id": 1,
+    "title": "Staff meeting",
+    "description": "Staff only",
+    "audience": "teacher",
+    "createdAt": "@@-9"
+   },
+   {
+    "id": 0,
+    "title": "Parent teacher meeting",
+    "description": "Reports will be shared.",
+    "audience": "student",
+    "createdAt": "@@-40"
+   }
+  ]
+ },
+ "GET /student-assignments/student": {
+  "assignments": [
+   {
+    "id": 1,
+    "title": "Science model: water cycle",
+    "content": "Make a working or still model.",
+    "subject": {
+     "id": 3,
+     "name": "Science"
+    },
+    "Teacher": {
+     "name": "Test Teacher Three"
+    },
+    "StudentAssignments": [
+     {
+      "status": "pending",
+      "dueDate": "@+5"
+     }
+    ],
+    "AssignmentFiles": [
+     {
+      "filePath": "uploads/model.pdf",
+      "fileName": "model.pdf"
+     }
+    ],
+    "youtubeUrl": "https://example.com/v"
+   },
+   {
+    "id": 2,
+    "title": "Essay on my school",
+    "content": "200 words.",
+    "subject": {
+     "id": 1,
+     "name": "English"
+    },
+    "StudentAssignments": [
+     {
+      "status": "pending",
+      "dueDate": "@-2"
+     }
+    ],
+    "AssignmentFiles": []
+   },
+   {
+    "id": 3,
+    "title": "Tables 2 to 20",
+    "content": "",
+    "subject": {
+     "id": 2,
+     "name": "Mathematics"
+    },
+    "StudentAssignments": [
+     {
+      "status": "graded",
+      "dueDate": "@-12",
+      "grade": "9/10",
+      "remarks": "Neat work"
+     }
+    ],
+    "AssignmentFiles": []
+   }
+  ]
+ },
+ "GET /exam-schedules/my-date-sheet": {
+  "schedules": [
+   {
+    "id": 0,
+    "exam_date": "@+1",
+    "start_time": "09:30:00",
+    "end_time": "12:30:00",
+    "subject": {
+     "id": 2,
+     "name": "Mathematics"
+    },
+    "exam": {
+     "name": "Pre-board examination"
+    },
+    "term": {
+     "name": "Term 2"
+    }
+   },
+   {
+    "id": 1,
+    "exam_date": "@+4",
+    "start_time": "09:30:00",
+    "end_time": "12:30:00",
+    "subject": {
+     "id": 5,
+     "name": "Social Studies and Environmental Awareness"
+    },
+    "exam": {
+     "name": "Pre-board examination"
+    },
+    "term": {
+     "name": "Term 2"
+    }
+   },
+   {
+    "id": 2,
+    "exam_date": "@-3",
+    "start_time": "09:30:00",
+    "end_time": "12:30:00",
+    "subject": {
+     "id": 1,
+     "name": "English"
+    },
+    "exam": {
+     "name": "Pre-board examination"
+    },
+    "term": {
+     "name": "Term 2"
+    }
+   }
+  ]
+ },
+ "GET /exam-seating/student/my-seats": {
+  "seats": [
+   {
+    "id": 1,
+    "seat_number": "B-14",
+    "attendance_status": "pending",
+    "plan": {
+     "exam_date": "@+1",
+     "start_time": "09:30:00",
+     "end_time": "12:30:00",
+     "exam": {
+      "name": "Pre-board examination"
+     }
+    },
+    "planRoom": {
+     "room": {
+      "name": "Hall 2"
+     }
+    },
+    "schedule": {
+     "subject": {
+      "id": 2,
+      "name": "Mathematics"
+     }
+    }
+   },
+   {
+    "id": 2,
+    "seat_number": "A-03",
+    "attendance_status": "present",
+    "attendance_remark": "Extra sheet issued",
+    "plan": {
+     "exam_date": "@-3",
+     "start_time": "09:30:00",
+     "end_time": "12:30:00",
+     "exam": {
+      "name": "Pre-board examination"
+     }
+    },
+    "planRoom": {
+     "room": {
+      "name": "Room 11"
+     }
+    },
+    "schedule": {
+     "subject": {
+      "id": 1,
+      "name": "English"
+     }
+    }
+   }
+  ]
+ },
+ "GET /academic-calendars": {
+  "data": [
+   {
+    "id": 4,
+    "title": "Academic calendar",
+    "academic_session": "2026-27",
+    "status": "PUBLISHED",
+    "start_date": "@-270",
+    "end_date": "@+90",
+    "total_working_days": 220
+   },
+   {
+    "id": 3,
+    "title": "Academic calendar",
+    "academic_session": "2025-26",
+    "status": "PUBLISHED",
+    "start_date": "@-635",
+    "end_date": "@-271"
+   }
+  ]
+ },
+ "GET /academic-calendars/4/events": {
+  "events": [
+   {
+    "id": 1,
+    "title": "New Year holiday",
+    "type": "HOLIDAY",
+    "date": "@+2"
+   },
+   {
+    "id": 2,
+    "title": "Pre-board examination",
+    "type": "EXAM",
+    "start_date": "@+4",
+    "end_date": "@+15",
+    "description": "Classes IX to XII"
+   },
+   {
+    "id": 3,
+    "title": "Parent teacher meeting",
+    "type": "PTM",
+    "date": "@+25",
+    "venue": "Main block"
+   },
+   {
+    "id": 4,
+    "title": "Sports day",
+    "type": "ACTIVITY",
+    "date": "@-20"
+   }
+  ]
+ },
+ "GET /academic-calendars/4/notes": {
+  "notes": [
+   {
+    "id": 1,
+    "note_month": "@+2",
+    "title": "January",
+    "note_text": "Winter timings apply."
+   }
+  ]
+ },
+ "GET /bus-trips/my-bus-live": {
+  "tracking_status": "live",
+  "person": {
+   "name": "Test Student One",
+   "admission_number": "T/101"
+  },
+  "bus": {
+   "id": 3,
+   "bus_no": "7",
+   "reg_no": "TEST-0007"
+  },
+  "trip": {
+   "id": 9,
+   "trip_type": "pickup",
+   "started_at": "@@+0"
+  },
+  "location": {
+   "latitude": 28.6139,
+   "longitude": 77.209,
+   "recorded_at": "@@+0"
+  },
+  "assignment": {
+   "pickup_stop": "Main market",
+   "pickup_address": "Test address, sector 1",
+   "drop_stop": "Main market",
+   "notification_radius_meters": 1500
+  }
+ },
+ "GET /sessions": [
+  {
+   "id": 6,
+   "is_active": true
+  }
+ ],
+ "GET /fee-headings": [
+  {
+   "id": 99,
+   "fee_heading": "Previous Balance"
+  }
+ ],
+ "GET /opening-balances/outstanding": {
+  "outstanding": 800
+ },
+ "GET /StudentsApp/admission/T-101/fees": {
+  "name": "Test Student One",
+  "admissionNumber": "T/101",
+  "class_name": "V",
+  "section_name": "A",
+  "transportApplicable": true,
+  "vanFee": {
+   "perHeadTotalDue": 3000,
+   "totalVanFeeReceived": 1500,
+   "totalVanFeeConcession": 0
+  },
+  "feeDetails": [
+   {
+    "fee_heading_id": 1,
+    "fee_heading": "April to June",
+    "originalFeeDue": 12000,
+    "effectiveFeeDue": 12000,
+    "totalFeeReceived": 11000,
+    "totalConcessionReceived": 1000,
+    "finalAmountDue": 0,
+    "fineAmount": 0,
+    "transportApplicable": true,
+    "transport": {
+     "transportDue": 0,
+     "transportReceived": 1500,
+     "transportConcession": 0,
+     "transportPending": 0
+    }
+   },
+   {
+    "fee_heading_id": 2,
+    "fee_heading": "July to September",
+    "originalFeeDue": 12000,
+    "effectiveFeeDue": 12000,
+    "totalFeeReceived": 7000,
+    "totalConcessionReceived": 0,
+    "finalAmountDue": 5000,
+    "fineAmount": 150,
+    "fineReceived": 0,
+    "transportApplicable": true,
+    "transport": {
+     "transportDue": 1500,
+     "transportReceived": 0,
+     "transportConcession": 0,
+     "transportPending": 1500
+    }
+   },
+   {
+    "fee_heading_id": 3,
+    "fee_heading": "October to December, including the annual examination fee",
+    "originalFeeDue": 13500,
+    "effectiveFeeDue": 13500,
+    "totalFeeReceived": 0,
+    "totalConcessionReceived": 0,
+    "finalAmountDue": 13500,
+    "fineAmount": 0
+   }
+  ]
+ },
+ "GET /StudentsApp/admission/T-102/fees": {
+  "name": "Test Student Two",
+  "admissionNumber": "T/102",
+  "class_name": "V",
+  "section_name": "A",
+  "transportApplicable": true,
+  "vanFee": {
+   "perHeadTotalDue": 3000,
+   "totalVanFeeReceived": 1500,
+   "totalVanFeeConcession": 0
+  },
+  "feeDetails": [
+   {
+    "fee_heading_id": 1,
+    "fee_heading": "April to June",
+    "originalFeeDue": 24000,
+    "effectiveFeeDue": 24000,
+    "totalFeeReceived": 22000,
+    "totalConcessionReceived": 2000,
+    "finalAmountDue": 0,
+    "fineAmount": 0,
+    "transportApplicable": true,
+    "transport": {
+     "transportDue": 0,
+     "transportReceived": 1500,
+     "transportConcession": 0,
+     "transportPending": 0
+    }
+   },
+   {
+    "fee_heading_id": 2,
+    "fee_heading": "July to September",
+    "originalFeeDue": 24000,
+    "effectiveFeeDue": 24000,
+    "totalFeeReceived": 14000,
+    "totalConcessionReceived": 0,
+    "finalAmountDue": 10000,
+    "fineAmount": 150,
+    "fineReceived": 0,
+    "transportApplicable": true,
+    "transport": {
+     "transportDue": 1500,
+     "transportReceived": 0,
+     "transportConcession": 0,
+     "transportPending": 1500
+    }
+   },
+   {
+    "fee_heading_id": 3,
+    "fee_heading": "October to December, including the annual examination fee",
+    "originalFeeDue": 27000,
+    "effectiveFeeDue": 27000,
+    "totalFeeReceived": 0,
+    "totalConcessionReceived": 0,
+    "finalAmountDue": 27000,
+    "fineAmount": 0
+   }
+  ]
+ },
+ "GET /StudentsApp/feehistory/T-101": {
+  "success": true,
+  "data": [
+   {
+    "FeeHeading": {
+     "fee_heading": "July to September"
+    },
+    "createdAt": "@@-20",
+    "PaymentMode": "ONLINE",
+    "Slip_ID": 901,
+    "Serial": 45,
+    "Order_ID": "TESTORDER1",
+    "Transaction_ID": "TESTTXN1",
+    "Fee_Recieved": 7000,
+    "Concession": 0,
+    "VanFee": 0,
+    "Fine": 50
+   },
+   {
+    "FeeHeading": {
+     "fee_heading": "April to June"
+    },
+    "createdAt": "@@-120",
+    "PaymentMode": "CASH",
+    "Slip_ID": 702,
+    "Serial": 12,
+    "Fee_Recieved": 11000,
+    "Concession": 1000,
+    "VanFee": 1500
+   }
+  ]
+ },
+ "GET /StudentsApp/feehistory/T-102": {
+  "success": true,
+  "data": []
+ },
+ "GET /transactions/vanfee/me": {
+  "data": []
+ },
+ "GET /students/admission/T-101": {
+  "id": 11,
+  "name": "Test Student One",
+  "admission_number": "T/101",
+  "class": {
+   "name": "V"
+  },
+  "section": {
+   "name": "A"
+  },
+  "class_id": 5,
+  "Class": {
+   "class_name": "V"
+  },
+  "Section": {
+   "section_name": "A"
+  }
+ },
+ "GET /students/admission/T-102": {
+  "id": 12,
+  "name": "Test Student Two",
+  "admission_number": "T/102",
+  "class": {
+   "name": "II"
+  },
+  "section": {
+   "name": "B"
+  },
+  "class_id": 2,
+  "Class": {
+   "class_name": "II"
+  },
+  "Section": {
+   "section_name": "B"
+  }
+ },
+ "GET /students/11/siblings-with-due": {
+  "siblings": [
+   {
+    "id": 12,
+    "name": "Test Student Two",
+    "admission_number": "T/102",
+    "class_name": "II",
+    "section_name": "B"
+   }
+  ]
+ },
+ "GET /students/12/siblings-with-due": {
+  "siblings": [
+   {
+    "id": 11,
+    "name": "Test Student One",
+    "admission_number": "T/101",
+    "class_name": "V",
+    "section_name": "A"
+   }
+  ]
+ }
+}

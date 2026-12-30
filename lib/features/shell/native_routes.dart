@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../auth/role_manager.dart';
+import '../../core/design/theme.dart';
 import '../../screens/accounts/accounts_dashboard.dart';
 import '../../screens/accounts/collect_fee_screen.dart';
 import '../../screens/accounts/day_wise_report_screen.dart';
@@ -97,6 +98,70 @@ const _coordinator = {AppRoles.coordinator};
 const _accounts = {AppRoles.accounts, _s};
 const _hr = {AppRoles.hr, _s};
 final _staff = everyMobileRole.difference(_student);
+
+/// Older pages drawn with fixed light colours. In dark mode their text would be
+/// white on white, so they always use the light theme. Take a page off this list
+/// once it takes its colours from the theme.
+const _lightOnly = <Type>{
+  AccountsDayWiseReportScreen,
+  AccountsFeeHeadCollectionReportScreen,
+  AccountsStudentDueReportScreen,
+  ActionInboxScreen,
+  CollectFeeScreen,
+  CoordinatorAcademicCalendarScreen,
+  CoordinatorAttendanceSummaryScreen,
+  CoordinatorCircularManagementScreen,
+  CoordinatorDashboard,
+  CoordinatorDigitalDiaryMonitorScreen,
+  CoordinatorInchargeAssignmentScreen,
+  CoordinatorStudentsViewScreen,
+  CoordinatorSubjectManagementScreen,
+  CoordinatorSubstitutionAssignmentScreen,
+  CoordinatorSubstitutionsScreen,
+  CoordinatorSyllabusApprovalScreen,
+  CoordinatorTimetableScreen,
+  DashboardScreen,
+  DepartmentManagementScreen,
+  DocumentVaultScreen,
+  EvaluationBundlesScreen,
+  HrEmployeeLeaveRequestsScreen,
+  HrEmployeeManagementScreen,
+  HrLeaveAttendanceScreen,
+  LibraryScreen,
+  LostFoundScreen,
+  MarkAttendanceScreen,
+  MyAttendanceCalendarScreen,
+  OfficialIssuedDocumentsScreen,
+  OnlineClassesScreen,
+  ParentConsentScreen,
+  RoomScriptCollectionsScreen,
+  StaffLeadershipScreen,
+  StudentAnswerScriptStatusScreen,
+  StudentDepartmentActivitiesScreen,
+  StudentLeadershipScreen,
+  StudentLessonPlansScreen,
+  StudentMessagesScreen,
+  SuperAdminTransactionsScreen,
+  SupportCenterScreen,
+  TeacherCircularsScreen,
+  TeacherDashboard,
+  TeacherDigitalDiaryScreen,
+  TeacherLeaveRequestsScreen,
+  TeacherLessonPlanScreen,
+  TeacherMarksEntryScreen,
+  TeacherMessagesScreen,
+  TeacherMyLeaveRequestsScreen,
+  TeacherPerformanceScreen,
+  TeacherPtmScreen,
+  TeacherSubstitutedListing,
+  TeacherSubstitutionListing,
+  TeacherTimetableDisplayScreen,
+};
+
+Widget legible(Widget page) => _lightOnly.contains(page.runtimeType)
+    ? Theme(data: _light, child: page)
+    : page;
+final _light = buildTheme(Brightness.light);
 
 AppPage _p(Set<String> roles, Widget Function() w) =>
     AppPage(roles, (_, __) => w());
