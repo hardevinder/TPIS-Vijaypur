@@ -125,8 +125,10 @@ void main() {
       return b;
     }
 
-    expect(await shown('/messages'), Brightness.light);
-    expect(await shown('/student/lesson-plans'), Brightness.light);
+    expect(await shown('/document-vault'), Brightness.light);
+    expect(await shown('/student/activities-achievements'), Brightness.light);
+    expect(await shown('/messages'), Brightness.dark);
+    expect(await shown('/dashboard'), Brightness.dark);
     expect(await shown('/fee-details'), Brightness.dark);
   });
 }

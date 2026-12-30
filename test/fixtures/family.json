@@ -1390,7 +1390,12 @@
     "attachments": []
    }
   ],
-  "total": 2
+  "total": 2,
+  "pagination": {
+   "total": 1,
+   "page": 1,
+   "pageSize": 1
+  }
  },
  "GET /diaries/by-admission/T/102": {
   "data": [
@@ -1924,7 +1929,10 @@
     "name": "Test Student Two",
     "admission_number": "T/102",
     "class_name": "II",
-    "section_name": "B"
+    "section_name": "B",
+    "totals": {
+     "grandTotal": 4500
+    }
    }
   ]
  },
@@ -1935,8 +1943,454 @@
     "name": "Test Student One",
     "admission_number": "T/101",
     "class_name": "V",
-    "section_name": "A"
+    "section_name": "A",
+    "totals": {
+     "grandTotal": 4500
+    }
    }
   ]
+ },
+ "GET /api/messages/me": {
+  "data": [
+   {
+    "id": 51,
+    "lastReadAt": null,
+    "thread": {
+     "id": 51,
+     "type": "TEACHER_MESSAGE",
+     "subject": "Reading list for the winter holidays",
+     "status": "OPEN",
+     "lastMessageAt": "@@-1",
+     "createdAt": "@@-1",
+     "messages": [
+      {
+       "id": 510,
+       "threadId": 51,
+       "senderRole": "teacher",
+       "body": "Please read two books from the attached list before school opens.",
+       "createdAt": "@@-1",
+       "attachments": [
+        {
+         "id": 1,
+         "url": "/uploads/reading-list.pdf",
+         "name": "reading-list.pdf"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": 52,
+    "lastReadAt": "@@-5",
+    "thread": {
+     "id": 52,
+     "type": "FEE_REMINDER",
+     "subject": "Fee reminder: July to September",
+     "status": "OPEN",
+     "lastMessageAt": "@@-6",
+     "createdAt": "@@-6",
+     "messages": [
+      {
+       "id": 520,
+       "threadId": 52,
+       "senderRole": "teacher",
+       "body": "The fee for July to September is due.",
+       "createdAt": "@@-6",
+       "attachments": []
+      }
+     ]
+    }
+   },
+   {
+    "id": 53,
+    "lastReadAt": "@@-19",
+    "thread": {
+     "id": 53,
+     "type": "ADMIN_MESSAGE",
+     "subject": "Change of bus stop",
+     "status": "OPEN",
+     "lastMessageAt": "@@-20",
+     "createdAt": "@@-20",
+     "messages": [
+      {
+       "id": 530,
+       "threadId": 53,
+       "senderRole": "teacher",
+       "body": "Your request has been recorded.",
+       "createdAt": "@@-20",
+       "attachments": []
+      }
+     ]
+    }
+   }
+  ],
+  "pagination": {
+   "page": 1,
+   "limit": 50,
+   "total": 3,
+   "totalPages": 1
+  }
+ },
+ "GET /api/messages/51": {
+  "thread": {
+   "id": 51,
+   "type": "TEACHER_MESSAGE",
+   "subject": "Reading list for the winter holidays",
+   "status": "OPEN",
+   "admissionNumber": "T/101",
+   "messages": [
+    {
+     "id": 510,
+     "threadId": 51,
+     "senderRole": "teacher",
+     "body": "Please read two books from the attached list before school opens.",
+     "createdAt": "@@-1",
+     "senderUser": {
+      "id": 3,
+      "name": "Test Teacher One"
+     },
+     "attachments": [
+      {
+       "id": 1,
+       "url": "/uploads/reading-list.pdf",
+       "name": "reading-list.pdf"
+      }
+     ]
+    },
+    {
+     "id": 511,
+     "threadId": 51,
+     "senderRole": "student",
+     "body": "Thank you. May we choose a book that is not on the list?",
+     "createdAt": "@@-1",
+     "attachments": []
+    },
+    {
+     "id": 512,
+     "threadId": 51,
+     "senderRole": "teacher",
+     "body": "Yes, one of the two may be your own choice.",
+     "createdAt": "@@+0",
+     "senderUser": {
+      "id": 3,
+      "name": "Test Teacher One"
+     },
+     "attachments": []
+    }
+   ]
+  }
+ },
+ "POST /api/messages/51/reply": {
+  "message": "Sent"
+ },
+ "GET /api/library/me": {
+  "issues": [
+   {
+    "id": 1,
+    "status": "issued",
+    "issue_date": "@-14",
+    "due_date": "@+0",
+    "book_id": 1,
+    "book": {
+     "id": 1,
+     "title": "The Jungle Book",
+     "author": "Rudyard Kipling"
+    },
+    "copy": {
+     "barcode": "TEST-0001"
+    },
+    "is_overdue": false,
+    "fine_due": 0
+   },
+   {
+    "id": 2,
+    "status": "issued",
+    "issue_date": "@-30",
+    "due_date": "@-9",
+    "book_id": 2,
+    "book": {
+     "id": 2,
+     "title": "A Brief History of Everyday Science for Young Readers",
+     "author": "Test Author"
+    },
+    "copy": {
+     "barcode": "TEST-0002"
+    },
+    "is_overdue": true,
+    "fine_due": 18
+   },
+   {
+    "id": 3,
+    "status": "returned",
+    "issue_date": "@-60",
+    "due_date": "@-46",
+    "book_id": 3,
+    "book": {
+     "id": 3,
+     "title": "Panchatantra",
+     "author": "Vishnu Sharma"
+    },
+    "copy": {
+     "barcode": "TEST-0003"
+    },
+    "is_overdue": false,
+    "fine_due": 0
+   }
+  ],
+  "active": []
+ },
+ "GET /student-leadership/me": {
+  "active": [
+   {
+    "id": 1,
+    "status": "active",
+    "position": {
+     "name": "House Captain"
+    },
+    "wing": {
+     "name": "Junior wing"
+    },
+    "leadershipHouse": {
+     "house_name": "Blue House"
+    },
+    "session": {
+     "name": "2026-27"
+    },
+    "start_date": "@-200",
+    "end_date": null,
+    "appointment_note": "Chosen by the house teachers.",
+    "duties": [
+     {
+      "id": 1,
+      "title": "Lead the house at assembly",
+      "status": "active"
+     },
+     {
+      "id": 2,
+      "title": "Organise the poster competition",
+      "status": "completed"
+     }
+    ]
+   }
+  ],
+  "history": [
+   {
+    "id": 2,
+    "status": "completed",
+    "position": {
+     "name": "Class Monitor"
+    },
+    "session": {
+     "name": "2025-26"
+    },
+    "start_date": "@-560",
+    "end_date": "@-290",
+    "duties": []
+   }
+  ]
+ },
+ "GET /lesson-plans/student/my": {
+  "student": {
+   "id": 11,
+   "name": "Test Student One",
+   "admission_number": "T/101"
+  },
+  "lessonPlans": [
+   {
+    "id": 61,
+    "Class": {
+     "class_name": "V"
+    },
+    "Subject": {
+     "name": "Mathematics"
+    },
+    "Teacher": {
+     "name": "Test Teacher Two"
+    },
+    "Sections": [
+     {
+      "section_name": "A"
+     }
+    ],
+    "academicSession": "2026-27",
+    "term": "TERM2",
+    "weekStart": "@-2",
+    "weekEnd": "@+3",
+    "topic": "Fractions",
+    "subtopic": "Adding unlike fractions",
+    "specificObjectives": "Add two fractions with different denominators and check the answer with a drawing.",
+    "activities": "Paper folding in pairs.",
+    "resources": "Textbook, chapter 7.",
+    "homework": "Exercise 7.2, questions 1 to 10.",
+    "assessmentPlan": "Short quiz on the last day."
+   },
+   {
+    "id": 62,
+    "Class": {
+     "class_name": "V"
+    },
+    "Subject": {
+     "name": "Science"
+    },
+    "Teacher": {
+     "name": "Test Teacher Two"
+    },
+    "Sections": [
+     {
+      "section_name": "A"
+     }
+    ],
+    "academicSession": "2026-27",
+    "term": "TERM2",
+    "weekStart": "@-2",
+    "weekEnd": "@+3",
+    "topic": "The water cycle",
+    "specificObjectives": "Explain evaporation and rain."
+   }
+  ]
+ },
+ "GET /lesson-plans/student/61/evaluations": {
+  "evaluations": [
+   {
+    "id": 71,
+    "title": "Fractions quiz",
+    "type": "QUIZ",
+    "status": "PUBLISHED",
+    "totalMarks": 10,
+    "timeMinutes": 20,
+    "result": {
+     "marksObtained": 8,
+     "remark": "Good. Revise question 2."
+    },
+    "answersVisibleToStudents": true
+   }
+  ]
+ },
+ "GET /lesson-plans/student/62/evaluations": {
+  "evaluations": []
+ },
+ "GET /lesson-plans/student/evaluations/71": {
+  "evaluation": {
+   "id": 71,
+   "title": "Fractions quiz",
+   "type": "QUIZ",
+   "status": "PUBLISHED",
+   "totalMarks": 10,
+   "timeMinutes": 20,
+   "result": {
+    "marksObtained": 8,
+    "remark": "Good. Revise question 2."
+   },
+   "answersVisibleToStudents": true,
+   "config": {
+    "instructions": "Answer every question."
+   },
+   "items": [
+    {
+     "id": 1,
+     "type": "MCQ",
+     "question": "What is 1/2 + 1/4?",
+     "marks": 1,
+     "options": [
+      "2/6",
+      "3/4",
+      "1/6",
+      "2/4"
+     ],
+     "correctIndex": 1
+    },
+    {
+     "id": 2,
+     "type": "SHORT",
+     "question": "Explain why the denominators must match.",
+     "marks": 3,
+     "answerKey": "Only parts of the same size can be counted together."
+    }
+   ]
+  }
+ },
+ "GET /api/online-classes": {
+  "data": [
+   {
+    "id": 81,
+    "class_id": 5,
+    "section_id": 1,
+    "subject_id": 2,
+    "title": "Fractions: doubt session",
+    "start_time": "@@+1",
+    "duration_minutes": 40,
+    "status": "scheduled",
+    "teacher": {
+     "name": "Test Teacher Two"
+    },
+    "class": {
+     "class_name": "V"
+    },
+    "section": {
+     "section_name": "A"
+    },
+    "subject": {
+     "name": "Mathematics"
+    },
+    "can_start": false,
+    "can_manage": false,
+    "agenda": "Bring your questions from exercise 7.2."
+   },
+   {
+    "id": 82,
+    "class_id": 5,
+    "section_id": 1,
+    "subject_id": 2,
+    "title": "Revision for the pre-board examination",
+    "start_time": "@@-4",
+    "duration_minutes": 40,
+    "status": "completed",
+    "teacher": {
+     "name": "Test Teacher Two"
+    },
+    "class": {
+     "class_name": "V"
+    },
+    "section": {
+     "section_name": "A"
+    },
+    "subject": {
+     "name": "Mathematics"
+    },
+    "can_start": false,
+    "can_manage": false
+   },
+   {
+    "id": 83,
+    "class_id": 5,
+    "section_id": 1,
+    "subject_id": 2,
+    "title": "Geometry basics",
+    "start_time": "@@-6",
+    "duration_minutes": 40,
+    "status": "cancelled",
+    "teacher": {
+     "name": "Test Teacher Two"
+    },
+    "class": {
+     "class_name": "V"
+    },
+    "section": {
+     "section_name": "A"
+    },
+    "subject": {
+     "name": "Mathematics"
+    },
+    "can_start": false,
+    "can_manage": false
+   }
+  ]
+ },
+ "GET /api/zoom/status": {
+  "data": {
+   "connected": true,
+   "zoom_email": "teacher@example.com"
+  }
  }
 }

@@ -120,27 +120,21 @@ const _lightOnly = <Type>{
   CoordinatorSubstitutionsScreen,
   CoordinatorSyllabusApprovalScreen,
   CoordinatorTimetableScreen,
-  DashboardScreen,
   DepartmentManagementScreen,
   DocumentVaultScreen,
   EvaluationBundlesScreen,
   HrEmployeeLeaveRequestsScreen,
   HrEmployeeManagementScreen,
   HrLeaveAttendanceScreen,
-  LibraryScreen,
   LostFoundScreen,
   MarkAttendanceScreen,
   MyAttendanceCalendarScreen,
   OfficialIssuedDocumentsScreen,
-  OnlineClassesScreen,
   ParentConsentScreen,
   RoomScriptCollectionsScreen,
   StaffLeadershipScreen,
   StudentAnswerScriptStatusScreen,
   StudentDepartmentActivitiesScreen,
-  StudentLeadershipScreen,
-  StudentLessonPlansScreen,
-  StudentMessagesScreen,
   SuperAdminTransactionsScreen,
   SupportCenterScreen,
   TeacherCircularsScreen,
@@ -279,11 +273,12 @@ final Map<String, AppPage> nativePages = {
   '/student/academic-calendar':
       _p(_student, () => const StudentTeacherAcademicCalendarScreen()),
   '/student-health': _p(_student, () => const StudentHealthGrowthScreen()),
-  '/messages': AppPage(
-      {..._student, ..._academicStaff},
-      (role, a) => role == AppRoles.student
-          ? const StudentMessagesScreen()
-          : const TeacherMessagesScreen()),
+  '/messages': AppPage({..._student, ..._academicStaff}, (role, a) {
+    final thread = int.tryParse('${a['threadId'] ?? ''}');
+    return role == AppRoles.student
+        ? StudentMessagesScreen(openThreadId: thread)
+        : TeacherMessagesScreen(openThreadId: thread);
+  }),
 
   // Teacher
   '/teacher/attendance': _p(_teachers, () => const MarkAttendanceScreen()),

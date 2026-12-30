@@ -133,7 +133,8 @@ class _StudentCircularsScreenState extends State<StudentCircularsScreen> {
                     message: 'Notices from the school appear here.')
               else ...[
                 const SizedBox(height: Space.s),
-                TextField(
+                TextFormField(
+                    initialValue: _q, // kept when another child is chosen
                     onChanged: (v) => setState(() => _q = v),
                     textInputAction: TextInputAction.search,
                     decoration: const InputDecoration(

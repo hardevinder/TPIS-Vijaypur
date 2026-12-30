@@ -16,13 +16,18 @@ import 'package:studentapp_new/core/session/session_vault.dart';
 import 'package:studentapp_new/screens/common/student_teacher_academic_calendar_screen.dart';
 import 'package:studentapp_new/screens/dashboard_screen.dart';
 import 'package:studentapp_new/screens/leave_page.dart';
+import 'package:studentapp_new/screens/library_screen.dart';
+import 'package:studentapp_new/screens/online_classes_screen.dart';
 import 'package:studentapp_new/screens/student/student_date_sheet_screen.dart';
 import 'package:studentapp_new/screens/student/student_exam_seat_screen.dart';
+import 'package:studentapp_new/screens/student/student_leadership_screen.dart';
 import 'package:studentapp_new/screens/student_assignments_screen.dart';
 import 'package:studentapp_new/screens/student_attendance_screen.dart';
 import 'package:studentapp_new/screens/student_circulars_screen.dart';
 import 'package:studentapp_new/screens/student_diary_screen.dart';
 import 'package:studentapp_new/screens/student_fee_screen.dart';
+import 'package:studentapp_new/screens/student_lesson_plans_screen.dart';
+import 'package:studentapp_new/screens/student_messages_screen.dart';
 import 'package:studentapp_new/screens/student_timetable_screen.dart';
 
 /// "@+3" in the fixture is a date three days from today, "@@+3" a timestamp.
@@ -55,6 +60,13 @@ final _pages = <String, Widget Function()>{
   'exam seat': () => const StudentExamSeatScreen(),
   'calendar': () => const StudentTeacherAcademicCalendarScreen(),
   'fees': () => const StudentFeeScreen(),
+  'dashboard': () => const DashboardScreen(),
+  'messages': () => const StudentMessagesScreen(),
+  'conversation': () => const StudentMessageThreadScreen(threadId: 51),
+  'lesson plans': () => const StudentLessonPlansScreen(),
+  'library': () => const LibraryScreen.student(),
+  'online classes': () => const OnlineClassesScreen(),
+  'leadership': () => const StudentLeadershipScreen(),
 };
 
 Future<void> _settle(WidgetTester t) async {
@@ -267,5 +279,109 @@ void main() {
                 }));
       });
     }
+  });
+
+  testWidgets(
+      'a sibling\'s dashboard never shows the signed-in student\'s work',
+      (t) async {
+    signIn(active: 'T/102');
+    final asked = <String>[];
+    await http.runWithClient(() async {
+      await t.pumpWidget(app(const DashboardScreen()));
+      await _settle(t);
+      expect(find.text('Test Student Two'), findsWidgets);
+      expect(find.text('Attendance this month'), findsNothing);
+      expect(find.text('Assignments to do'), findsNothing);
+      expect(find.textContaining('shown only for the student who'),
+          findsOneWidget);
+      expect(asked, isNot(contains('/attendance/student/me')));
+      expect(asked, isNot(contains('/student-assignments/student')));
+      expect(
+          asked,
+          contains(
+              '/period-class-teacher-subject/timetable/by-admission/T-102'));
+      await t.pumpWidget(const SizedBox());
+    },
+        () => MockClient((q) async {
+              asked.add(q.url.path);
+              return _answer(q);
+            }));
+  });
+
+  group('messages', () {
+    testWidgets('open the conversation a notification points to', (t) async {
+      await http.runWithClient(() async {
+        await t.pumpWidget(app(const StudentMessagesScreen(openThreadId: 51)));
+        await _settle(t);
+        expect(find.textContaining('may be your own choice'), findsOneWidget);
+      }, () => MockClient((q) async => _answer(q)));
+    });
+
+    for (final fails in [false, true]) {
+      testWidgets(
+          fails
+              ? 'keep the text when a reply is not sent'
+              : 'send a reply for the chosen child', (t) async {
+        signIn(active: 'T/102');
+        Object? sent;
+        await http.runWithClient(() async {
+          await t
+              .pumpWidget(app(const StudentMessageThreadScreen(threadId: 51)));
+          await _settle(t);
+          await t.enterText(find.byType(TextField), 'Thank you');
+          await t.pump();
+          await t.tap(find.byTooltip('Send'));
+          await _settle(t);
+          expect(sent, {'body': 'Thank you', 'admissionNumber': 'T/102'});
+          expect(t.widget<TextField>(find.byType(TextField)).controller!.text,
+              fails ? 'Thank you' : '');
+          await t.pump(const Duration(seconds: 6));
+        },
+            () => MockClient((q) async {
+                  if (q.method != 'POST') return _answer(q);
+                  sent = jsonDecode(q.body);
+                  return fails ? http.Response('{}', 500) : _answer(q);
+                }));
+      });
+    }
+  });
+
+  testWidgets('a book due today is not overdue', (t) async {
+    await http.runWithClient(() async {
+      await t.pumpWidget(app(const LibraryScreen.student()));
+      await _settle(t);
+      expect(find.text('2 books with you'), findsOneWidget);
+      expect(find.text('1 overdue'), findsOneWidget);
+    }, () => MockClient((q) async => _answer(q)));
+  });
+
+  testWidgets('a lesson plan opens its test with the answers', (t) async {
+    t.view.physicalSize = const Size(500, 2400);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await http.runWithClient(() async {
+      await t.pumpWidget(app(const StudentLessonPlansScreen()));
+      await _settle(t);
+      await t.tap(find.textContaining('Adding unlike fractions'));
+      await _settle(t);
+      await t.tap(find.text('Fractions quiz'));
+      await _settle(t);
+      expect(find.textContaining('What is 1/2 + 1/4?'), findsOneWidget);
+      expect(
+          find.byWidgetPredicate(
+              (w) => w is Icon && w.semanticLabel == 'Correct answer'),
+          findsOneWidget);
+      expect(find.textContaining('parts of the same size'), findsOneWidget);
+    }, () => MockClient((q) async => _answer(q)));
+  });
+
+  testWidgets('teachers can schedule and manage online classes', (t) async {
+    SharedPreferences.setMockInitialValues({'activeRole': 'teacher'});
+    await http.runWithClient(() async {
+      await t.pumpWidget(app(const OnlineClassesScreen()));
+      await _settle(t);
+      expect(find.text('Zoom is connected'), findsOneWidget);
+      expect(find.text('Schedule'), findsOneWidget);
+    }, () => MockClient((q) async => _answer(q)));
   });
 }

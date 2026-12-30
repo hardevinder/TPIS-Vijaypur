@@ -4,10 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../auth/role_manager.dart';
+import '../core/design/components.dart';
+import '../core/design/family_kit.dart';
+import '../core/design/tokens.dart';
+import '../core/util/json.dart';
 import '../models/online_class_models.dart';
 import '../services/online_class_api.dart';
-import '../widgets/student_drawer_menu.dart';
-import '../widgets/teacher_drawer_menu.dart';
 import 'online_class_attendance_screen.dart';
 import 'assessments_screen.dart';
 import 'teacher_assessment_builder_screen.dart';
@@ -74,14 +76,7 @@ class _OnlineClassesScreenState extends State<OnlineClassesScreen>
   }
 
   void _message(String text, {bool error = false}) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(text),
-        backgroundColor: error ? Colors.red.shade700 : Colors.green.shade700,
-        behavior: SnackBarBehavior.floating,
-      ));
+    if (mounted) toast(context, text, error: error);
   }
 
   Future<void> _connect() async {
@@ -97,23 +92,11 @@ class _OnlineClassesScreenState extends State<OnlineClassesScreen>
   }
 
   Future<void> _disconnect() async {
-    final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Disconnect Zoom?'),
-            content: const Text(
-                'Scheduled class history will remain, but you cannot create or modify meetings until Zoom is reconnected.'),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Keep connected')),
-              FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Disconnect')),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await confirm(context,
+        title: 'Disconnect Zoom?',
+        message:
+            'Scheduled classes stay, but you cannot create or change meetings until Zoom is connected again.',
+        action: 'Disconnect');
     if (!confirmed) return;
     try {
       await OnlineClassApi.disconnectZoom();
@@ -150,23 +133,11 @@ class _OnlineClassesScreenState extends State<OnlineClassesScreen>
   }
 
   Future<void> _cancel(OnlineClass item) async {
-    final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Cancel online class?'),
-            content: Text('“${item.title}” will also be deleted from Zoom.'),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Keep class')),
-              FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                  onPressed: () => Navigator.pop(context, true),
-                  child: const Text('Cancel class')),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await confirm(context,
+        title: 'Cancel this online class?',
+        message: '“${item.title}” will also be deleted from Zoom.',
+        action: 'Cancel class',
+        destructive: true);
     if (!confirmed) return;
     try {
       await OnlineClassApi.cancel(item.id);
@@ -207,193 +178,160 @@ class _OnlineClassesScreenState extends State<OnlineClassesScreen>
     }
   }
 
+  static bool _over(OnlineClass c) =>
+      c.status == 'cancelled' ||
+      c.status == 'completed' ||
+      DateTime.now()
+          .isAfter(c.startTime.add(Duration(minutes: c.durationMinutes)));
+
   @override
   Widget build(BuildContext context) {
+    final next = _classes.where((c) => !_over(c)).toList()
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final past = _classes.where(_over).toList()
+      ..sort((a, b) => b.startTime.compareTo(a.startTime));
+    final failed = _error != null && _classes.isEmpty;
     return Scaffold(
-      drawer:
-          _teacherView ? const TeacherDrawerMenu() : const StudentDrawerMenu(),
-      appBar: AppBar(
-        title: const Text('Online Classes'),
-        actions: [
-          IconButton(
-              tooltip: 'Refresh',
-              onPressed: () => _load(showLoader: false),
-              icon: const Icon(Icons.refresh_rounded)),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Online classes')),
       floatingActionButton: _teacherView && _zoom.connected
           ? FloatingActionButton.extended(
               onPressed: () => _showForm(),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Schedule'),
-            )
+              label: const Text('Schedule'))
           : null,
-      body: RefreshIndicator(
-        onRefresh: () => _load(showLoader: false),
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                children: [
-                  if (_error != null) _ErrorCard(text: _error!, retry: _load),
-                  if (_teacherView) _zoomCard(),
-                  const SizedBox(height: 18),
-                  Text(
-                    _teacherView ? 'My scheduled classes' : 'Upcoming classes',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_classes.isEmpty)
-                    const _EmptyState()
-                  else
-                    ..._classes.map(_classCard),
-                ],
-              ),
-      ),
+      body: FamilyPage(onRefresh: () => _load(showLoader: false), children: [
+        if (_loading)
+          const Skeleton(count: 4, height: 140)
+        else ...[
+          if (failed)
+            ErrorState(_error!, onRetry: _load)
+          else if (_error != null)
+            ToneNote(Icons.error_outline_rounded, _error!, tone: Tone.danger),
+          if (_teacherView && !failed) _zoomCard(),
+          if (_classes.isEmpty && !failed)
+            EmptyState(
+                icon: Icons.videocam_rounded,
+                title: 'No online classes yet',
+                message: _teacherView
+                    ? 'Classes you schedule appear here.'
+                    : 'Classes your teachers schedule appear here.'),
+          if (next.isNotEmpty) const SectionTitle('Coming up'),
+          for (final c in next) _classCard(c),
+          if (past.isNotEmpty) const SectionTitle('Earlier'),
+          for (final c in past) _classCard(c),
+          if (_teacherView) const SizedBox(height: 72), // clear of the button
+        ],
+      ]),
     );
   }
 
-  Widget _zoomCard() {
-    return Card(
-      elevation: 0,
-      color: const Color(0xFFEFF6FF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Color(0xFFBFDBFE)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                  color: const Color(0xFF2D8CFF),
-                  borderRadius: BorderRadius.circular(15)),
-              child: const Icon(Icons.videocam_rounded,
-                  color: Colors.white, size: 30),
-            ),
-            const SizedBox(width: 14),
+  Widget _zoomCard() => TCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            IconBadge(Icons.videocam_rounded,
+                color: _zoom.connected
+                    ? context.tpis.success
+                    : context.tpis.warning),
+            const SizedBox(width: Space.m),
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _zoom.connected ? 'Zoom connected' : 'Connect Zoom',
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _zoom.connected
-                        ? (_zoom.email ?? 'Connected account')
-                        : 'Connect your Zoom account to schedule classes.',
-                    style: const TextStyle(color: Color(0xFF64748B)),
-                  ),
-                ],
-              ),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        _zoom.connected
+                            ? 'Zoom is connected'
+                            : 'Zoom is not connected',
+                        style: context.text.titleSmall),
+                    Text(
+                        _zoom.connected
+                            ? (_zoom.email ?? 'Connected account')
+                            : 'Connect your account to schedule classes.',
+                        style: TextStyle(color: context.tpis.textSoft)),
+                  ]),
             ),
-            const SizedBox(width: 8),
-            _zoom.connected
-                ? IconButton(
-                    tooltip: 'Disconnect Zoom',
-                    onPressed: _disconnect,
-                    icon: const Icon(Icons.link_off_rounded, color: Colors.red))
+          ]),
+          Align(
+            alignment: Alignment.centerRight,
+            child: _zoom.connected
+                ? TextButton(
+                    onPressed: _disconnect, child: const Text('Disconnect'))
                 : FilledButton(
-                    onPressed: _connect, child: const Text('Connect')),
-          ],
-        ),
-      ),
-    );
-  }
+                    onPressed: _connect, child: const Text('Connect Zoom')),
+          ),
+        ]),
+      );
 
   Widget _classCard(OnlineClass item) {
-    final cancelled = item.status == 'cancelled';
-    final date = DateFormat('EEE, d MMM · h:mm a').format(item.startTime);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Expanded(
-                  child: Text(item.title,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w800))),
-              _StatusBadge(status: item.status),
-            ]),
-            const SizedBox(height: 8),
-            Text(
-              '${item.className}${item.sectionName.isEmpty ? '' : ' – ${item.sectionName}'} · ${item.subjectName}',
-              style: const TextStyle(
-                  color: Color(0xFF475569), fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Row(children: [
-              const Icon(Icons.schedule_rounded,
-                  size: 18, color: Color(0xFF64748B)),
-              const SizedBox(width: 6),
-              Expanded(child: Text('$date · ${item.durationMinutes} minutes')),
-            ]),
-            const SizedBox(height: 6),
-            Row(children: [
-              const Icon(Icons.person_outline_rounded,
-                  size: 18, color: Color(0xFF64748B)),
-              const SizedBox(width: 6),
-              Text(item.teacherName),
-            ]),
-            if (item.agenda?.trim().isNotEmpty == true) ...[
-              const SizedBox(height: 8),
-              Text(item.agenda!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Color(0xFF64748B))),
-            ],
-            if (!cancelled) ...[
-              const Divider(height: 24),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                OutlinedButton.icon(
+    final soft = TextStyle(color: context.tpis.textSoft);
+    final group = [item.className, item.sectionName]
+        .where((e) => e.isNotEmpty)
+        .join(' - ');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.m),
+      child: TCard(
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Text(item.title, style: context.text.titleSmall)),
+            const SizedBox(width: Space.s),
+            StatusPill(J.humanize(item.status),
+                tone: switch (item.status) {
+                  'started' => Tone.success,
+                  'cancelled' => Tone.danger,
+                  'completed' => Tone.neutral,
+                  _ => Tone.info,
+                }),
+          ]),
+          Text('${item.subjectName} · $group', style: soft),
+          const SizedBox(height: Space.s),
+          Text('${DateFormat('EEE, d MMM, h:mm a').format(item.startTime)}'
+              ' · ${item.durationMinutes} minutes'),
+          Text(item.teacherName, style: soft),
+          if (item.agenda case final String a when a.trim().isNotEmpty) ...[
+            const SizedBox(height: Space.xs),
+            Text(a.trim(), maxLines: 3, overflow: TextOverflow.ellipsis),
+          ],
+          if (item.status != 'cancelled') ...[
+            const SizedBox(height: Space.m),
+            Wrap(spacing: Space.s, runSpacing: Space.xs, children: [
+              if (item.canStart && item.status != 'completed')
+                FilledButton.icon(
+                    onPressed: () => _openZoom(item, start: true),
+                    icon: const Icon(Icons.videocam_rounded),
+                    label: const Text('Start')),
+              if (item.status == 'completed')
+                ...const <Widget>[]
+              else if (item.canStart)
+                OutlinedButton(
+                    onPressed: () => _openZoom(item, start: false),
+                    child: const Text('Join'))
+              else
+                FilledButton.icon(
                     onPressed: () => _openZoom(item, start: false),
                     icon: const Icon(Icons.login_rounded),
                     label: const Text('Join')),
-                if (item.canStart)
-                  FilledButton.icon(
-                      onPressed: () => _openZoom(item, start: true),
-                      icon: const Icon(Icons.videocam_rounded),
-                      label: const Text('Start')),
-                OutlinedButton.icon(
-                    onPressed: () => _openAttendance(item),
-                    icon: const Icon(Icons.fact_check_outlined),
-                    label: Text(_teacherView ? 'Attendance' : 'My Attendance')),
-                OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                AssessmentsScreen(onlineClassId: item.id),
-                          ),
-                        ),
-                    icon: const Icon(Icons.assignment_turned_in_outlined),
-                    label: const Text('Tests')),
-                if (item.canManage)
-                  OutlinedButton(
-                      onPressed: () => _showForm(item),
-                      child: const Text('Edit')),
-                if (item.canManage)
-                  TextButton(
-                      onPressed: () => _cancel(item),
-                      style: TextButton.styleFrom(foregroundColor: Colors.red),
-                      child: const Text('Cancel')),
-              ]),
-            ],
+              OutlinedButton(
+                  onPressed: () => _openAttendance(item),
+                  child: Text(_teacherView ? 'Attendance' : 'My attendance')),
+              OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                          builder: (_) =>
+                              AssessmentsScreen(onlineClassId: item.id))),
+                  child: const Text('Tests')),
+              if (item.canManage) ...[
+                TextButton(
+                    onPressed: () => _showForm(item),
+                    child: const Text('Edit')),
+                TextButton(
+                    onPressed: () => _cancel(item),
+                    style: TextButton.styleFrom(
+                        foregroundColor: context.tpis.danger),
+                    child: const Text('Cancel class')),
+              ],
+            ]),
           ],
-        ),
+        ]),
       ),
     );
   }
@@ -559,10 +497,7 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                                 widget.item == null
                                     ? 'Schedule class'
                                     : 'Edit class',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(fontWeight: FontWeight.w800))),
+                                style: Theme.of(context).textTheme.titleLarge)),
                         IconButton(
                             onPressed: () => Navigator.pop(context),
                             icon: const Icon(Icons.close)),
@@ -571,8 +506,9 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Text(_error!,
-                              style: const TextStyle(color: Colors.red)),
+                              style: TextStyle(color: context.tpis.danger)),
                         ),
+                      const SizedBox(height: Space.m),
                       DropdownButtonFormField<int>(
                         value: classes.containsKey(_classId) ? _classId : null,
                         decoration: const InputDecoration(labelText: 'Class'),
@@ -588,6 +524,7 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                         validator: (v) =>
                             v == null ? 'Class is required' : null,
                       ),
+                      const SizedBox(height: Space.m),
                       DropdownButtonFormField<int>(
                         value: sections.containsKey(_sectionId)
                             ? _sectionId
@@ -604,6 +541,7 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                         validator: (v) =>
                             v == null ? 'Section is required' : null,
                       ),
+                      const SizedBox(height: Space.m),
                       DropdownButtonFormField<int>(
                         value: subjects.containsKey(_subjectId)
                             ? _subjectId
@@ -617,12 +555,14 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                         validator: (v) =>
                             v == null ? 'Subject is required' : null,
                       ),
+                      const SizedBox(height: Space.m),
                       TextFormField(
                           controller: _title,
                           decoration: const InputDecoration(labelText: 'Title'),
                           validator: (v) => v == null || v.trim().isEmpty
                               ? 'Title is required'
                               : null),
+                      const SizedBox(height: Space.m),
                       TextFormField(
                           controller: _agenda,
                           maxLines: 2,
@@ -635,6 +575,7 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                               .format(_dateTime)),
                           trailing: const Icon(Icons.edit_calendar_rounded),
                           onTap: _pickDate),
+                      const SizedBox(height: Space.m),
                       TextFormField(
                           controller: _duration,
                           keyboardType: TextInputType.number,
@@ -646,6 +587,7 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
                                 ? 'Enter 10–1440 minutes'
                                 : null;
                           }),
+                      const SizedBox(height: Space.m),
                       DropdownButtonFormField<String>(
                           value: _recording,
                           decoration:
@@ -695,56 +637,4 @@ class _OnlineClassFormState extends State<_OnlineClassForm> {
             ),
     );
   }
-}
-
-class _StatusBadge extends StatelessWidget {
-  final String status;
-  const _StatusBadge({required this.status});
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (status) {
-      'started' => Colors.green,
-      'cancelled' => Colors.red,
-      'completed' => Colors.blueGrey,
-      _ => Colors.blue,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
-          color: color.withOpacity(.12),
-          borderRadius: BorderRadius.circular(20)),
-      child: Text(status,
-          style: TextStyle(color: color.shade700, fontWeight: FontWeight.w700)),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
-  @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 70),
-        child: Column(children: [
-          Icon(Icons.video_call_outlined, size: 64, color: Color(0xFF94A3B8)),
-          SizedBox(height: 12),
-          Text('No online classes found.',
-              style: TextStyle(fontSize: 16, color: Color(0xFF64748B))),
-        ]),
-      );
-}
-
-class _ErrorCard extends StatelessWidget {
-  final String text;
-  final Future<void> Function({bool showLoader}) retry;
-  const _ErrorCard({required this.text, required this.retry});
-  @override
-  Widget build(BuildContext context) => Card(
-        color: const Color(0xFFFEF2F2),
-        child: ListTile(
-          leading: const Icon(Icons.error_outline, color: Colors.red),
-          title: Text(text),
-          trailing:
-              TextButton(onPressed: () => retry(), child: const Text('Retry')),
-        ),
-      );
 }
